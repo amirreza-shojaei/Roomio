@@ -38,6 +38,34 @@ export default function RegisterForm({
         autoComplete="off"
       />
 
+      <div className="auth-field-grid">
+        <AuthField
+          label="شماره تماس"
+          name="phone"
+          placeholder="09123456789"
+          type="tel"
+          autoComplete="tel"
+        />
+
+        <label className="auth-field">
+          <span className="auth-field-label">جنسیت</span>
+          <span className="auth-input-shell">
+            <select
+              name="gender"
+              className="auth-select"
+              defaultValue=""
+              required
+            >
+              <option value="" disabled>
+                جنسیت خود را انتخاب کنید
+              </option>
+              <option value="مرد">مرد</option>
+              <option value="زن">زن</option>
+            </select>
+          </span>
+        </label>
+      </div>
+
       <AuthField
         label="ایمیل دانشگاهی"
         name="email"
@@ -73,7 +101,7 @@ export default function RegisterForm({
       )}
 
       <button className="auth-primary-button" type="submit">
-        ایجاد حساب کاربری
+        ثبت اطلاعات
         <span aria-hidden="true">←</span>
       </button>
     </form>

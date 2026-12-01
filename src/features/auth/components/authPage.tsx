@@ -44,31 +44,60 @@ const changeMode = (nextMode: AuthMode) => {
     );
   };
 
-  const handleRegister = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+const handleRegister = (event: FormEvent<HTMLFormElement>) => {
+  event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
+  const formData = new FormData(event.currentTarget);
 
-    const password = String(formData.get("password") ?? "");
-    const confirmPassword = String(
-      formData.get("confirmPassword") ?? ""
-    );
+  const firstName = String(formData.get("firstName") ?? "").trim();
+  const lastName = String(formData.get("lastName") ?? "").trim();
+  const studentNumber = String(formData.get("studentNumber") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const gender = String(formData.get("gender") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(
+    formData.get("confirmPassword") ?? ""
+  );
 
-    if (password.length < 8) {
-      setMessage("رمز عبور باید حداقل ۸ کاراکتر داشته باشد.");
-      return;
-    }
+  if (!firstName || !lastName || !studentNumber || !phone || !email || !gender) {
+    setMessage("لطفاً تمام اطلاعات ضروری را وارد کنید.");
+    return;
+  }
 
-    if (password !== confirmPassword) {
-      setMessage("رمز عبور و تکرار آن یکسان نیستند.");
-      return;
-    }
+  if (!/^09\d{9}$/.test(phone)) {
+    setMessage("شماره تماس معتبر نیست.");
+    return;
+  }
 
-    // اتصال به API ثبت‌نام در مرحله پیاده‌سازی بک‌اند
-    setMessage(
-      "فرم ثبت‌نام آماده است؛ سرویس ثبت‌نام هنوز به پروژه متصل نشده است."
-    );
+  if (password.length < 8) {
+    setMessage("رمز عبور باید حداقل ۸ کاراکتر داشته باشد.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    setMessage("رمز عبور و تکرار آن یکسان نیستند.");
+    return;
+  }
+
+  const registrationDraft = {
+    firstName,
+    lastName,
+    studentNumber,
+    phone,
+    email,
+    gender,
   };
+
+  // ذخیره موقت اطلاعات غیرحساس برای مرحله دوم
+  sessionStorage.setItem(
+    "registrationDraft",
+    JSON.stringify(registrationDraft)
+  );
+
+  router.push("/complete-profile");
+};
+
 
   const handleForgotPassword = () => {
     setMessage(
