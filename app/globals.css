@@ -32,3 +32,9 @@
   --color-muted-foreground: var(--text-secondary);
   --color-border: var(--border);
 }
+@keyframes drawer-in {
+  from { transform: translateX(-24px); opacity: 0; }
+}
+@keyframes popup {
+  from { transform: scale(0.96); opacity: 0; }
+}
