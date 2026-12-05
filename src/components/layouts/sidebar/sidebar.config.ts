@@ -48,7 +48,7 @@ export const studentSidebarItems: SidebarGroupType[] = [
       },
       {
         title: "اتاق و تخت من",
-        href: "/my-room",
+        href: "/current-room",
         icon: BedDouble,
       },
     ],
