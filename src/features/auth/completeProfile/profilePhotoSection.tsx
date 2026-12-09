@@ -1,5 +1,6 @@
 import type { ChangeEvent } from "react";
 import { SectionTitle } from "@/src/components/ui/sectionTitle";
+import Image from "next/image";
 
 
 export function ProfilePhotoSection({
@@ -20,7 +21,7 @@ export function ProfilePhotoSection({
       <div className="flex flex-col items-center gap-4 sm:flex-row lg:flex-col lg:items-center">
         <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-border bg-card-secondary">
           {preview ? (
-            <img
+            <Image
               src={preview}
               alt="تصویر پروفایل"
               className="h-full w-full object-cover"
