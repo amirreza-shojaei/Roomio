@@ -10,7 +10,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="
-      flex min-h-[360px] flex-col
+      flex min-h-90 flex-col
       items-center justify-center
       rounded-2xl border border-dashed
       border-border bg-card px-5 py-10

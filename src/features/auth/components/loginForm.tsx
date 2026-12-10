@@ -6,13 +6,11 @@ import AuthField from "./authField";
 
 type LoginFormProps = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  onForgotPassword: () => void;
   message: string;
 };
 
 export default function LoginForm({
   onSubmit,
-  onForgotPassword,
   message,
 }: LoginFormProps) {
   return (
@@ -31,14 +29,6 @@ export default function LoginForm({
         type="password"
         autoComplete="current-password"
       />
-
-      <button
-        type="button"
-        className="auth-forgot-link"
-        onClick={onForgotPassword}
-      >
-        رمز عبور را فراموش کرده‌اید؟
-      </button>
 
       {message && (
         <p className="auth-message" role="status">

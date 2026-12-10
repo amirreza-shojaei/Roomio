@@ -3,23 +3,33 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f5f8f8;
+  --background: #f6f7f9;
   --surface: #ffffff;
-  --surface-secondary: #edf4f3;
-  --primary: #0f766e;
-  --text-primary: #173330;
-  --text-secondary: #5b706e;
-  --border: #dce7e5;
+  --surface-secondary: #eef1f5;
+  --border: #dfe4ea;
+  --text-primary: #0f1f33;
+  --text-secondary: #4a5a6d;
+  --muted: #8a98a8;
+  --primary: #1e3a5f; 
+  --primary-soft: #e3ebf4;
+  --success: #2f9e7a;
+  --warning: #d59b3a;
+  --focus: #2f6f9e;
 }
 
 .dark {
-  --background: #0b1717;
-  --surface: #112521;
-  --surface-secondary: #16302d;
-  --primary: #2dd4bf;
-  --text-primary: #e5f2ef;
-  --text-secondary: #a7bfba;
-  --border: #24433e;
+  --background: #0a1420;
+  --surface: #111f30;
+  --surface-secondary: #182a3e;
+  --border: #22374f;
+  --text-primary: #e7edf4;
+  --text-secondary: #a9b7c7;
+  --muted: #6f8094;
+  --primary: #5b8fc7;
+  --primary-soft: #1b2f47;
+  --success: #4dbd95;
+  --warning: #e8b45a;
+  --focus: #7aaed8;
 }
 
 @theme inline {
@@ -31,4 +41,16 @@
   --color-foreground: var(--text-primary);
   --color-muted-foreground: var(--text-secondary);
   --color-border: var(--border);
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+@keyframes popup {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
 }

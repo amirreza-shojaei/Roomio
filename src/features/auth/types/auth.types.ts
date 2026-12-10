@@ -1,20 +1,8 @@
 
-export type AuthMode = "login" | "register";
-
 export type UserRole = "student" | "admin";
 
 export interface LoginPayload {
   identity: string;
-  password: string;
-}
-
-export interface RegisterPayload {
-  firstName: string;
-  lastName: string;
-  studentNumber: string;
-  phone: string;
-  email: string;
-  gender: "مرد" | "زن";
   password: string;
 }
 
