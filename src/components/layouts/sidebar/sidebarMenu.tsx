@@ -1,23 +1,29 @@
 
 import SidebarItem from "./sidebarItem";
-import { studentSidebarItems } from "./sidebar.config";
+import {
+  adminSidebarItems,
+  studentSidebarItems,
+} from "./sidebar.config";
 
 interface SidebarMenuProps {
   onItemClick?: () => void;
+  variant?: "student" | "admin";
 }
 
 export default function SidebarMenu({
   onItemClick,
+  variant = "student",
 }: SidebarMenuProps) {
+  const groups =
+    variant === "admin"
+      ? adminSidebarItems
+      : studentSidebarItems;
+
   return (
     <nav className="flex flex-col gap-6">
-      {studentSidebarItems.map((group) => (
+      {groups.map((group) => (
         <div key={group.title}>
-
-          <h3 className="
-            mb-3 px-3 text-[11px] font-medium
-            text-muted-foreground/70
-          ">
+          <h3 className="mb-3 px-3 text-[11px] font-medium text-muted-foreground/70">
             {group.title}
           </h3>
 
@@ -30,7 +36,6 @@ export default function SidebarMenu({
               />
             ))}
           </div>
-
         </div>
       ))}
     </nav>

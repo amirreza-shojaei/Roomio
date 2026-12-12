@@ -10,16 +10,23 @@ interface HeaderProps {
   onMenuClick?: () => void;
 }
 
+
 const pageTitles: Record<string, string> = {
   "/dashboard": "داشبورد",
   "/profile": "پروفایل من",
   "/rooms": "جستجو و انتخاب اتاق",
-  "/my-room": "اتاق و تخت من",
-  "/roommates": "هم‌اتاقی‌های من",
+  "/current-room": "اتاق و تخت من",
   "/chat": "گفتگوی اتاق",
   "/reviews": "نظرات و امتیازها",
-  "/requests": "درخواست جابجایی",
+  "/requests": "درخواست جابه‌جایی",
+
+  "/admin/dashboard": "داشبورد مدیریت",
+  "/admin/buildings": "مدیریت ساختمان‌ها و اتاق‌ها",
+  "/admin/students": "مدیریت دانشجویان",
+  "/admin/transfers": "درخواست‌های جابه‌جایی",
+  "/admin/reviews": "مدیریت نظرات",
 };
+
 
 export default function Header({ onMenuClick }: HeaderProps) {
   const pathname = usePathname();
