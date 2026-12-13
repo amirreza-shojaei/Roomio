@@ -2,16 +2,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Filter, X } from "lucide-react";
+import { Filter, X,ArrowLeftRight } from "lucide-react";
 
 import SearchHero from "./searchHero";
 import RoomFilters from "./roomFilters";
 import RoomResults from "./roomResults";
-
+import { useSearchParams } from "next/navigation";
 import { useRoomFilters } from "../hooks/useRoomFilters";
 import { mockRooms } from "../data/mock-rooms";
 
 export default function RoomSearchPage() {
+  const searchParams = useSearchParams();
+const isTransferMode = searchParams.get("intent") === "transfer";
   const [mobileFiltersOpen, setMobileFiltersOpen] =
     useState(false);
 
@@ -34,7 +36,24 @@ export default function RoomSearchPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-6">
+      {isTransferMode && (
+  <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+    <div className="mt-0.5 text-primary">
+      <ArrowLeftRight size={20} />
+    </div>
 
+    <div>
+      <h2 className="text-sm font-bold text-foreground">
+        انتخاب اتاق برای جابه‌جایی
+      </h2>
+
+      <p className="mt-1 text-xs leading-6 text-muted-foreground">
+        اتاق موردنظرت را انتخاب کن، سپس از صفحه جزئیات آن می‌توانی
+        تخت مقصد و درخواست جابه‌جایی خودت را مشخص کنی.
+      </p>
+    </div>
+  </div>
+)}
       {/* Search Hero */}
       <SearchHero
         search={filters.search}
@@ -108,6 +127,7 @@ export default function RoomSearchPage() {
           setSortBy={setSortBy}
           view={view}
           setView={setView}
+          isTransferMode={isTransferMode}
         />
 
       </div>

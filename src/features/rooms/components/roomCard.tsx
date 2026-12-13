@@ -15,6 +15,7 @@ import { toPersianNumber, getAvailableBeds } from "../utils/room.utils";
 interface RoomCardProps {
   room: Room;
   view: RoomView;
+  isTransferMode?: boolean;
   onDetails?: (room: Room) => void;
 }
 
@@ -25,7 +26,12 @@ const toneClasses = {
   sage: "from-emerald-950 to-emerald-700",
 };
 
-export default function RoomCard({ room, view, onDetails }: RoomCardProps) {
+export default function RoomCard({
+  room,
+  view,
+  onDetails,
+  isTransferMode = false,
+}: RoomCardProps) {
   const availableBeds = getAvailableBeds(room.capacity, room.occupied);
 
   const isList = view === "list";
@@ -303,7 +309,7 @@ export default function RoomCard({ room, view, onDetails }: RoomCardProps) {
         {/* Details */}
         
 <Link
-  href={`/rooms/${room.id}`}
+href={`/rooms/${room.id}${isTransferMode ? "?intent=transfer" : "مشاهده جزئیات"}`}
   className="
     mt-5 flex w-full items-center
     justify-center gap-2 rounded-xl

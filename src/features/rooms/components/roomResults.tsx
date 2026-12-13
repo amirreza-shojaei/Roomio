@@ -23,6 +23,7 @@ interface RoomResultsProps {
   setSortBy: (value: RoomSortOption) => void;
   view: RoomView;
   setView: (value: RoomView) => void;
+  isTransferMode: boolean;
 }
 
 export default function RoomResults({
@@ -34,6 +35,7 @@ export default function RoomResults({
   setSortBy,
   view,
   setView,
+  isTransferMode
 }: RoomResultsProps) {
   return (
     <section className="min-w-0 space-y-5">
@@ -65,6 +67,7 @@ export default function RoomResults({
               key={room.id}
               room={room}
               view={view}
+              isTransferMode={isTransferMode}
               onDetails={(selectedRoom) => {
                 console.log("Selected room:", selectedRoom.id);
               }}

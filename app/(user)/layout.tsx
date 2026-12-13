@@ -1,4 +1,5 @@
 import DashboardShell from "@/src/components/layouts/dashboardShell";
+import { RequestsProvider } from "@/src/features/requests/context/requestsContext";
 
 export default function UserLayout({
   children,
@@ -6,8 +7,10 @@ export default function UserLayout({
   children: React.ReactNode;
 }) {
   return (
-    <DashboardShell>
-      {children}
-    </DashboardShell>
+    <RequestsProvider>
+      <DashboardShell>
+        {children}
+      </DashboardShell>
+    </RequestsProvider>
   );
 }
