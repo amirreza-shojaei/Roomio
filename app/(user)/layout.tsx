@@ -1,5 +1,5 @@
 import DashboardShell from "@/src/components/layouts/dashboardShell";
-import { RequestsProvider } from "@/src/features/requests/context/requestsContext";
+import { RequestsProvider } from "@/src/features/user/requests/context/requestsContext";
 
 export default function UserLayout({
   children,
@@ -8,9 +8,7 @@ export default function UserLayout({
 }) {
   return (
     <RequestsProvider>
-      <DashboardShell>
-        {children}
-      </DashboardShell>
+      <DashboardShell>{children}</DashboardShell>
     </RequestsProvider>
   );
 }

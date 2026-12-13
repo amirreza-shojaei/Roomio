@@ -1,6 +1,6 @@
 "use client";
 
-import { MyRoomPage } from "@/src/features/currentRoom";
+import { MyRoomPage } from "@/src/features/user/currentRoom";
 
 export default function Page() {
   return <MyRoomPage />;

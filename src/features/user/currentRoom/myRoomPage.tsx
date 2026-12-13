@@ -28,7 +28,8 @@ export default function MyRoomPage() {
   const [tab, setTab] = useState<RoomDetailTab>("overview");
 
   // برای RoomFacts به config نیاز داریم (ظرفیت/مساحت). چیدمان ثابت فرض می‌شود.
-  const config = configurations.find((c) => c.id === "bunk8") ?? configurations[0];
+  const config =
+    configurations.find((c) => c.id === "bunk8") ?? configurations[0];
 
   const isProfile = room.dialog?.type === "profile";
   const isRoommateReviews = room.dialog?.type === "roommate-reviews";

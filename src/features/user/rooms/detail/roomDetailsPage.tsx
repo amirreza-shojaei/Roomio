@@ -35,16 +35,13 @@ export default function RoomDetailPage() {
   const searchParams = useSearchParams();
 
   const roomInfo =
-    mockRooms.find((item) => item.id === Number(params.roomId)) ??
-    mockRooms[0];
+    mockRooms.find((item) => item.id === Number(params.roomId)) ?? mockRooms[0];
 
-  const isTransferMode =
-    searchParams.get("intent") === "transfer";
+  const isTransferMode = searchParams.get("intent") === "transfer";
 
   const initialConfiguration =
-    configurations.find(
-      (config) => config.capacity >= roomInfo.capacity,
-    ) ?? configurations[0];
+    configurations.find((config) => config.capacity >= roomInfo.capacity) ??
+    configurations[0];
 
   const room = useRoomDetail(
     initialConfiguration.id,
@@ -52,13 +49,9 @@ export default function RoomDetailPage() {
     roomInfo.occupied,
   );
 
-  const {
-    requests,
-    addRequest,
-  } = useRequests();
+  const { requests, addRequest } = useRequests();
 
-  const [transferDialogOpen, setTransferDialogOpen] =
-    useState(false);
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false);
 
   const isStudentDialog = room.dialog === "student";
 
@@ -76,10 +69,7 @@ export default function RoomDetailPage() {
 
   const blockedBedIds = useMemo(() => {
     return requests
-      .filter(
-        (request) =>
-          !["rejected", "cancelled"].includes(request.status),
-      )
+      .filter((request) => !["rejected", "cancelled"].includes(request.status))
       .filter(
         (request) =>
           request.targetLocation.roomNumber === roomInfo.roomNumber &&
@@ -103,8 +93,7 @@ export default function RoomDetailPage() {
       : bed,
   );
 
-  const selectedBed =
-    beds.find((bed) => bed.id === room.selected) ?? beds[0];
+  const selectedBed = beds.find((bed) => bed.id === room.selected) ?? beds[0];
 
   const handleBedSelect = (bed: (typeof beds)[number]) => {
     if (isTransferMode) {
@@ -149,13 +138,11 @@ export default function RoomDetailPage() {
 
       {isTransferMode && (
         <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
-          <h2 className="text-sm font-bold text-foreground">
-            انتخاب تخت مقصد
-          </h2>
+          <h2 className="text-sm font-bold text-foreground">انتخاب تخت مقصد</h2>
 
           <p className="mt-1 text-xs leading-6 text-muted-foreground">
-            یکی از تخت‌های قابل انتخاب را مشخص کن و سپس درخواست
-            جابه‌جایی خود را ثبت کن.
+            یکی از تخت‌های قابل انتخاب را مشخص کن و سپس درخواست جابه‌جایی خود را
+            ثبت کن.
           </p>
         </div>
       )}
@@ -185,21 +172,12 @@ export default function RoomDetailPage() {
         />
       </div>
 
-      <RoomFacts
-        config={room.configuration}
-        meta={meta}
-      />
+      <RoomFacts config={room.configuration} meta={meta} />
 
       <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-[18px] max-[1200px]:grid-cols-[minmax(0,1fr)_290px] max-[1200px]:gap-[14px] max-[1020px]:grid-cols-1">
-        <RoomAbout
-          tab={room.tab}
-          setTab={room.setTab}
-        />
+        <RoomAbout tab={room.tab} setTab={room.setTab} />
 
-        <RoomReviews
-          tab={room.tab}
-          setTab={room.setTab}
-        />
+        <RoomReviews tab={room.tab} setTab={room.setTab} />
       </div>
 
       <div className="flex items-center justify-between px-0.5 pt-[22px] text-[8px] text-[var(--muted)] max-[580px]:flex-col max-[580px]:items-start max-[580px]:gap-2.5 max-[580px]:text-[7px]">

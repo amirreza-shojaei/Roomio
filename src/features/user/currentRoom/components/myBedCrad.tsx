@@ -66,7 +66,9 @@ export function MyBedCard({
                 <strong className="mt-2 block text-[20px] font-extrabold text-[var(--primary)] max-[580px]:text-[17px]">
                   A
                 </strong>
-                <span className="block text-[7px] text-[var(--muted)]">تخت شما</span>
+                <span className="block text-[7px] text-[var(--muted)]">
+                  تخت شما
+                </span>
               </div>
             </div>
             <span className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[var(--primary)] px-2.5 py-1 text-[7px] font-semibold text-white shadow-lg">
@@ -88,15 +90,21 @@ export function MyBedCard({
               <div className="rounded-[10px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_70%,transparent)] p-2.5 backdrop-blur">
                 <div className="mb-1 flex items-center gap-1 text-[var(--primary)]">
                   <Calendar size={13} />
-                  <span className="text-[7px] text-[var(--muted)]">شروع اقامت</span>
+                  <span className="text-[7px] text-[var(--muted)]">
+                    شروع اقامت
+                  </span>
                 </div>
-                <strong className="block text-[9px] max-[580px]:text-[8px]">{info.staySince}</strong>
+                <strong className="block text-[9px] max-[580px]:text-[8px]">
+                  {info.staySince}
+                </strong>
               </div>
 
               <div className="rounded-[10px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_70%,transparent)] p-2.5 backdrop-blur">
                 <div className="mb-1 flex items-center gap-1 text-[var(--primary)]">
                   <Clock size={13} />
-                  <span className="text-[7px] text-[var(--muted)]">مدت اقامت</span>
+                  <span className="text-[7px] text-[var(--muted)]">
+                    مدت اقامت
+                  </span>
                 </div>
                 <strong className="block text-[9px] max-[580px]:text-[8px]">
                   {toPersianNumber(info.stayDays)} روز
@@ -106,10 +114,13 @@ export function MyBedCard({
               <div className="rounded-[10px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_70%,transparent)] p-2.5 backdrop-blur">
                 <div className="mb-1 flex items-center gap-1 text-[var(--primary)]">
                   <Users size={13} />
-                  <span className="text-[7px] text-[var(--muted)]">هم‌اتاقی‌ها</span>
+                  <span className="text-[7px] text-[var(--muted)]">
+                    هم‌اتاقی‌ها
+                  </span>
                 </div>
                 <strong className="block text-[9px] max-[580px]:text-[8px]">
-                  {toPersianNumber(roommates.length)} نفر · {toPersianNumber(onlineCount)} آنلاین
+                  {toPersianNumber(roommates.length)} نفر ·{" "}
+                  {toPersianNumber(onlineCount)} آنلاین
                 </strong>
               </div>
             </div>
@@ -125,7 +136,9 @@ export function MyBedCard({
         <button
           type="button"
           onClick={() =>
-            document.getElementById("room-rating")?.scrollIntoView({ behavior: "smooth" })
+            document
+              .getElementById("room-rating")
+              ?.scrollIntoView({ behavior: "smooth" })
           }
           className="flex items-center justify-center gap-1.5 rounded-[9px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[8px] text-[var(--primary)] hover:bg-[var(--primary-soft)] max-[580px]:w-full"
         >

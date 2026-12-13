@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import RoomSearchPage from "@/src/features/rooms/components/roomSearchPage";
+import RoomSearchPage from "@/src/features/user/rooms/components/roomSearchPage";
 
 export default function RoomsPage() {
   return (
