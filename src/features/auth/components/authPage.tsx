@@ -1,34 +1,35 @@
-
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 import LoginForm from "./loginForm";
 import DormitoryIllustration from "./svg";
+import { useLogin } from "../hooks/useLogin";
 
 import "../styles/auth.css";
 import { Building2 } from "lucide-react";
 
-
 export default function AuthPage() {
+  const { submit, loading, error, setError } = useLogin();
 
-  const [message, setMessage] = useState("");
-
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setError(null);
 
     const formData = new FormData(event.currentTarget);
-
     const identity = String(formData.get("identity") ?? "").trim();
     const password = String(formData.get("password") ?? "");
 
-    if (!identity || !password) return;
+    if (!identity || !password) {
+      setError("لطفاً شناسه و رمز عبور را وارد کنید.");
+      return;
+    }
 
-    // اتصال به API ورود در مرحله پیاده‌سازی بک‌اند
-    setMessage(
-      "فرم ورود آماده است؛ سرویس احراز هویت هنوز به پروژه متصل نشده است."
-    );
+    try {
+      await submit({ identity, password });
+    } catch {
+      // error state is set inside useLogin
+    }
   };
-
 
   return (
     <main className="auth-page" dir="rtl">
@@ -39,7 +40,7 @@ export default function AuthPage() {
         <aside className="auth-visual-panel">
           <div className="auth-brand auth-brand-light">
             <span className="auth-brand-mark">
-              <Building2/>
+              <Building2 />
             </span>
 
             <span>
@@ -49,15 +50,13 @@ export default function AuthPage() {
           </div>
 
           <div className="auth-visual-copy">
-            <span className="auth-eyebrow">
-              خانه دوم شما در دانشگاه
-            </span>
+            <span className="auth-eyebrow">خانه دوم شما در دانشگاه</span>
 
             <h2>آرامش بیشتر، مدیریت ساده‌تر</h2>
 
             <p>
-              همه خدمات خوابگاه، از انتخاب اتاق و تخت تا پیگیری
-              درخواست‌ها، در یک فضای یکپارچه.
+              همه خدمات خوابگاه، از انتخاب اتاق و تخت تا پیگیری درخواست‌ها، در یک
+              فضای یکپارچه.
             </p>
           </div>
 
@@ -82,23 +81,18 @@ export default function AuthPage() {
           </div>
 
           <header className="auth-form-header">
-            <span className="auth-eyebrow">
-              سامانه یکپارچه خوابگاه
-            </span>
+            <span className="auth-eyebrow">سامانه یکپارچه خوابگاه</span>
 
-            <h1>
-              خوش آمدید
-            </h1>
+            <h1>خوش آمدید</h1>
 
-            <p>
-              برای دسترسی به پنل دانشجویی وارد حساب خود شوید.
-            </p>
+            <p>برای دسترسی به پنل دانشجویی یا مدیریت وارد حساب خود شوید.</p>
           </header>
 
-            <LoginForm
-              onSubmit={handleLogin}
-              message={message}
-            />
+          <LoginForm
+            onSubmit={handleLogin}
+            error={error}
+            loading={loading}
+          />
         </div>
       </section>
 
