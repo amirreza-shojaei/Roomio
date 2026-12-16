@@ -3,10 +3,10 @@ import { Star, MessageSquareText } from "lucide-react";
 
 export default function ReviewsHeader() {
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
+    <section className="relative overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--primary)_13%,var(--border))] bg-[linear-gradient(115deg,var(--surface-2),color-mix(in_srgb,var(--primary-soft)_52%,var(--surface)))]p-5 shadow-sm sm:p-7">
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-12 -top-16 size-48 rounded-full border-[28px] border-primary/5"
+        className="pointer-events-none absolute -right-12 -top-16 size-50 rounded-full border-[28px] border-primary/5"
       />
 
       <div className="relative flex items-center gap-4">

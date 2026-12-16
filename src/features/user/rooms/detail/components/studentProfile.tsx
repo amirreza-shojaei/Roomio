@@ -43,7 +43,7 @@ export function StudentProfile({
   }
 
   return (
-    <>
+    <div className="mx-3 mb-2">
       <img
         src={bed.photo}
         alt={bed.name}
@@ -136,6 +136,6 @@ export function StudentProfile({
         {fullProfile ? "نمایش خلاصه پروفایل" : "مشاهده پروفایل کامل"}
         <ArrowLeft size={16} />
       </button>
-    </>
+    </div>
   );
 }

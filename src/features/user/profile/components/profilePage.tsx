@@ -32,10 +32,6 @@ export default function ProfilePage() {
     setIsEditOpen(false);
   };
 
-  const handleViewRoom = () => {
-    router.push("/rooms");
-  };
-
   return (
     <main className="space-y-6 pb-8">
       {/* Page Heading */}
@@ -85,7 +81,6 @@ export default function ProfilePage() {
 
           <ResidenceCard
             residence={profileData.residence}
-            onViewRoom={handleViewRoom}
           />
         </aside>
       </div>

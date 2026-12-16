@@ -2,13 +2,15 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+
+
 :root {
   --background: #f6f7f9;
   --surface: #ffffff;
   --surface-secondary: #eef1f5;
   --border: #dfe4ea;
-  --text-primary: #0f1f33;
-  --text-secondary: #4a5a6d;
+  --text-primary: #0b1725;
+  --text-secondary: #435061;
   --muted: #8a98a8;
   --primary: #1e3a5f; 
   --primary-soft: #e3ebf4;

@@ -41,10 +41,13 @@ export default function ProfileHero({
       .join("") || "؟";
 
   return (
-    <section className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-primary/15 bg-card-secondary p-5 sm:flex-row sm:items-center sm:p-7">
+    <section className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[color-mix(in_srgb,var(--primary)_13%,var(--border))] bg-[linear-gradient(115deg,var(--surface-2),color-mix(in_srgb,var(--primary-soft)_52%,var(--surface)))] p-5 sm:flex-row sm:items-center sm:p-7">
+      
       <div className="flex min-w-0 items-center gap-4">
+        
         {/* Avatar */}
         <div className="relative shrink-0">
+          
           {profile.avatar ? (
             <img
               src={profile.avatar}

@@ -7,15 +7,14 @@ import {
 } from "lucide-react";
 
 import type { RoomAssignment } from "../types/profile.types";
+import Link from "next/link";
 
 interface ResidenceCardProps {
   residence: RoomAssignment | null;
-  onViewRoom: () => void;
 }
 
 export default function ResidenceCard({
-  residence,
-  onViewRoom,
+  residence
 }: ResidenceCardProps) {
   if (!residence) {
     return (
@@ -42,14 +41,14 @@ export default function ResidenceCard({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onViewRoom}
-          className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-primary/20 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white"
-        >
-          مشاهده اتاق‌ها
-          <ArrowLeft size={15} />
-        </button>
+      <Link
+        href="/rooms"
+
+        className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-primary/20 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white"
+      >
+        مشاهده اتاق من
+        <ArrowLeft size={15} />
+      </Link>
       </section>
     );
   }
@@ -140,14 +139,14 @@ export default function ResidenceCard({
         ))}
       </div>
 
-      <button
-        type="button"
-        onClick={onViewRoom}
+      <Link
+        href="/current-room"
+
         className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-primary/20 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white"
       >
         مشاهده اتاق من
         <ArrowLeft size={15} />
-      </button>
+      </Link>
     </section>
   );
 }

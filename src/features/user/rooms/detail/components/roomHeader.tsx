@@ -12,7 +12,7 @@ export function RoomHeader({
   onToggleSave: () => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-5 max-[580px]:flex-col max-[580px]:gap-4 mb-[26px] max-[580px]:mb-5">
+    <div className="flex items-start justify-between gap-5 max-[580px]:flex-col max-[580px]:gap-4 mb-[26px] max-[580px]:mb-5 ">
       <div>
         <div className="mb-1.5 text-[10px] font-semibold text-[var(--primary)]">
           فضای تازه، تجربه‌ای بهتر

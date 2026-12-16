@@ -48,15 +48,19 @@ export default function RequestsPage() {
 
   return (
     <main className="mx-auto w-full max-w-[1500px] space-y-6 pb-8">
-      <section className="relative overflow-hidden rounded-2xl bg-primary p-5 text-white sm:p-7">
+      <section className="relative overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--primary)_13%,var(--border))] bg-[linear-gradient(115deg,var(--surface-2),color-mix(in_srgb,var(--primary-soft)_52%,var(--surface)))] p-5 text-white sm:p-7">
+             <div
+        aria-hidden
+        className="pointer-events-none absolute -right-12 -top-16 size-50 rounded-full border-[28px] border-primary/5"
+      />
         <div className="pointer-events-none absolute -left-12 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/15"><ArrowLeftRight size={22} /></div>
-            <h1 className="text-xl font-extrabold sm:text-2xl">درخواست‌های جابه‌جایی</h1>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-white/75">درخواست‌های ارسالی و دریافتی خود را پیگیری و مدیریت کنید.</p>
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><ArrowLeftRight size={22} /></div>
+            <h1 className="text-xl font-extrabold sm:text-2xl text-foreground">درخواست‌های جابه‌جایی</h1>
+            <p className="mt-2 max-w-xl text-sm leading-7 text-muted-foreground">درخواست‌های ارسالی و دریافتی خود را پیگیری و مدیریت کنید.</p>
           </div>
-          <button type="button" onClick={() => router.push("/rooms?intent=transfer")} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-card px-4 py-3 text-sm font-extrabold text-foreground transition hover:bg-white/90">
+          <button type="button" onClick={() => router.push("/rooms?intent=transfer")} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-card px-4 py-3 text-sm font-extrabold text-foreground transition hover:-translate-y-1">
             <Plus size={18} /> ثبت درخواست جدید
           </button>
         </div>

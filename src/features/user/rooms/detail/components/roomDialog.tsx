@@ -18,7 +18,7 @@ export function RoomDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center p-6 max-[580px]:p-3.5">
+    <div className="fixed inset-0 z-100 grid place-items-center p-6 max-[580px]:p-3.5">
       <button
         className="absolute inset-0 border-0 bg-[#0c242b77] backdrop-blur-[6px]"
         aria-label="بستن جزئیات"

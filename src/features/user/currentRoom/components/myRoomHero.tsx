@@ -5,12 +5,10 @@ import type { CurrentRoomInfo } from "../types/types";
 
 export function MyRoomHero({ info }: { info: CurrentRoomInfo }) {
   return (
-    <section
-      className="relative flex min-h-[124px] items-center justify-between gap-5 overflow-hidden rounded-[17px] border border-[color-mix(in_srgb,var(--primary)_13%,var(--border))] bg-[linear-gradient(115deg,var(--surface-2),color-mix(in_srgb,var(--primary-soft)_52%,var(--surface)))] p-[22px_25px] max-[720px]:flex-col max-[720px]:items-start max-[500px]:p-[18px]"
-    >
-      <div
+    <section className="relative flex min-h-[124px] items-center justify-between gap-5 overflow-hidden rounded-[17px] border border-[color-mix(in_srgb,var(--primary)_13%,var(--border))] bg-[linear-gradient(115deg,var(--surface-2),color-mix(in_srgb,var(--primary-soft)_52%,var(--surface)))] p-[22px_25px] max-[720px]:flex-col max-[720px]:items-start max-[500px]:p-[18px]">
+            <div
         aria-hidden
-        className="pointer-events-none absolute left-[11%] top-[-82px] h-[180px] w-[180px] rounded-full border-[28px] border-[color-mix(in_srgb,var(--primary)_5%,transparent)]"
+        className="pointer-events-none absolute -right-12 -top-16 size-45 rounded-full border-[28px] border-primary/5"
       />
       <div className="relative z-[1]">
         <span className="flex items-center gap-1.5 text-[9px] font-semibold text-[var(--primary)]">
@@ -33,7 +31,9 @@ export function MyRoomHero({ info }: { info: CurrentRoomInfo }) {
           <BedIcon size={21} />
         </span>
         <div className="flex-1">
-          <small className="block text-[8px] text-[var(--muted)]">تخت فعلی شما</small>
+          <small className="block text-[8px] text-[var(--muted)]">
+            تخت فعلی شما
+          </small>
           <strong className="mt-[3px] block text-[11px]">{info.ownBed}</strong>
         </div>
         <b className="flex items-center gap-[3px] rounded-[7px] bg-[color-mix(in_srgb,var(--success)_9%,transparent)] px-[7px] py-[5px] text-[8px] text-[var(--success)]">

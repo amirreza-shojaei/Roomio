@@ -18,7 +18,7 @@ export function QuickActions({ info }: { info: CurrentRoomInfo }) {
       </div>
 
       <Link
-        href="#"
+        href="/chat"
         className="flex items-center gap-2.5 rounded-[10px] border-b border-[var(--border)] bg-transparent px-1.5 py-[11px] text-[var(--text)] hover:bg-[var(--surface-2)] max-[1120px]:border max-[1120px]:rounded-[10px]"
       >
         <span className="grid h-[34px] w-[34px] place-items-center rounded-[9px] bg-[var(--primary-soft)] text-[var(--primary)]">
@@ -47,7 +47,7 @@ export function QuickActions({ info }: { info: CurrentRoomInfo }) {
       </button>
 
       <Link
-        href="#"
+        href="/requests"
         className="flex items-center gap-2.5 rounded-[10px] border-b border-[var(--border)] bg-transparent px-1.5 py-[11px] text-[var(--text)] hover:bg-[var(--surface-2)] max-[1120px]:border max-[1120px]:rounded-[10px]"
       >
         <span className="grid h-[34px] w-[34px] place-items-center rounded-[9px] bg-[color-mix(in_srgb,var(--warning)_9%,transparent)] text-[var(--warning)]">

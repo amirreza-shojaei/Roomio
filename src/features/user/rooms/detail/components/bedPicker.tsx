@@ -138,7 +138,7 @@ export function BedPicker({
           <h2 className="mb-1 text-[13px]">
             {isTransferMode
               ? "انتخاب تخت مقصد"
-              : "جای خودت رو انتخاب کن"}
+              : "تخت خودت رو انتخاب کن"}
           </h2>
 
           <p className="m-0 text-[8px] text-(--muted)">
@@ -211,7 +211,7 @@ export function BedPicker({
             ? onRequestTransfer
             : onConfirm
         }
-        className="mt-auto flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-[11px] font-medium text-white disabled:cursor-not-allowed disabled:border disabled:border-border disabled:bg-(--surface-2) disabled:text-(--muted) disabled:shadow-none"
+        className="mt-auto p-1 flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-[11px] font-medium text-white disabled:cursor-not-allowed disabled:border disabled:border-border disabled:bg-(--surface-2) disabled:text-(--muted) disabled:shadow-none"
       >
         {isTransferMode ? (
           <>
