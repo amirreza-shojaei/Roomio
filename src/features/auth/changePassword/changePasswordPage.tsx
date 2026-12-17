@@ -3,7 +3,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-
+import { authApi } from "../api/authApi";
+import axios from "axios";
 export default function ChangePasswordPage() {
   const router = useRouter();
 
@@ -21,44 +22,52 @@ export default function ChangePasswordPage() {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
+  
+const handleSubmit = async (
+  event: FormEvent<HTMLFormElement>
+) => {
+  event.preventDefault();
+  setError("");
 
-    if (!form.currentPassword) {
-      setError("رمز عبور فعلی را وارد کنید.");
-      return;
+  if (form.newPassword.length < 12) {
+    setError("رمز جدید باید حداقل ۱۲ کاراکتر باشد.");
+    return;
+  }
+
+  if (form.newPassword !== form.confirmPassword) {
+    setError("تکرار رمز عبور مطابقت ندارد.");
+    return;
+  }
+
+  if (form.currentPassword === form.newPassword) {
+    setError("رمز جدید باید متفاوت از رمز فعلی باشد.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    await authApi.changePassword({
+      current_password: form.currentPassword,
+      new_password: form.newPassword,
+      confirm_password: form.confirmPassword,
+    });
+
+    router.replace("/dashboard");
+    router.refresh();
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      setError(
+        error.response?.data?.message ??
+        "تغییر رمز عبور ناموفق بود."
+      );
+    } else {
+      setError("خطا در ارتباط با سرور.");
     }
-
-    if (form.newPassword.length <= 12) {
-      setError("رمز عبور جدید باید بیشتر از ۱۲ کاراکتر باشد.");
-      return;
-    }
-
-    if (form.newPassword !== form.confirmPassword) {
-      setError("رمز عبور جدید و تکرار آن یکسان نیستند.");
-      return;
-    }
-
-    if (form.currentPassword === form.newPassword) {
-      setError("رمز عبور جدید باید با رمز فعلی متفاوت باشد.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      // TODO: ارسال درخواست تغییر رمز به بک‌اند
-
-      // پس از موفقیت API:
-      // router.replace("/login");
-
-    } catch {
-      setError("تغییر رمز عبور انجام نشد. دوباره تلاش کنید.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   const fields = [
     {

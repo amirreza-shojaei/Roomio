@@ -1,4 +1,5 @@
 import { ThemeProvider } from "@/src/components/providers/themeProviders";
+import { Providers } from "@/src/components/providers/authProvider";
 import "./globals.css";
 
 import localFont from 'next/font/local'
@@ -29,7 +30,9 @@ export default function RootLayout({
     <html lang="fa" dir="rtl" suppressHydrationWarning className={Font.variable}>
       <body className="font-sans">
         <ThemeProvider>
-          {children}
+          <Providers>
+            {children}
+          </Providers>
         </ThemeProvider>
       </body>
     </html>

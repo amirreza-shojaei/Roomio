@@ -4,31 +4,14 @@
 import { useState, type FormEvent } from "react";
 import LoginForm from "./loginForm";
 import DormitoryIllustration from "./svg";
-
+import { useRouter } from "next/navigation";
+import axios from "axios";
+import { authApi } from "../api/authApi";
 import "../styles/auth.css";
 import { Building2 } from "lucide-react";
 
 
 export default function AuthPage() {
-
-  const [message, setMessage] = useState("");
-
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-
-    const identity = String(formData.get("identity") ?? "").trim();
-    const password = String(formData.get("password") ?? "");
-
-    if (!identity || !password) return;
-
-    // اتصال به API ورود در مرحله پیاده‌سازی بک‌اند
-    setMessage(
-      "فرم ورود آماده است؛ سرویس احراز هویت هنوز به پروژه متصل نشده است."
-    );
-  };
-
 
   return (
     <main className="auth-page" dir="rtl">
@@ -96,8 +79,6 @@ export default function AuthPage() {
           </header>
 
             <LoginForm
-              onSubmit={handleLogin}
-              message={message}
             />
         </div>
       </section>

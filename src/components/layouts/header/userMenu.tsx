@@ -3,15 +3,51 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, UserRound, Settings } from "lucide-react";
+import { useRouter } from "next/navigation";
+
+import {
+  ChevronDown,
+  UserRound,
+  LogOut,
+} from "lucide-react";
+import { useAuthStore } from "@/src/features/auth/contexts/authContext";
 
 export default function UserMenu() {
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const {user} = useAuthStore();
+
+  const handleLogout = async () => {
+    if (loading) return;
+
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      setOpen(false);
+
+      router.replace("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="relative">
-
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         className="
@@ -21,14 +57,16 @@ export default function UserMenu() {
         "
       >
         <span className="hidden text-sm font-medium text-foreground sm:block">
-          علی احمدی
+         {`${user?.first_name} ${user?.last_name}`}
         </span>
 
-        <span className="
-          flex h-9 w-9 items-center justify-center
-          rounded-xl bg-primary text-primary-foreground
-          font-bold
-        ">
+        <span
+          className="
+            flex h-9 w-9 items-center justify-center
+            rounded-xl bg-primary text-primary-foreground
+            font-bold
+          "
+        >
           ع
         </span>
 
@@ -39,12 +77,13 @@ export default function UserMenu() {
       </button>
 
       {open && (
-        <div className="
-          absolute left-0 top-12 z-50
-          w-52 rounded-xl border border-border
-          bg-card p-2 shadow-xl
-        ">
-
+        <div
+          className="
+            absolute left-0 top-12 z-50
+            w-52 rounded-xl border border-border
+            bg-card p-2 shadow-xl
+          "
+        >
           <Link
             href="/profile"
             onClick={() => setOpen(false)}
@@ -58,22 +97,24 @@ export default function UserMenu() {
             پروفایل من
           </Link>
 
-          <Link
-            href="/settings"
-            onClick={() => setOpen(false)}
+          <div className="my-1 border-t border-border" />
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loading}
             className="
-              flex items-center gap-3 rounded-lg
-              px-3 py-2.5 text-sm text-foreground
-              hover:bg-card-secondary
+              flex w-full items-center gap-3 rounded-lg
+              px-3 py-2.5 text-sm text-red-600
+              hover:bg-red-500/10
+              disabled:cursor-not-allowed disabled:opacity-50
             "
           >
-            <Settings size={17} />
-            تنظیمات
-          </Link>
-
+            <LogOut size={17} />
+            {loading ? "در حال خروج..." : "خروج از حساب"}
+          </button>
         </div>
       )}
-
     </div>
   );
 }
