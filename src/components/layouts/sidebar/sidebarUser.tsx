@@ -1,51 +1,33 @@
-
 "use client";
 
-import {
-  ChevronLeft,
-  LogOut,
-  UserRound,
-} from "lucide-react";
+import { ChevronLeft, LogOut, UserRound } from "lucide-react";
 
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/src/features/auth/contexts/authContext";
 
-interface SidebarUserProps {
-  name?: string;
-  role?: string;
-  avatar?: string;
-}
+const Roles = {
+  ORGANIZATION_ADMIN: "مدیر سیستم",
+  STUDENT: "کابر عادی",
+};
 
-export default function SidebarUser({
-  name = "علی احمدی",
-  role = "دانشجوی کارشناسی",
-}: SidebarUserProps) {
+export default function SidebarUser() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-
+  const { user, logout,status } = useAuthStore();
   const router = useRouter();
-
+const roleTitle: string = status === "authenticated" ? Roles[user.role] ?? "" : "";
   const handleLogout = async () => {
     if (loading) return;
 
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-
-      if (!response.ok) {
-        throw new Error("Logout failed");
-      }
-
+      logout();
       setOpen(false);
-
       router.replace("/login");
       router.refresh();
-
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
@@ -68,23 +50,20 @@ export default function SidebarUser({
           aria-expanded={open}
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary font-bold">
-            {name.charAt(0)}
+            {user?.first_name.charAt(0)}
           </div>
 
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-foreground">
-              {name}
+              {user?.first_name} {user?.last_name}
             </p>
 
             <p className="truncate text-[11px] text-muted-foreground">
-              {role}
+              {roleTitle}
             </p>
           </div>
 
-          <ChevronLeft
-            size={17}
-            className="shrink-0 text-muted-foreground"
-          />
+          <ChevronLeft size={17} className="shrink-0 text-muted-foreground" />
         </button>
 
         {open && (

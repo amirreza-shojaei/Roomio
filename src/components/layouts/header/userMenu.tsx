@@ -16,7 +16,7 @@ export default function UserMenu() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const {user} = useAuthStore();
+  const {user,logout} = useAuthStore();
 
   const handleLogout = async () => {
     if (loading) return;
@@ -24,15 +24,7 @@ export default function UserMenu() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-
-      if (!response.ok) {
-        throw new Error("Logout failed");
-      }
-
+      logout();
       setOpen(false);
 
       router.replace("/login");
@@ -67,7 +59,7 @@ export default function UserMenu() {
             font-bold
           "
         >
-          ع
+          {user?.first_name.charAt(0)}
         </span>
 
         <ChevronDown
