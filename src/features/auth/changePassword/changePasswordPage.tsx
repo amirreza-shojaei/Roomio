@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useChangePassword } from "../hooks/useChangePassword";
+import { useRouter } from "next/navigation";
+import { authApi } from "../api/authApi";
+import axios from "axios";
+export default function ChangePasswordPage() {
+  const router = useRouter();
 
-type FormState = {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
-};
 
 const initialForm: FormState = {
   currentPassword: "",
@@ -23,41 +22,53 @@ export default function ChangePasswordPage() {
   const handleChange = (name: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
+  
+const handleSubmit = async (
+  event: FormEvent<HTMLFormElement>
+) => {
+  event.preventDefault();
+  setError("");
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError(null);
+  if (form.newPassword.length < 12) {
+    setError("رمز جدید باید حداقل ۱۲ کاراکتر باشد.");
+    return;
+  }
 
-    if (!form.currentPassword || !form.newPassword || !form.confirmPassword) {
-      setError("لطفاً تمام فیلدها را پر کنید.");
-      return;
+  if (form.newPassword !== form.confirmPassword) {
+    setError("تکرار رمز عبور مطابقت ندارد.");
+    return;
+  }
+
+  if (form.currentPassword === form.newPassword) {
+    setError("رمز جدید باید متفاوت از رمز فعلی باشد.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    await authApi.changePassword({
+      current_password: form.currentPassword,
+      new_password: form.newPassword,
+      confirm_password: form.confirmPassword,
+    });
+
+    router.replace("/dashboard");
+    router.refresh();
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      setError(
+        error.response?.data?.message ??
+        "تغییر رمز عبور ناموفق بود."
+      );
+    } else {
+      setError("خطا در ارتباط با سرور.");
     }
+  } finally {
+    setLoading(false);
+  }
+};
 
-    if (form.newPassword.length < 12) {
-      setError("رمز عبور جدید باید حداقل ۱۲ کاراکتر باشد.");
-      return;
-    }
-
-    if (form.newPassword !== form.confirmPassword) {
-      setError("رمز عبور جدید و تکرار آن یکسان نیستند.");
-      return;
-    }
-
-    if (form.currentPassword === form.newPassword) {
-      setError("رمز عبور جدید باید با رمز فعلی متفاوت باشد.");
-      return;
-    }
-
-    try {
-      await submit({
-        currentPassword: form.currentPassword,
-        newPassword: form.newPassword,
-        confirmPassword: form.confirmPassword,
-      });
-    } catch {
-      // error handled in hook
-    }
-  };
 
   const fields = [
     {

@@ -1,167 +1,143 @@
-import { ApiError } from "./errors";
-import {
-  clearTokens,
-  getAccessToken,
-  getRefreshToken,
-  setTokens,
-} from "@/src/features/auth/lib/tokenStorage";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  InternalAxiosRequestConfig,
+} from "axios";
+import Cookies from "js-cookie";
+import { API_BASE_URL, AUTH_ENDPOINTS, TOKEN_KEYS } from "./constants";
+import { redirect } from "next/navigation";
+let isRefreshing = false;
+let failedQueue: Array<{
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+}> = [];
 
-/** Paths that must not trigger silent refresh (avoid loops). */
-const NO_REFRESH_PATHS = new Set([
-  "/accounts/api/v1/login/",
-  "/accounts/api/v1/refresh/",
-]);
-
-type RequestOptions = Omit<RequestInit, "body"> & {
-  body?: unknown;
-  /** Skip Authorization header (public endpoints). */
-  skipAuth?: boolean;
-  /** Skip automatic token refresh on 401. */
-  skipRefresh?: boolean;
+const processQueue = (error: unknown, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else if (token) {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
 };
 
-let refreshPromise: Promise<string | null> | null = null;
+export const apiClient: AxiosInstance = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
+  timeout: 15000,
+});
 
-async function refreshAccessToken(): Promise<string | null> {
-  const refresh = getRefreshToken();
-  if (!refresh) {
-    clearTokens();
-    return null;
-  }
+// Request Interceptor → اضافه کردن Access Token
+apiClient.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    const accessToken = Cookies.get(TOKEN_KEYS.access);
 
-  try {
-    const response = await fetch(`${API_BASE_URL}/accounts/api/v1/refresh/`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ refresh }),
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok || !data?.success) {
-      clearTokens();
-      return null;
+    if (accessToken && config.headers) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
     }
 
-    // Backend may return { tokens: { access, refresh } } or { access }
-    const access: string | undefined =
-      data.tokens?.access ?? data.access;
-    const nextRefresh: string =
-      data.tokens?.refresh ?? data.refresh ?? refresh;
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-    if (!access) {
-      clearTokens();
-      return null;
+// Response Interceptor → مدیریت Refresh خودکار
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as InternalAxiosRequestConfig & {
+      _retry?: boolean;
+    };
+
+    // اگر ۴۰۱ نبود یا قبلاً retry شده، مستقیم reject کن
+    if (error.response?.status !== 401 || originalRequest._retry) {
+      return Promise.reject(error);
     }
 
-    setTokens({ access, refresh: nextRefresh });
-    return access;
-  } catch {
-    clearTokens();
-    return null;
-  }
-}
-
-/**
- * Shared API client for the whole app.
- * - Attaches Bearer access token
- * - On 401, tries a single refresh then retries once
- * - Parses backend { success, message, code, errors } envelope
- */
-export async function apiClient<T>(
-  path: string,
-  options: RequestOptions = {},
-): Promise<T> {
-  const {
-    body,
-    skipAuth = false,
-    skipRefresh = false,
-    headers: initHeaders,
-    ...rest
-  } = options;
-
-  const headers = new Headers(initHeaders);
-  headers.set("Accept", "application/json");
-
-  if (body !== undefined && body !== null) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  if (!skipAuth) {
-    const access = getAccessToken();
-    if (access) {
-      headers.set("Authorization", `Bearer ${access}`);
-    }
-  }
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...rest,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-
-  // Silent refresh + single retry
-  if (
-    response.status === 401 &&
-    !skipAuth &&
-    !skipRefresh &&
-    !NO_REFRESH_PATHS.has(path)
-  ) {
-    if (!refreshPromise) {
-      refreshPromise = refreshAccessToken().finally(() => {
-        refreshPromise = null;
-      });
+    // اگر خود درخواست refresh بود، دیگه تلاش نکن
+    if (originalRequest.url?.includes(AUTH_ENDPOINTS.refresh)) {
+      // پاک کردن توکن‌ها و ریدایرکت به لاگین
+      Cookies.remove(TOKEN_KEYS.access);
+      Cookies.remove(TOKEN_KEYS.refresh);
+      if (typeof window !== "undefined") {
+        redirect("/login");
+      }
+      return Promise.reject(error);
     }
 
-    const newAccess = await refreshPromise;
-
-    if (newAccess) {
-      headers.set("Authorization", `Bearer ${newAccess}`);
-      const retry = await fetch(`${API_BASE_URL}${path}`, {
-        ...rest,
-        headers,
-        body: body !== undefined ? JSON.stringify(body) : undefined,
-      });
-      return parseResponse<T>(retry);
+    if (isRefreshing) {
+      // صف کردن درخواست‌های همزمان
+      return new Promise((resolve, reject) => {
+        failedQueue.push({ resolve, reject });
+      })
+        .then((token) => {
+          if (originalRequest.headers) {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+          }
+          return apiClient(originalRequest);
+        })
+        .catch((err) => Promise.reject(err));
     }
-  }
 
-  return parseResponse<T>(response);
-}
+    originalRequest._retry = true;
+    isRefreshing = true;
 
-async function parseResponse<T>(response: Response): Promise<T> {
-  if (response.status === 204) {
-    return undefined as T;
-  }
+    const refreshToken = Cookies.get(TOKEN_KEYS.refresh);
 
-  let data: Record<string, unknown> = {};
-  const text = await response.text();
-  if (text) {
+    if (!refreshToken) {
+      Cookies.remove(TOKEN_KEYS.access);
+      Cookies.remove(TOKEN_KEYS.refresh);
+      if (typeof window !== "undefined") {
+        redirect("/login");
+      }
+      return Promise.reject(error);
+    }
+
     try {
-      data = JSON.parse(text) as Record<string, unknown>;
-    } catch {
-      throw new ApiError("پاسخ سرور قابل پردازش نیست.", response.status);
+      const { data } = await axios.post(
+        `${API_BASE_URL}${AUTH_ENDPOINTS.refresh}`,
+        { refresh: refreshToken },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const newAccessToken = data.access;
+
+      Cookies.set(TOKEN_KEYS.access, newAccessToken, {
+        expires: 1, // ۱ روز (چون access کوتاه‌مدته، اما برای سادگی)
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+      });
+
+      processQueue(null, newAccessToken);
+
+      if (originalRequest.headers) {
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+      }
+
+      return apiClient(originalRequest);
+    } catch (refreshError) {
+      processQueue(refreshError, null);
+      Cookies.remove(TOKEN_KEYS.access);
+      Cookies.remove(TOKEN_KEYS.refresh);
+
+      if (typeof window !== "undefined") {
+        redirect("/login");
+      }
+
+      return Promise.reject(refreshError);
+    } finally {
+      isRefreshing = false;
     }
   }
+);
 
-  if (!response.ok) {
-    const message =
-      (typeof data.message === "string" && data.message) ||
-      (typeof data.detail === "string" && data.detail) ||
-      "خطا در ارتباط با سرور";
-
-    throw new ApiError(message, response.status, {
-      code: typeof data.code === "string" ? data.code : undefined,
-      errors:
-        data.errors && typeof data.errors === "object"
-          ? (data.errors as Record<string, unknown>)
-          : undefined,
-    });
-  }
-
-  return data as T;
-}

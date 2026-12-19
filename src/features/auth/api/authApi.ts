@@ -1,42 +1,50 @@
 import { apiClient } from "@/src/lib/api/client";
+import { AUTH_ENDPOINTS } from "@/src/lib/api/constants";
 import type {
-  ChangePasswordPayload,
-  ChangePasswordResponse,
   LoginPayload,
   LoginResponse,
   MeResponse,
+  RefreshResponse,
+  ChangePasswordPayload,
+  ChangePasswordResponse,
 } from "../types/auth.types";
-import { resolveLoginIdentity } from "../lib/role";
 
 export const authApi = {
-  login(payload: LoginPayload) {
-    const identity = resolveLoginIdentity(payload.identity);
+login: async (payload: LoginPayload): Promise<LoginResponse> => {
+    const { data } = await apiClient.post<LoginResponse>(
+      AUTH_ENDPOINTS.login,
+      payload,
+    );
 
-    return apiClient<LoginResponse>("/accounts/api/v1/login/", {
-      method: "POST",
-      body: {
-        ...identity,
-        password: payload.password,
-      },
-      skipAuth: true,
-      skipRefresh: true,
-    });
+    return data;
   },
 
-  me() {
-    return apiClient<MeResponse>("/accounts/api/v1/me/", {
-      method: "GET",
-    });
+   getMe: async (): Promise<MeResponse> => {
+    const { data } = await apiClient.get<MeResponse>(AUTH_ENDPOINTS.me);
+
+    return data;
   },
 
-  changePassword(payload: ChangePasswordPayload) {
-    return apiClient<ChangePasswordResponse>("/accounts/api/v1/change-password/", {
-      method: "POST",
-      body: {
-        current_password: payload.currentPassword,
-        new_password: payload.newPassword,
-        confirm_password: payload.confirmPassword,
-      },
-    });
+  changePassword: async (
+    payload: ChangePasswordPayload,
+  ): Promise<ChangePasswordResponse> => {
+    const { data } = await apiClient.post<ChangePasswordResponse>(
+      AUTH_ENDPOINTS.changePassword,
+      payload,
+    );
+
+    return data;
   },
+  refresh: async (refreshToken: string): Promise<RefreshResponse> => {
+    const { data } = await apiClient.post<RefreshResponse>(
+      AUTH_ENDPOINTS.refresh,
+      { refresh: refreshToken },
+    );
+
+    return data;
+  },
+
 };
+
+
+

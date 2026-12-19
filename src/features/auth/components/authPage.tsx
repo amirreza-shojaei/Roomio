@@ -3,33 +3,15 @@
 import { type FormEvent } from "react";
 import LoginForm from "./loginForm";
 import DormitoryIllustration from "./svg";
-import { useLogin } from "../hooks/useLogin";
+import { useRouter } from "next/navigation";
+import axios from "axios";
+import { authApi } from "../api/authApi";
 
 import "../styles/auth.css";
 import { Building2 } from "lucide-react";
 
 export default function AuthPage() {
   const { submit, loading, error, setError } = useLogin();
-
-  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError(null);
-
-    const formData = new FormData(event.currentTarget);
-    const identity = String(formData.get("identity") ?? "").trim();
-    const password = String(formData.get("password") ?? "");
-
-    if (!identity || !password) {
-      setError("لطفاً شناسه و رمز عبور را وارد کنید.");
-      return;
-    }
-
-    try {
-      await submit({ identity, password });
-    } catch {
-      // error state is set inside useLogin
-    }
-  };
 
   return (
     <main className="auth-page" dir="rtl">
@@ -87,12 +69,9 @@ export default function AuthPage() {
 
             <p>برای دسترسی به پنل دانشجویی یا مدیریت وارد حساب خود شوید.</p>
           </header>
+            <LoginForm
+            />
 
-          <LoginForm
-            onSubmit={handleLogin}
-            error={error}
-            loading={loading}
-          />
         </div>
       </section>
 

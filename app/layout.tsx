@@ -1,5 +1,7 @@
 import { ThemeProvider } from "@/src/components/providers/themeProviders";
-import { AuthProvider } from "@/src/features/auth/context/authContext";
+
+import { Providers } from "@/src/components/providers/authProvider";
+
 import "./globals.css";
 
 import localFont from "next/font/local";
@@ -35,7 +37,10 @@ export default function RootLayout({
     >
       <body className="font-sans">
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <Providers>
+            {children}
+          </Providers>
+
         </ThemeProvider>
       </body>
     </html>

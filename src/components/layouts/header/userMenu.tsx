@@ -2,28 +2,53 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, UserRound, Settings, LogOut } from "lucide-react";
-import { useAuthOptional } from "@/src/features/auth/context/authContext";
-import { isAdminRole } from "@/src/features/auth/lib/role";
+
+import { useRouter } from "next/navigation";
+
+import {
+  ChevronDown,
+  UserRound,
+  LogOut,
+} from "lucide-react";
+import { useAuthStore } from "@/src/features/auth/contexts/authContext";
 
 export default function UserMenu() {
   const [open, setOpen] = useState(false);
-  const auth = useAuthOptional();
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const {user} = useAuthStore();
 
-  const displayName = auth?.user
-    ? `${auth.user.firstName} ${auth.user.lastName}`.trim() ||
-      auth.user.email ||
-      "کاربر"
-    : "کاربر";
+  const handleLogout = async () => {
+    if (loading) return;
 
-  const initial = displayName.charAt(0) || "ک";
+    setLoading(true);
 
-  const profileHref =
-    auth?.user && isAdminRole(auth.user.role) ? "/admin/dashboard" : "/profile";
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      setOpen(false);
+
+      router.replace("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   return (
     <div className="relative">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         className="
@@ -33,17 +58,19 @@ export default function UserMenu() {
         "
       >
         <span className="hidden text-sm font-medium text-foreground sm:block">
-          {displayName}
+
+         {`${user?.first_name} ${user?.last_name}`}
         </span>
 
         <span
           className="
-          flex h-9 w-9 items-center justify-center
-          rounded-xl bg-primary text-primary-foreground
-          font-bold
-        "
+
+            flex h-9 w-9 items-center justify-center
+            rounded-xl bg-primary text-primary-foreground
+            font-bold
+          "
         >
-          {initial}
+          ع
         </span>
 
         <ChevronDown
@@ -55,10 +82,12 @@ export default function UserMenu() {
       {open && (
         <div
           className="
-          absolute left-0 top-12 z-50
-          w-52 rounded-xl border border-border
-          bg-card p-2 shadow-xl
-        "
+
+            absolute left-0 top-12 z-50
+            w-52 rounded-xl border border-border
+            bg-card p-2 shadow-xl
+          "
+
         >
           <Link
             href={profileHref}
@@ -73,36 +102,23 @@ export default function UserMenu() {
             پروفایل من
           </Link>
 
-          <Link
-            href="/settings"
-            onClick={() => setOpen(false)}
+          <div className="my-1 border-t border-border" />
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loading}
             className="
-              flex items-center gap-3 rounded-lg
-              px-3 py-2.5 text-sm text-foreground
-              hover:bg-card-secondary
+              flex w-full items-center gap-3 rounded-lg
+              px-3 py-2.5 text-sm text-red-600
+              hover:bg-red-500/10
+              disabled:cursor-not-allowed disabled:opacity-50
             "
           >
-            <Settings size={17} />
-            تنظیمات
-          </Link>
+            <LogOut size={17} />
+            {loading ? "در حال خروج..." : "خروج از حساب"}
+          </button>
 
-          {auth?.logout && (
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                auth.logout();
-              }}
-              className="
-                flex w-full items-center gap-3 rounded-lg
-                px-3 py-2.5 text-sm text-red-600
-                hover:bg-red-50
-              "
-            >
-              <LogOut size={17} />
-              خروج از حساب
-            </button>
-          )}
         </div>
       )}
     </div>

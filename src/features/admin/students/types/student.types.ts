@@ -63,3 +63,22 @@ export type StudentFormValues = Pick<
   | "entryYear"
   | "status"
 >;
+
+
+export interface BackendStudent {
+  id: number;
+  organization_id: number;
+  first_name: string;
+  last_name: string;
+  student_number: string;
+  phone_number: string;
+  student_email: string;
+  user_id: number;
+  verification_status: "PENDING" | "VERIFIED";
+  user_is_active: boolean;
+  must_change_password: boolean;
+  created_by: number;
+  claimed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}

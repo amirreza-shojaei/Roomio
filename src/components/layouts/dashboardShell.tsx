@@ -13,7 +13,7 @@ interface DashboardShellProps {
 
 export default function DashboardShell({
   children,
-  variant = "student",
+  variant ,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 

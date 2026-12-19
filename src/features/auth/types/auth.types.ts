@@ -4,81 +4,80 @@ export type BackendRole =
   | "SUPER_ADMIN"
   | "ORGANIZATION_ADMIN";
 
-/** UI-facing role groups used for routing and layout. */
-export type AppRole = "student" | "admin";
 
-export interface AuthTokens {
-  access: string;
-  refresh: string;
-}
+export type UserRole =
+  | "STUDENT"
+  | "ORGANIZATION_ADMIN";
 
 export interface AuthUser {
-  id: number | string;
+  id: number;
   username?: string;
-  firstName: string;
-  lastName: string;
+  first_name: string;
+  last_name: string;
   email: string;
-  role: BackendRole;
-  mustChangePassword: boolean;
+  role: UserRole;
+  must_change_password?: boolean;
+}
+
+export interface RefreshResponse {
+  success: boolean;
+  message: string;
+  code?: string;
+  access: string;
+}
+
+export interface ApiErrorResponse {
+  success: false;
+  message: string;
+  code?: string;
+  errors?: Record<string, unknown>;
 }
 
 export interface LoginPayload {
-  /** Student number / username OR email — detected automatically. */
-  identity: string;
+  username?: string;
+  email?: string;
+
   password: string;
 }
 
 export interface LoginResponse {
   success: boolean;
   message: string;
-  tokens: AuthTokens;
-  user: {
-    id: number | string;
-    username?: string;
-    first_name: string;
-    last_name: string;
-    email: string;
-    role: BackendRole;
-    must_change_password: boolean;
+
+  tokens: {
+    access: string;
+    refresh: string;
+  };
+  user: AuthUser & {
+    must_change_password?: boolean; // فقط برای سازگاری با پاسخ بکند، استفاده نمی‌کنیم
   };
 }
+
+
 
 export interface MeResponse {
   success: boolean;
   message: string;
   code?: string;
-  user: {
-    id: number | string;
-    first_name: string;
-    last_name: string;
-    email: string;
-    role: BackendRole;
-  };
+  user: AuthUser;
 }
 
 export interface ChangePasswordPayload {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
+  current_password: string;
+  new_password: string;
+  confirm_password: string;
 }
+
 
 export interface ChangePasswordResponse {
   success: boolean;
   message: string;
   code?: string;
+
+  must_change_password: boolean;
 }
 
-export interface RefreshResponse {
-  success: boolean;
-  message?: string;
-  tokens?: AuthTokens;
-  access?: string;
-  refresh?: string;
-}
-
-/* ---------- Complete profile (existing feature) ---------- */
-
-export type ProfileForm = {
+export interface ProfileForm {
   major: string;
   degree: string;
   entryYear: string;
@@ -90,7 +89,7 @@ export type ProfileForm = {
   smoking: string;
   environmentalSensitivities: string[];
   description: string;
-};
+}
 
 export const initialProfileForm: ProfileForm = {
   major: "",
@@ -106,23 +105,3 @@ export const initialProfileForm: ProfileForm = {
   description: "",
 };
 
-/** Normalize snake_case user payload from API into AuthUser. */
-export function mapApiUser(raw: {
-  id: number | string;
-  username?: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  role: BackendRole;
-  must_change_password?: boolean;
-}): AuthUser {
-  return {
-    id: raw.id,
-    username: raw.username,
-    firstName: raw.first_name,
-    lastName: raw.last_name,
-    email: raw.email,
-    role: raw.role,
-    mustChangePassword: Boolean(raw.must_change_password),
-  };
-}
