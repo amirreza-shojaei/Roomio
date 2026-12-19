@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -7,21 +8,20 @@ import axios from "axios";
 export default function ChangePasswordPage() {
   const router = useRouter();
 
+  const [form, setForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
-const initialForm: FormState = {
-  currentPassword: "",
-  newPassword: "",
-  confirmPassword: "",
-};
-
-export default function ChangePasswordPage() {
-  const { submit, loading, error, success, setError } = useChangePassword();
-  const [form, setForm] = useState<FormState>(initialForm);
   const [showPasswords, setShowPasswords] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleChange = (name: keyof FormState, value: string) => {
-    setForm((prev) => ({ ...prev, [name]: value }));
+  const updateField = (field: string, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
+
   
 const handleSubmit = async (
   event: FormEvent<HTMLFormElement>
@@ -69,31 +69,32 @@ const handleSubmit = async (
   }
 };
 
-
   const fields = [
     {
-      name: "currentPassword" as const,
+      name: "currentPassword",
       label: "رمز عبور فعلی",
       placeholder: "رمز عبور فعلی خود را وارد کنید",
     },
     {
-      name: "newPassword" as const,
+      name: "newPassword",
       label: "رمز عبور جدید",
       placeholder: "رمز عبور جدید را وارد کنید",
     },
     {
-      name: "confirmPassword" as const,
+      name: "confirmPassword",
       label: "تکرار رمز عبور جدید",
       placeholder: "رمز عبور جدید را مجدداً وارد کنید",
     },
-  ];
+  ] as const;
 
   return (
     <main
       dir="rtl"
-      className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,rgba(56,132,255,0.35)_0%,rgba(56,132,255,0.12)_25%,transparent_45%),linear-gradient(135deg,rgba(217,243,240,0.64),transparent_38%),linear-gradient(315deg,rgba(205,217,232,0.55),transparent_40%)] bg-background px-4 py-10"
+      className="flex min-h-screen items-center justify-center  bg-[linear-gradient(135deg,rgba(56,132,255,0.35)_0%,rgba(56,132,255,0.12)_25%,transparent_45%),linear-gradient(135deg,rgba(217,243,240,0.64),transparent_38%),linear-gradient(315deg,rgba(205,217,232,0.55),transparent_40%)] bg-background px-4 py-10"
     >
       <div className="w-full max-w-md">
+
+        {/* Header */}
         <div className="mb-8 text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <svg
@@ -112,29 +113,36 @@ const handleSubmit = async (
             </svg>
           </div>
 
-          <h1 className="text-2xl font-bold text-foreground">تغییر رمز عبور</h1>
+          <h1 className="text-2xl font-bold text-foreground">
+            تغییر رمز عبور
+          </h1>
 
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
             برای فعال‌سازی حساب کاربری خود، لازم است رمز عبورتان را تغییر دهید.
           </p>
         </div>
 
+        {/* Form */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+
           <form onSubmit={handleSubmit} className="space-y-5">
+
             {fields.map((field) => (
-              <div key={field.name} className="space-y-2">
+              <div key={field.name}>
                 <label
                   htmlFor={field.name}
-                  className="block text-sm font-medium text-foreground"
+                  className="mb-2 block text-sm font-medium text-foreground"
                 >
                   {field.label}
                 </label>
+
                 <input
                   id={field.name}
-                  name={field.name}
                   type={showPasswords ? "text" : "password"}
                   value={form[field.name]}
-                  onChange={(e) => handleChange(field.name, e.target.value)}
+                  onChange={(e) =>
+                    updateField(field.name, e.target.value)
+                  }
                   placeholder={field.placeholder}
                   autoComplete={
                     field.name === "currentPassword"
@@ -157,6 +165,7 @@ const handleSubmit = async (
               نمایش رمزهای عبور
             </label>
 
+            {/* Password requirement */}
             <div className="rounded-xl bg-card-secondary p-4">
               <p className="mb-2 text-xs font-semibold text-foreground">
                 شرایط رمز عبور جدید
@@ -165,15 +174,16 @@ const handleSubmit = async (
               <div className="flex items-center gap-2 text-xs">
                 <span
                   className={
-                    form.newPassword.length >= 12
+                    form.newPassword.length > 12
                       ? "text-green-600"
                       : "text-muted-foreground"
                   }
                 >
-                  {form.newPassword.length >= 12 ? "✓" : "○"}
+                  {form.newPassword.length > 12 ? "✓" : "○"}
                 </span>
+
                 <span className="text-muted-foreground">
-                  حداقل ۱۲ کاراکتر
+                  بیشتر از ۱۲ کاراکتر
                 </span>
               </div>
             </div>
@@ -187,15 +197,6 @@ const handleSubmit = async (
               </p>
             )}
 
-            {success && (
-              <p
-                role="status"
-                className="rounded-xl border border-green-300 bg-green-50 p-3 text-sm text-green-700"
-              >
-                {success}
-              </p>
-            )}
-
             <button
               type="submit"
               disabled={loading}
@@ -203,12 +204,14 @@ const handleSubmit = async (
             >
               {loading ? "در حال ثبت تغییرات..." : "تغییر رمز عبور"}
             </button>
+
           </form>
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
           پس از تغییر موفق رمز عبور، مجدداً وارد حساب کاربری خود شوید.
         </p>
+
       </div>
     </main>
   );

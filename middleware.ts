@@ -1,5 +1,4 @@
 
-
 import { NextRequest, NextResponse } from "next/server";
 
 const ACCESS_COOKIE = "roomio_access_token";
@@ -17,7 +16,6 @@ function isAdminPath(path: string) {
 
 function isStudentPath(path: string) {
   const prefixes = [
- main
     "/dashboard",
     "/profile",
     "/rooms",
@@ -26,7 +24,6 @@ function isStudentPath(path: string) {
     "/reviews",
     "/requests",
   ];
-
 
   return prefixes.some(
     (p) => path === p || path.startsWith(`${p}/`)
@@ -77,7 +74,6 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(
       new URL("/admin/dashboard", request.url)
     );
-
   }
 
   return NextResponse.next();
@@ -86,6 +82,5 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-
   ],
 };

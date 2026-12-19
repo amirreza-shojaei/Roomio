@@ -1,6 +1,5 @@
 import DashboardShell from "@/src/components/layouts/dashboardShell";
 import { RequestsProvider } from "@/src/features/user/requests/context/requestsContext";
-import { AuthGuard } from "@/src/features/auth/components/AuthGuard";
 
 export default function UserLayout({
   children,
@@ -8,10 +7,8 @@ export default function UserLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthGuard role="student">
-      <RequestsProvider>
-        <DashboardShell variant="student">{children}</DashboardShell>
-      </RequestsProvider>
-    </AuthGuard>
+    <RequestsProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </RequestsProvider>
   );
 }
