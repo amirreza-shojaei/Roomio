@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
+
 import { useRouter } from "next/navigation";
 
 import {
@@ -44,6 +44,7 @@ export default function UserMenu() {
     }
   };
 
+
   return (
     <div className="relative">
       <button
@@ -57,11 +58,13 @@ export default function UserMenu() {
         "
       >
         <span className="hidden text-sm font-medium text-foreground sm:block">
+
          {`${user?.first_name} ${user?.last_name}`}
         </span>
 
         <span
           className="
+
             flex h-9 w-9 items-center justify-center
             rounded-xl bg-primary text-primary-foreground
             font-bold
@@ -79,13 +82,15 @@ export default function UserMenu() {
       {open && (
         <div
           className="
+
             absolute left-0 top-12 z-50
             w-52 rounded-xl border border-border
             bg-card p-2 shadow-xl
           "
+
         >
           <Link
-            href="/profile"
+            href={profileHref}
             onClick={() => setOpen(false)}
             className="
               flex items-center gap-3 rounded-lg
@@ -113,6 +118,7 @@ export default function UserMenu() {
             <LogOut size={17} />
             {loading ? "در حال خروج..." : "خروج از حساب"}
           </button>
+
         </div>
       )}
     </div>

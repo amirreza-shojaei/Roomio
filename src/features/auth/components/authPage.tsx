@@ -1,17 +1,17 @@
-
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 import LoginForm from "./loginForm";
 import DormitoryIllustration from "./svg";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { authApi } from "../api/authApi";
+
 import "../styles/auth.css";
 import { Building2 } from "lucide-react";
 
-
 export default function AuthPage() {
+  const { submit, loading, error, setError } = useLogin();
 
   return (
     <main className="auth-page" dir="rtl">
@@ -22,7 +22,7 @@ export default function AuthPage() {
         <aside className="auth-visual-panel">
           <div className="auth-brand auth-brand-light">
             <span className="auth-brand-mark">
-              <Building2/>
+              <Building2 />
             </span>
 
             <span>
@@ -32,15 +32,13 @@ export default function AuthPage() {
           </div>
 
           <div className="auth-visual-copy">
-            <span className="auth-eyebrow">
-              خانه دوم شما در دانشگاه
-            </span>
+            <span className="auth-eyebrow">خانه دوم شما در دانشگاه</span>
 
             <h2>آرامش بیشتر، مدیریت ساده‌تر</h2>
 
             <p>
-              همه خدمات خوابگاه، از انتخاب اتاق و تخت تا پیگیری
-              درخواست‌ها، در یک فضای یکپارچه.
+              همه خدمات خوابگاه، از انتخاب اتاق و تخت تا پیگیری درخواست‌ها، در یک
+              فضای یکپارچه.
             </p>
           </div>
 
@@ -65,21 +63,15 @@ export default function AuthPage() {
           </div>
 
           <header className="auth-form-header">
-            <span className="auth-eyebrow">
-              سامانه یکپارچه خوابگاه
-            </span>
+            <span className="auth-eyebrow">سامانه یکپارچه خوابگاه</span>
 
-            <h1>
-              خوش آمدید
-            </h1>
+            <h1>خوش آمدید</h1>
 
-            <p>
-              برای دسترسی به پنل دانشجویی وارد حساب خود شوید.
-            </p>
+            <p>برای دسترسی به پنل دانشجویی یا مدیریت وارد حساب خود شوید.</p>
           </header>
-
             <LoginForm
             />
+
         </div>
       </section>
 

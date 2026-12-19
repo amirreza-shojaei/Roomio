@@ -1,3 +1,9 @@
+export const AUTH_ROUTES = {
+  login: "/login",
+  changePassword: "/change-password",
+  completeProfile: "/complete-profile",
+} as const;
+
 export const degreeOptions = [
   "کاردانی",
   "کارشناسی",

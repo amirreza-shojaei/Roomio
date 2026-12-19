@@ -1,3 +1,9 @@
+/** Backend role values (exact strings from API). */
+export type BackendRole =
+  | "STUDENT"
+  | "SUPER_ADMIN"
+  | "ORGANIZATION_ADMIN";
+
 
 export type UserRole =
   | "STUDENT"
@@ -30,12 +36,14 @@ export interface ApiErrorResponse {
 export interface LoginPayload {
   username?: string;
   email?: string;
+
   password: string;
 }
 
 export interface LoginResponse {
   success: boolean;
   message: string;
+
   tokens: {
     access: string;
     refresh: string;
@@ -44,6 +52,7 @@ export interface LoginResponse {
     must_change_password?: boolean; // فقط برای سازگاری با پاسخ بکند، استفاده نمی‌کنیم
   };
 }
+
 
 
 export interface MeResponse {
@@ -59,10 +68,12 @@ export interface ChangePasswordPayload {
   confirm_password: string;
 }
 
+
 export interface ChangePasswordResponse {
   success: boolean;
   message: string;
   code?: string;
+
   must_change_password: boolean;
 }
 
@@ -93,3 +104,4 @@ export const initialProfileForm: ProfileForm = {
   environmentalSensitivities: [],
   description: "",
 };
+

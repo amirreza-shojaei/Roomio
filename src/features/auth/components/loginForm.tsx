@@ -1,4 +1,3 @@
-
 "use client";
 
 import { FormEvent, useState } from "react";
@@ -93,9 +92,14 @@ export default function LoginForm() {
         </p>
       )}
 
-      <button className="auth-primary-button" type="submit">
-        ورود به سامانه
-        <span aria-hidden="true">←</span>
+      <button
+        className="auth-primary-button"
+        type="submit"
+        disabled={loading}
+        aria-busy={loading}
+      >
+        {loading ? "در حال ورود..." : "ورود به سامانه"}
+        {!loading && <span aria-hidden="true">←</span>}
       </button>
     </form>
   );
