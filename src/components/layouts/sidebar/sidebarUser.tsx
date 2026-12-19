@@ -15,8 +15,8 @@ const Roles = {
 export default function SidebarUser() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const router = useRouter(); 
   const { user, logout,status } = useAuthStore();
-  const router = useRouter();
 const roleTitle: string = status === "authenticated" ? Roles[user.role] ?? "" : "";
   const handleLogout = async () => {
     if (loading) return;

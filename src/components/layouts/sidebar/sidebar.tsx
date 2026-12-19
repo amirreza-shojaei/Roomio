@@ -6,15 +6,14 @@ import SidebarUser from "./sidebarUser";
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  variant?: "student" | "admin";
+  variant: "student" | "admin";
 }
 
 export default function Sidebar({
   isOpen,
   onClose,
-  variant = "student",
+  variant ,
 }: SidebarProps) {
-  const isAdmin = variant === "admin";
 
   return (
     <>
@@ -48,10 +47,7 @@ export default function Sidebar({
         </div>
 
         <div className="shrink-0">
-          <SidebarUser
-            name={isAdmin ? "مدیر سامانه" : "علی احمدی"}
-            role={isAdmin ? "مدیر خوابگاه" : "دانشجوی کارشناسی"}
-          />
+          <SidebarUser  />
         </div>
       </aside>
     </>
