@@ -5,8 +5,23 @@ import { create } from "zustand";
 import Cookies from "js-cookie";
 
 import { TOKEN_KEYS } from "@/src/lib/api/constants";
-import type { AuthUser } from "../types/auth.types";
+import type { AuthUser, MeResponse } from "../types/auth.types";
 import { authApi } from "../api/authApi";
+
+// ============================================
+// Organization Types
+// ============================================
+
+export interface PrimaryOrganization {
+  address: string;
+  contact_email: string;
+  contact_phone: string;
+  description: string;
+  id: number;
+  is_active: boolean;
+  name: string;
+  type: string;
+}
 
 // ============================================
 // Auth State
@@ -16,14 +31,17 @@ type AuthState =
   | {
       status: "loading";
       user: null;
+      organization: null;
     }
   | {
       status: "unauthenticated";
       user: null;
+      organization: null;
     }
   | {
       status: "authenticated";
       user: AuthUser;
+      organization: PrimaryOrganization | null;
     };
 
 // ============================================
@@ -83,6 +101,23 @@ const isAllowedRole = (
 };
 
 // ============================================
+// Extract Organization Context
+// ============================================
+
+const getOrganizationFromResponse = (
+  response: MeResponse
+): PrimaryOrganization | null => {
+  if (response.user.role !== "ORGANIZATION_ADMIN") {
+    return null;
+  }
+
+  return (
+    response.context?.organization_admin
+      ?.primary_organization ?? null
+  );
+};
+
+// ============================================
 // Auth Store
 // ============================================
 
@@ -90,6 +125,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
   // Initial State
   status: "loading",
   user: null,
+  organization: null,
 
   // ------------------------------------------
   // Set User
@@ -102,6 +138,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
       set({
         status: "unauthenticated",
         user: null,
+        organization: null,
       });
 
       return;
@@ -112,6 +149,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
     set({
       status: "authenticated",
       user,
+      organization: null,
     });
   },
 
@@ -123,6 +161,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
     set({
       status: "loading",
       user: null,
+      organization: null,
     });
 
     try {
@@ -146,14 +185,12 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         );
       }
 
-      // Access Token
       Cookies.set(
         TOKEN_KEYS.access,
         response.tokens.access,
         cookieOptions
       );
 
-      // Refresh Token
       Cookies.set(
         TOKEN_KEYS.refresh,
         response.tokens.refresh,
@@ -163,7 +200,6 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         }
       );
 
-      // Role
       setRoleCookie(role);
 
       const user: AuthUser = {
@@ -175,18 +211,46 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         role,
       };
 
+      // Login response does not provide organization context.
+      // Fetch the authenticated user's complete profile.
+      const meResponse = await authApi.getMe();
+
+      if (
+        !meResponse.success ||
+        !meResponse.user ||
+        !isAllowedRole(meResponse.user.role)
+      ) {
+        throw new Error("دریافت اطلاعات حساب کاربری ناموفق بود.");
+      }
+
+      const authenticatedUser: AuthUser = {
+        id: meResponse.user.id,
+        username: meResponse.user.username,
+        first_name: meResponse.user.first_name,
+        last_name: meResponse.user.last_name,
+        email: meResponse.user.email,
+        role: meResponse.user.role,
+      };
+
+      const organization =
+        getOrganizationFromResponse(meResponse);
+
+      setRoleCookie(authenticatedUser.role);
+
       set({
         status: "authenticated",
-        user,
+        user: authenticatedUser,
+        organization,
       });
 
-      return user;
+      return authenticatedUser;
     } catch (error) {
       clearAuthCookies();
 
       set({
         status: "unauthenticated",
         user: null,
+        organization: null,
       });
 
       throw error;
@@ -203,6 +267,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
     set({
       status: "unauthenticated",
       user: null,
+      organization: null,
     });
   },
 
@@ -214,11 +279,11 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
     set({
       status: "loading",
       user: null,
+      organization: null,
     });
 
     try {
-      const response = await authApi.getMe();
-
+      const response: MeResponse = await authApi.getMe();
       if (
         !response.success ||
         !response.user ||
@@ -237,12 +302,15 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         role: response.user.role,
       };
 
-      // Synchronize Role Cookie
+      const organization =
+        getOrganizationFromResponse(response);
+
       setRoleCookie(user.role);
 
       set({
         status: "authenticated",
         user,
+        organization,
       });
     } catch {
       get().logout();
@@ -257,6 +325,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
     set({
       status: "loading",
       user: null,
+      organization: null,
     });
 
     const accessToken = Cookies.get(TOKEN_KEYS.access);

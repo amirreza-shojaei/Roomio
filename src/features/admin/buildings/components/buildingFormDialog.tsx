@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -24,6 +23,9 @@ export default function BuildingFormDialog({
   const [floors, setFloors] = useState(
     String(building?.floors ?? ""),
   );
+  const [gender, setGender] = useState<string>(
+    building?.gender ?? "male",
+  );
   const [error, setError] = useState("");
 
   const inputClass =
@@ -34,6 +36,7 @@ export default function BuildingFormDialog({
 
     const trimmedName = name.trim();
     const trimmedCode = code.trim();
+    const trimmedGender = gender.trim();
     const floorCount = Number(floors);
 
     if (!trimmedName || !trimmedCode || !floors) {
@@ -50,12 +53,18 @@ export default function BuildingFormDialog({
       return;
     }
 
+    if (trimmedGender !== "male" && trimmedGender !== "female") {
+      setError("جنسیت خوابگاه نامعتبر است.");
+      return;
+    }
+
     setError("");
 
     onSubmit({
       name: trimmedName,
       code: trimmedCode,
       floors: floorCount,
+      gender: trimmedGender,
     });
   }
 
@@ -132,6 +141,21 @@ export default function BuildingFormDialog({
               placeholder="مثلاً ۴"
               className={inputClass}
             />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-foreground">
+              جنسیت خوابگاه
+            </label>
+
+            <select
+              className={inputClass}
+              value={gender}
+              onChange={(event) => setGender(event.target.value)}
+            >
+              <option value="male">مرد</option>
+              <option value="female">زن</option>
+            </select>
           </div>
 
           {error && (

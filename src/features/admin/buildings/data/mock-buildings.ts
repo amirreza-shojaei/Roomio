@@ -8,6 +8,7 @@ export const initialBuildings: Building[] = [
     code: "ساختمان A",
     floors: 4,
     status: "active",
+    gender:"male"
   },
   {
     id: "building-2",
@@ -15,6 +16,7 @@ export const initialBuildings: Building[] = [
     code: "ساختمان B",
     floors: 3,
     status: "active",
+     gender:"male"
   },
   {
     id: "building-3",
@@ -22,6 +24,7 @@ export const initialBuildings: Building[] = [
     code: "ساختمان C",
     floors: 4,
     status: "active",
+     gender:"female"
   },
 ];
 
@@ -35,6 +38,7 @@ export const initialRooms: Room[] = [
     occupied: 3,
     facilities: ["کولر", "میز مطالعه", "نورگیر"],
     status: "available",
+        area:30
   },
   {
     id: "room-205",
@@ -44,7 +48,7 @@ export const initialRooms: Room[] = [
     capacity: 4,
     occupied: 4,
     facilities: ["کولر", "بالکن", "کمد دیواری"],
-    status: "full",
+    status: "full",    area:30
   },
   {
     id: "room-206",
@@ -54,7 +58,7 @@ export const initialRooms: Room[] = [
     capacity: 3,
     occupied: 2,
     facilities: ["میز مطالعه", "نورگیر"],
-    status: "available",
+    status: "available",    area:30
   },
   {
     id: "room-207",
@@ -64,7 +68,7 @@ export const initialRooms: Room[] = [
     capacity: 4,
     occupied: 0,
     facilities: ["کولر", "میز مطالعه"],
-    status: "maintenance",
+    status: "maintenance",    area:30
   },
   {
     id: "room-301",
@@ -74,7 +78,7 @@ export const initialRooms: Room[] = [
     capacity: 4,
     occupied: 4,
     facilities: ["بالکن", "کمد دیواری"],
-    status: "full",
+    status: "full",    area:30
   },
   {
     id: "room-108",
@@ -84,7 +88,7 @@ export const initialRooms: Room[] = [
     capacity: 4,
     occupied: 2,
     facilities: ["کولر", "نورگیر"],
-    status: "available",
+    status: "available",    area:30
   },
   {
     id: "room-212",
@@ -94,7 +98,7 @@ export const initialRooms: Room[] = [
     capacity: 3,
     occupied: 3,
     facilities: ["میز مطالعه", "کمد دیواری"],
-    status: "full",
+    status: "full",    area:30
   },
   {
     id: "room-312",
@@ -104,6 +108,6 @@ export const initialRooms: Room[] = [
     capacity: 4,
     occupied: 1,
     facilities: ["بالکن", "کولر", "نورگیر"],
-    status: "available",
+    status: "available",    area:30
   },
 ];

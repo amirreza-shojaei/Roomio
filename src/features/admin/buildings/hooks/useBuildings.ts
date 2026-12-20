@@ -215,6 +215,7 @@ export function useBuildings() {
             facilities: values.facilities,
             description: values.description,
             status: nextStatus,
+            area:values.area
           };
         }),
       );
@@ -226,6 +227,7 @@ export function useBuildings() {
         buildingId: selectedBuilding.id,
         number: values.number.trim(),
         floor: values.floor,
+        area:values.area,
         capacity: values.capacity,
         occupied: 0,
         facilities: values.facilities,

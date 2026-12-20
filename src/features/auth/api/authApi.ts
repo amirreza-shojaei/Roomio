@@ -21,7 +21,6 @@ login: async (payload: LoginPayload): Promise<LoginResponse> => {
 
    getMe: async (): Promise<MeResponse> => {
     const { data } = await apiClient.get<MeResponse>(AUTH_ENDPOINTS.me);
-
     return data;
   },
 

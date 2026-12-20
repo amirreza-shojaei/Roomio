@@ -89,7 +89,7 @@ const {
     }}
     onSubmit={(values: StudentFormValues) => {
       if (selectedStudent) {
-        updateStudent(selectedStudent.id, values);
+
       } else {
         addStudent(values);
       }

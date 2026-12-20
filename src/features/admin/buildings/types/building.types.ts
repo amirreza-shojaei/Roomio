@@ -9,6 +9,7 @@ export interface Building {
   code: string;
   floors: number;
   status: BuildingStatus;
+  gender:"male"| "female";
 }
 
 export interface Room {
@@ -18,8 +19,9 @@ export interface Room {
   floor: number;
   capacity: number;
   occupied: number;
+  area:number;
+  status:RoomStatus
   facilities: string[];
-  status: RoomStatus;
   description?: string;
 }
 
@@ -27,6 +29,7 @@ export interface BuildingFormValues {
   name: string;
   code: string;
   floors: number;
+    gender:"male"| "female";
 }
 
 export interface RoomFormValues {
@@ -36,4 +39,5 @@ export interface RoomFormValues {
   facilities: string[];
   status: RoomStatus;
   description: string;
+  area:number
 }

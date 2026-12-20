@@ -1,11 +1,7 @@
-
 "use client";
 
 import { useState } from "react";
-import type {
-  Student,
-  StudentFormValues,
-} from "../types/student.types";
+import type { Student, StudentFormValues } from "../types/student.types";
 
 interface Props {
   student: Student | null;
@@ -23,6 +19,7 @@ export default function StudentFormDialog({
 }: Props) {
   const [form, setForm] = useState<StudentFormValues>({
     studentNumber: student?.studentNumber ?? "",
+    nationalId :student?.nationalId ?? "",
     firstName: student?.firstName ?? "",
     lastName: student?.lastName ?? "",
     email: student?.email ?? "",
@@ -79,7 +76,6 @@ export default function StudentFormDialog({
     onSubmit(form);
   };
 
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -128,6 +124,17 @@ export default function StudentFormDialog({
                 value={form.studentNumber}
                 onChange={(e) => handleChange("studentNumber", e.target.value)}
                 placeholder="مثلاً 40112345"
+                required
+                dir="ltr"
+              />
+            </Field>
+
+            <Field label="کد ملی">
+              <input
+                className={inputClass}
+                value={form.nationalId}
+                onChange={(e) => handleChange("studentNumber", e.target.value)}
+                placeholder="2981632184"
                 required
                 dir="ltr"
               />
@@ -215,9 +222,7 @@ export default function StudentFormDialog({
             </Field>
           </div>
 
-          {error && (
-            <p className="text-sm text-red-500">{error}</p>
-          )}
+          {error && <p className="text-sm text-red-500">{error}</p>}
 
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <button
@@ -241,17 +246,15 @@ export default function StudentFormDialog({
   );
 }
 
-  const Field = ({
-    label,
-    children,
-  }: {
-    label: string;
-    children: React.ReactNode;
-  }) => (
-    <label className="block space-y-2">
-      <span className="text-sm font-medium text-foreground">
-        {label}
-      </span>
-      {children}
-    </label>
-  );
+const Field = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) => (
+  <label className="block space-y-2">
+    <span className="text-sm font-medium text-foreground">{label}</span>
+    {children}
+  </label>
+);
