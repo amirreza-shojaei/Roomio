@@ -1,23 +1,21 @@
 
-export interface AdminProfile {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  avatar: string | null;
-  position: string;
-  employeeCode: string;
-  organization: {
-    id: number;
-    name: string;
-    code: string;
-    address: string;
-  };
-  createdAt: string;
+import type {
+  AuthUser,
+  MeResponse,
+} from "@/src/features/auth/types/auth.types";
+
+export type AdminOrganization = NonNullable<
+  NonNullable<
+    NonNullable<MeResponse["context"]>["organization_admin"]
+  >["primary_organization"]
+>;
+
+export interface AdminProfileData {
+  user: AuthUser;
+  organization: AdminOrganization | null;
 }
 
-export type AdminProfileUpdate = Pick<
-  AdminProfile,
-  "firstName" | "lastName" | "phone" | "position"
->;
+export type AdminProfileStatus =
+  | "loading"
+  | "success"
+  | "error";

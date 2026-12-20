@@ -1,43 +1,109 @@
 
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { initialAdminProfile } from "../data/adminProfile.mock";
+import { authApi } from "@/src/features/auth/api/authApi";
+import type { AdminProfileData } from "../types/adminProfile.types";
 
-import type {
-  AdminProfile,
-  AdminProfileUpdate,
-} from "../types/adminProfile.types";
+type AdminProfileStatus = "loading" | "success" | "error";
 
-export function useAdminProfile() {
-  const [profile, setProfile] = useState<AdminProfile>(
-    initialAdminProfile,
-  );
+interface UseAdminProfileReturn {
+  profile: AdminProfileData | null;
+  status: AdminProfileStatus;
+  error: string | null;
+  refetch: () => Promise<void>;
+}
 
-  const [isEditing, setIsEditing] = useState(false);
+export function useAdminProfile(): UseAdminProfileReturn {
+  const [profile, setProfile] = useState<AdminProfileData | null>(null);
+  const [status, setStatus] = useState<AdminProfileStatus>("loading");
+  const [error, setError] = useState<string | null>(null);
 
-  function updateProfile(values: AdminProfileUpdate) {
-    setProfile((current) => ({
-      ...current,
-      ...values,
-    }));
+  // دریافت اولیه اطلاعات؛ بدون setState هم‌زمان در effect
+  useEffect(() => {
+    let cancelled = false;
 
-    setIsEditing(false);
-  }
+    const loadProfile = async () => {
+      try {
+        const response = await authApi.getMe();
 
-  function updateAvatar(avatar: string | null) {
-    setProfile((current) => ({
-      ...current,
-      avatar,
-    }));
-  }
+        if (!response.success || !response.user) {
+          throw new Error("دریافت اطلاعات پروفایل ناموفق بود.");
+        }
+
+        if (response.user.role !== "ORGANIZATION_ADMIN") {
+          throw new Error("دسترسی به پروفایل مدیر سازمان مجاز نیست.");
+        }
+
+        if (cancelled) return;
+
+        setProfile({
+          user: response.user,
+          organization:
+            response.context?.organization_admin?.primary_organization ?? null,
+        });
+
+        setStatus("success");
+        setError(null);
+      } catch (err) {
+        if (cancelled) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "خطا در دریافت اطلاعات پروفایل"
+        );
+
+        setStatus("error");
+      }
+    };
+
+    void loadProfile();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // دریافت مجدد اطلاعات با فراخوانی کاربر
+  const refetch = useCallback(async () => {
+    setStatus("loading");
+    setError(null);
+
+    try {
+      const response = await authApi.getMe();
+
+      if (!response.success || !response.user) {
+        throw new Error("دریافت اطلاعات پروفایل ناموفق بود.");
+      }
+
+      if (response.user.role !== "ORGANIZATION_ADMIN") {
+        throw new Error("دسترسی به پروفایل مدیر سازمان مجاز نیست.");
+      }
+
+      setProfile({
+        user: response.user,
+        organization:
+          response.context?.organization_admin?.primary_organization ?? null,
+      });
+
+      setStatus("success");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "خطا در دریافت اطلاعات پروفایل"
+      );
+
+      setStatus("error");
+    }
+  }, []);
 
   return {
     profile,
-    isEditing,
-    setIsEditing,
-    updateProfile,
-    updateAvatar,
+    status,
+    error,
+    refetch,
   };
 }

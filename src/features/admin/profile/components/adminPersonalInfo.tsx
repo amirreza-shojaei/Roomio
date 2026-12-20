@@ -2,77 +2,64 @@
 import {
   UserRound,
   Mail,
-  Phone,
-  BriefcaseBusiness,
-  CalendarDays,
-  Pencil,
+  AtSign,
+  Hash,
+  ShieldCheck,
 } from "lucide-react";
 
-import type { AdminProfile } from "../types/adminProfile.types";
+import type { AdminProfileData } from "../types/adminProfile.types";
 
 interface Props {
-  profile: AdminProfile;
-  onEdit: () => void;
+  profile: AdminProfileData;
 }
 
-export default function AdminPersonalInfo({
-  profile,
-  onEdit,
-}: Props) {
+export default function AdminPersonalInfo({ profile }: Props) {
+  const { user } = profile;
+
   const items = [
     {
       label: "نام",
-      value: profile.firstName,
+      value: user.first_name || "ثبت نشده",
       icon: UserRound,
     },
     {
       label: "نام خانوادگی",
-      value: profile.lastName,
+      value: user.last_name || "ثبت نشده",
       icon: UserRound,
     },
     {
-      label: "ایمیل",
-      value: profile.email,
+      label: "آدرس ایمیل",
+      value: user.email || "ثبت نشده",
       icon: Mail,
+      ltr: true,
     },
     {
-      label: "شماره تماس",
-      value: profile.phone,
-      icon: Phone,
+      label: "نام کاربری",
+      value: user.username || "ثبت نشده",
+      icon: AtSign,
     },
     {
-      label: "سمت سازمانی",
-      value: profile.position,
-      icon: BriefcaseBusiness,
+      label: "شناسه کاربری",
+      value: String(user.id),
+      icon: Hash,
     },
     {
-      label: "تاریخ ایجاد حساب",
-      value: new Date(profile.createdAt).toLocaleDateString("fa-IR"),
-      icon: CalendarDays,
+      label: "نوع حساب",
+      value: "مدیر سازمان",
+      icon: ShieldCheck,
     },
   ];
 
   return (
     <section className="rounded-2xl border border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border p-5">
-        <div>
-          <h2 className="font-bold text-foreground">
-            اطلاعات شخصی
-          </h2>
+      <div className="border-b border-border p-5">
+        <h2 className="font-bold text-foreground">
+          اطلاعات حساب کاربری
+        </h2>
 
-          <p className="mt-1 text-xs text-muted-foreground">
-            اطلاعات حساب کاربری مدیر
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onEdit}
-          className="flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
-        >
-          <Pencil size={15} />
-          ویرایش اطلاعات
-        </button>
+        <p className="mt-1 text-xs text-muted-foreground">
+          اطلاعات ثبت‌شده برای حساب مدیر سازمان
+        </p>
       </div>
 
       <div className="grid gap-5 p-5 sm:grid-cols-2">
@@ -80,17 +67,25 @@ export default function AdminPersonalInfo({
           const Icon = item.icon;
 
           return (
-            <div key={item.label} className="flex items-start gap-3">
+            <div
+              key={item.label}
+              className="flex min-w-0 items-start gap-3"
+            >
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card-secondary text-muted-foreground">
                 <Icon size={18} />
               </div>
 
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted-foreground">
                   {item.label}
                 </p>
 
-                <p className="mt-1 break-words text-sm font-semibold text-foreground">
+                <p
+                  dir={item.ltr ? "ltr" : undefined}
+                  className={`mt-1 break-words text-sm font-semibold text-foreground ${
+                    item.ltr ? "text-right" : ""
+                  }`}
+                >
                   {item.value}
                 </p>
               </div>

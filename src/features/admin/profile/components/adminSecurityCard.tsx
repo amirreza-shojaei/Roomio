@@ -2,10 +2,10 @@
 import Link from "next/link";
 
 import {
-  LockKeyhole,
-  KeyRound,
   ShieldCheck,
+  KeyRound,
   ChevronLeft,
+  LockKeyhole,
 } from "lucide-react";
 
 export default function AdminSecurityCard() {
@@ -31,13 +31,13 @@ export default function AdminSecurityCard() {
         <div className="flex items-center gap-3">
           <LockKeyhole size={19} className="text-primary" />
 
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">
-              رمز عبور
+              رمز عبور حساب
             </p>
 
-            <p className="mt-1 text-xs text-muted-foreground">
-              برای امنیت بیشتر رمز خود را به‌روز نگه دارید.
+            <p className="mt-1 text-xs leading-6 text-muted-foreground">
+              برای حفظ امنیت حساب خود، رمز عبور را به‌صورت دوره‌ای تغییر دهید.
             </p>
           </div>
         </div>
