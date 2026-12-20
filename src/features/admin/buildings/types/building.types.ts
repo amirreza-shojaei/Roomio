@@ -41,3 +41,24 @@ export interface RoomFormValues {
   description: string;
   area:number
 }
+
+
+////
+export interface CreateBuildingPayload {
+    name: string;
+  code: string;
+  floors: number;
+  gender: "male" | "female";
+  major: string;
+}
+
+export interface CreateRoomPayload {
+      number:number;
+    floor:number;
+    capacity:number;
+    occupied:number;
+    area:string;
+    description:string;
+    facilities:string[];
+    roomStauts:"available" | "full" | "maintenance";
+}

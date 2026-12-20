@@ -38,3 +38,11 @@ export type Review = RoomReview | PersonReview;
 export type ReviewStatusFilter = ReviewStatus | "all";
 export type ReviewTypeFilter = ReviewType | "all";
 export type ReviewSortOption = "newest" | "oldest" | "highest" | "lowest";
+
+
+///////
+
+export interface ReviewPayload {
+  status :"PENDING" | "PUBLISHED" | "HIDDEN";
+  moderation_note ?:string
+}

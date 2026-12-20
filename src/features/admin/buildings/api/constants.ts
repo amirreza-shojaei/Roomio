@@ -1,12 +1,19 @@
-export const DORMITORY_ENDPOINTS = {
-  blocksList: (organizationId: number) =>
+export const BUILDING_ENDPOINTS = {
+  // Building / Block Management
+  GET_BUILDINGS: (organizationId:number) =>
     `/dormitories/api/v1/organizations/${organizationId}/blocks/`,
 
-  createRoom: (organizationId: number, blockId: number) =>
-    `/dormitories/api/v1/organizations/${organizationId}/blocks/${blockId}/rooms/`,
-  roomsList: () => `/dormitories/api/v1/rooms`,
-  roomDetails: (roomId: number) => `/dormitories/api/v1/rooms/${roomId}`,
+  CREATE_BUILDING: (organizationId:number) =>
+    `/dormitories/api/v1/organizations/${organizationId}/blocks/`,
 
-  beds: (organizationId: number, blockId: number, roomId: number) =>
-    `/dormitories/api/v1/organizations/${organizationId}/blocks/${blockId}/rooms/${roomId}/beds/`,
-} as const;
+  // Room Management
+  CREATE_ROOM: (organizationId:number, buildingId:number) =>
+    `/dormitories/api/v1/organizations/${organizationId}/blocks/${buildingId}/rooms/`,
+
+  // Bed Management
+  GET_ROOM_BEDS: (organizationId:number, buildingId:number, roomId:number) =>
+    `/dormitories/api/v1/organizations/${organizationId}/blocks/${buildingId}/rooms/${roomId}/beds/`,
+
+  CREATE_BED: (organizationId:number, buildingId:number, roomId:number) =>
+    `/dormitories/api/v1/organizations/${organizationId}/blocks/${buildingId}/rooms/${roomId}/beds/`,
+};

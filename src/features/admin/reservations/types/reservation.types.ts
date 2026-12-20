@@ -85,3 +85,27 @@ export type ReservationDecisionPayload = {
   status: "approved" | "rejected";
   rejectionReason?: string;
 };
+/////////
+
+export interface ReservationPayload {
+    action :"APPROVE"| "REJECT";
+    decision_note? :string
+}
+
+export interface CreateBlockPayload {
+    name:string;
+    code:string;
+    floors:number;
+    gender:"mele"|"female";
+}
+export interface CreateRoomPayload {
+    number:number;
+    floor:number;
+    capacity:number;
+    occupied:number;
+    area:string;
+    description:string;
+    facilities:string[];
+    roomStauts:"available" | "full" | "maintenance";
+
+}

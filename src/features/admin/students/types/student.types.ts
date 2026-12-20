@@ -84,3 +84,16 @@ export interface BackendStudent {
   created_at: string;
   updated_at: string;
 }
+ /////
+export interface CreateStudentPayload {
+    firstName: string;
+  lastName: string;
+  studentNumber: number;
+  nationalId: number;
+  phoneNumber: number;
+  email: string;
+  gender: "male" | "female";
+  major: string;
+  entryYear: string;
+  statur: "accommodated" | "waiting" | "not-accommodated";
+}

@@ -1,6 +1,9 @@
 import { apiClient } from "@/src/lib/api/client";
 import { useAuthStore } from "@/src/features/auth/contexts/authContext";
 import type { BackendStudent } from "../types/student.types";
+import { STUDENT_ENDPOINTS } from "./constant";
+
+
 
 const getOrganizationId = (): number => {
   const id = useAuthStore.getState().organization?.id;
@@ -40,7 +43,7 @@ export const studentsApi = {
     const organizationId = getOrganizationId();
 
     const { data } = await apiClient.get<StudentListResponse>(
-      `/students/api/v1/organizations/${organizationId}/students/`,
+        STUDENT_ENDPOINTS.studentList(organizationId),
       {
         params: {
           page,
@@ -60,7 +63,7 @@ export const studentsApi = {
     const organizationId = getOrganizationId();
 
     const { data } = await apiClient.post<CreateStudentResponse>(
-      `/students/api/v1/organizations/${organizationId}/students/`,
+      STUDENT_ENDPOINTS.studentList(organizationId),
       payload,
     );
 
@@ -80,7 +83,7 @@ export const studentsApi = {
     const organizationId = getOrganizationId();
 
     const { data } = await apiClient.post(
-      `/students/api/v1/organizations/${organizationId}/students/${studentId}/block/`,
+      STUDENT_ENDPOINTS.blockStudent(organizationId,studentId),
     );
 
     return data;

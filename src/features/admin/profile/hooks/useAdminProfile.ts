@@ -20,7 +20,6 @@ export function useAdminProfile(): UseAdminProfileReturn {
   const [status, setStatus] = useState<AdminProfileStatus>("loading");
   const [error, setError] = useState<string | null>(null);
 
-  // دریافت اولیه اطلاعات؛ بدون setState هم‌زمان در effect
   useEffect(() => {
     let cancelled = false;
 
@@ -66,7 +65,6 @@ export function useAdminProfile(): UseAdminProfileReturn {
     };
   }, []);
 
-  // دریافت مجدد اطلاعات با فراخوانی کاربر
   const refetch = useCallback(async () => {
     setStatus("loading");
     setError(null);
