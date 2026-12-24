@@ -1,12 +1,15 @@
-export const STUDENT_ENDPOINTS ={
-    studentList : (organizationId :number)=>`/students/api/v1/organizations/${organizationId}/students/`,
-    blockStudent : (organizationId :number ,studentId:number) => `/students/api/v1/organizations/${organizationId}/students/${studentId}/block/`
-}
+export const STUDENT_ENDPOINTS = {
+  list: (organizationId: number) =>
+    `/students/api/v1/organizations/${organizationId}/students/`,
+  detail: (organizationId: number, studentId: string | number) =>
+    `/students/api/v1/organizations/${organizationId}/students/${studentId}/`,
+  block: (organizationId: number, studentId: string | number) =>
+    `/students/api/v1/organizations/${organizationId}/students/${studentId}/block/`,
+  unblock: (organizationId: number, studentId: string | number) =>
+    `/students/api/v1/organizations/${organizationId}/students/${studentId}/unblock/`,
+};
 
-//example /students/api/v1/organizations/{organizationId}/students/?page=1&page_size=10
-//List status - ALL PENDING APPROVED REJECTED CANCELLED
-export const QUERY_PARAMETER ={
-    GET_STUDENT_LIST : (page:number,pageSize:number)=>{
-        `?page=${page}&page_size=${pageSize}`
-    }
-}
+export const STUDENT_QUERY_DEFAULTS = {
+  page: 1,
+  pageSize: 10,
+} as const;

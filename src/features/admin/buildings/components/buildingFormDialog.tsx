@@ -26,6 +26,7 @@ export default function BuildingFormDialog({
   const [gender, setGender] = useState<string>(
     building?.gender ?? "male",
   );
+  const [description, setDescription] = useState(building?.description ?? "");
   const [error, setError] = useState("");
 
   const inputClass =
@@ -53,7 +54,7 @@ export default function BuildingFormDialog({
       return;
     }
 
-    if (trimmedGender !== "male" && trimmedGender !== "female") {
+    if (!building && trimmedGender !== "male" && trimmedGender !== "female") {
       setError("جنسیت خوابگاه نامعتبر است.");
       return;
     }
@@ -64,7 +65,8 @@ export default function BuildingFormDialog({
       name: trimmedName,
       code: trimmedCode,
       floors: floorCount,
-      gender: trimmedGender,
+      ...(building ? {} : { gender: trimmedGender as "male" | "female" }),
+      description: description.trim(),
     });
   }
 
@@ -143,9 +145,9 @@ export default function BuildingFormDialog({
             />
           </div>
 
-          <div>
+          {!building && <div>
             <label className="mb-2 block text-sm font-medium text-foreground">
-              جنسیت خوابگاه
+              جنسیت بلوک
             </label>
 
             <select
@@ -156,6 +158,11 @@ export default function BuildingFormDialog({
               <option value="male">مرد</option>
               <option value="female">زن</option>
             </select>
+          </div>}
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-foreground">توضیحات</label>
+            <textarea value={description} onChange={(event) => setDescription(event.target.value)} className={inputClass} rows={3} />
           </div>
 
           {error && (

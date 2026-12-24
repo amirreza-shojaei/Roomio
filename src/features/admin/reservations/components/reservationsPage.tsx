@@ -30,16 +30,17 @@ export default function ReservationsPage() {
     openDetails,
     closeDetails,
     decideReservation,
+    loading, saving, error, page, totalPages, totalCount, goToPage, refresh,
   } = useReservations();
 
   const [showNotice, setShowNotice] = useState(true);
 
-  function handleDecision(
+  async function handleDecision(
     id: number,
     decision: "approved" | "rejected",
     reason?: string,
   ) {
-    const result = decideReservation(id, decision, reason);
+    const result = await decideReservation(id, decision, reason);
 
     if (result) {
       setShowNotice(true);
@@ -85,6 +86,10 @@ export default function ReservationsPage() {
       {/* Stats */}
       <ReservationStats stats={stats} />
 
+      {error && <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-600">{error}</div>}
+
+      {loading && <p className="text-sm text-muted-foreground">در حال دریافت درخواست‌ها...</p>}
+
       {/* Reservations */}
       <section className="overflow-hidden rounded-2xl border border-border bg-card">
         <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
@@ -94,7 +99,7 @@ export default function ReservationsPage() {
             </h2>
 
             <p className="mt-1 text-xs text-muted-foreground">
-              {filteredReservations.length.toLocaleString("fa-IR")} درخواست مطابق فیلترها
+              {totalCount.toLocaleString("fa-IR")} درخواست در مجموع
             </p>
           </div>
 
@@ -112,6 +117,14 @@ export default function ReservationsPage() {
           reservations={filteredReservations}
           onDetails={openDetails}
         />
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4">
+          <span className="text-xs text-muted-foreground">صفحه {page.toLocaleString("fa-IR")} از {totalPages.toLocaleString("fa-IR")}</span>
+          <div className="flex gap-2">
+            <button type="button" disabled={loading || page <= 1} onClick={() => goToPage(page - 1)} className="rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40">قبلی</button>
+            <button type="button" disabled={loading || page >= totalPages} onClick={() => goToPage(page + 1)} className="rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40">بعدی</button>
+            <button type="button" disabled={loading || saving} onClick={() => void refresh()} className="rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40">بروزرسانی</button>
+          </div>
+        </div>
       </section>
 
       {/* Notice */}

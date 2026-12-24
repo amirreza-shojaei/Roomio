@@ -1,140 +1,353 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
-
-import { mockReviews } from "../data/mockReviews";
-import { mockPersonReviews } from "../data/mockPersonRewiews";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { reviewsApi } from "../api/reviewsApi";
+import { REVIEWS_PAGE_SIZE } from "../api/constant";
 import type {
   Review,
-  ReviewStatusFilter,
+  ReviewModerationPayload,
   ReviewSortOption,
+  ReviewStatus,
+  ReviewStatusFilter,
   ReviewTypeFilter,
+  ReviewStatsData,
 } from "../types/review.types";
 
+const emptyStats: ReviewStatsData = {
+  total: 0,
+  average: 0,
+  published: 0,
+  pending: 0,
+  hidden: 0,
+};
+
 export default function useReviews() {
- const [reviews, setReviews] = useState<Review[]>([
-  ...mockReviews,
-  ...mockPersonReviews,
-]);
-const [typeFilter, setTypeFilter] = useState<ReviewTypeFilter>("all");
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] =
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [stats, setStats] = useState<ReviewStatsData>(emptyStats);
+
+  const [search, setSearchState] = useState("");
+  const [statusFilter, setStatusFilterState] =
     useState<ReviewStatusFilter>("all");
-
-  const [ratingFilter, setRatingFilter] = useState("all");
-
-  const [sortBy, setSortBy] =
+  const [ratingFilter, setRatingFilterState] = useState("all");
+  const [typeFilter, setTypeFilterState] =
+    useState<ReviewTypeFilter>("all");
+  const [sortBy, setSortByState] =
     useState<ReviewSortOption>("newest");
 
   const [selectedReview, setSelectedReview] =
     useState<Review | null>(null);
 
-  const filteredReviews = useMemo(() => {
-    const result = reviews.filter((review) => {
-      const query = search.trim().toLowerCase();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
 
-const matchesSearch =
-  !query ||
-  review.studentName.toLowerCase().includes(query) ||
-  review.studentNumber.includes(query) ||
-  review.roomNumber.includes(query) ||
-  (review.type === "person" &&
-    (review.targetStudentName.toLowerCase().includes(query) ||
-      review.targetStudentNumber.includes(query)));
-      const matchesStatus =
-        statusFilter === "all" ||
-        review.status === statusFilter;
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [nextPage, setNextPage] = useState<number | null>(null);
+  const [previousPage, setPreviousPage] = useState<number | null>(null);
 
-      const matchesRating =
-        ratingFilter === "all" ||
-        review.rating === Number(ratingFilter);
-const matchesType =
-  typeFilter === "all" || review.type === typeFilter;
-return matchesSearch && matchesStatus && matchesRating && matchesType;
-    });
+  const requestId = useRef(0);
+  const mountedRef = useRef(false);
 
-    return result.sort((a, b) => {
-      switch (sortBy) {
-        case "oldest":
-          return a.createdAt.localeCompare(b.createdAt);
+  // دریافت نظرات
+  const loadReviews = useCallback(
+    async (showLoading = true) => {
+      const currentRequest = ++requestId.current;
 
-        case "highest":
-          return b.rating - a.rating;
-
-        case "lowest":
-          return a.rating - b.rating;
-
-        default:
-          return b.createdAt.localeCompare(a.createdAt);
+      if (showLoading) {
+        setLoading(true);
       }
-    });
-  }, [reviews, search, statusFilter, ratingFilter,typeFilter, sortBy]);
 
-  const stats = useMemo(() => {
-    const total = reviews.length;
+      try {
+        const response = await reviewsApi.list({
+          type: typeFilter,
+          status: statusFilter,
+          rating: ratingFilter,
+          search,
+          page,
+          pageSize: REVIEWS_PAGE_SIZE,
+          sortBy,
+        });
 
-    const average =
-      total === 0
-        ? 0
-        : reviews.reduce((sum, item) => sum + item.rating, 0) /
-          total;
+        if (
+          !mountedRef.current ||
+          currentRequest !== requestId.current
+        ) {
+          return;
+        }
 
-    return {
-      total,
-      average: Number(average.toFixed(1)),
-      published: reviews.filter(
-        (item) => item.status === "published",
-      ).length,
-      pending: reviews.filter(
-        (item) => item.status === "pending",
-      ).length,
-      hidden: reviews.filter(
-        (item) => item.status === "hidden",
-      ).length,
+        const normalized: Review[] = response.reviews.map((item) => ({
+          id: item.id,
+          type: item.type,
+          studentName: item.studentName ?? "نامشخص",
+          studentNumber: item.studentNumber ?? "—",
+          avatar: item.avatar ?? null,
+          rating: Math.min(
+            5,
+            Math.max(1, item.rating),
+          ) as Review["rating"],
+          comment: item.comment ?? "",
+          createdAt: item.createdAt ?? "",
+          status: item.status,
+          roomNumber: item.roomNumber ?? "—",
+          buildingName: item.buildingName ?? "—",
+          targetStudentName: item.targetStudentName ?? "—",
+          targetStudentNumber: item.targetStudentNumber ?? "—",
+          moderationNote: item.moderationNote ?? null,
+        }));
+
+        setReviews(normalized);
+        setStats(response.stats);
+        setTotalCount(response.count);
+        setTotalPages(Math.max(1, response.totalPages || 1));
+        setNextPage(response.nextPage ?? null);
+        setPreviousPage(response.previousPage ?? null);
+
+        setError(null);
+
+        setSelectedReview((current) =>
+          current
+            ? normalized.find(
+                (item) =>
+                  item.id === current.id &&
+                  item.type === current.type,
+              ) ?? null
+            : null,
+        );
+      } catch (e) {
+        if (
+          mountedRef.current &&
+          currentRequest === requestId.current
+        ) {
+          setError(
+            e instanceof Error
+              ? e.message
+              : "دریافت نظرات ناموفق بود.",
+          );
+        }
+      } finally {
+        if (
+          mountedRef.current &&
+          currentRequest === requestId.current
+        ) {
+          setLoading(false);
+        }
+      }
+    },
+    [
+      typeFilter,
+      statusFilter,
+      ratingFilter,
+      search,
+      page,
+      sortBy,
+    ],
+  );
+
+  // مدیریت وضعیت Mount و Unmount
+  useEffect(() => {
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+      requestId.current += 1;
     };
-  }, [reviews]);
+  }, []);
 
-  function updateReviewStatus(
+  // بارگذاری نظرات هنگام تغییر فیلترها
+  useEffect(() => {
+    const currentRequest = ++requestId.current;
+
+    reviewsApi
+      .list({
+        type: typeFilter,
+        status: statusFilter,
+        rating: ratingFilter,
+        search,
+        page,
+        pageSize: REVIEWS_PAGE_SIZE,
+        sortBy,
+      })
+      .then((response) => {
+        if (
+          !mountedRef.current ||
+          currentRequest !== requestId.current
+        ) {
+          return;
+        }
+
+        const normalized: Review[] = response.reviews.map((item) => ({
+          id: item.id,
+          type: item.type,
+          studentName: item.studentName ?? "نامشخص",
+          studentNumber: item.studentNumber ?? "—",
+          avatar: item.avatar ?? null,
+          rating: Math.min(
+            5,
+            Math.max(1, item.rating),
+          ) as Review["rating"],
+          comment: item.comment ?? "",
+          createdAt: item.createdAt ?? "",
+          status: item.status,
+          roomNumber: item.roomNumber ?? "—",
+          buildingName: item.buildingName ?? "—",
+          targetStudentName: item.targetStudentName ?? "—",
+          targetStudentNumber: item.targetStudentNumber ?? "—",
+          moderationNote: item.moderationNote ?? null,
+        }));
+
+        setReviews(normalized);
+        setStats(response.stats);
+        setTotalCount(response.count);
+        setTotalPages(Math.max(1, response.totalPages || 1));
+        setNextPage(response.nextPage ?? null);
+        setPreviousPage(response.previousPage ?? null);
+        setError(null);
+
+        setSelectedReview((current) =>
+          current
+            ? normalized.find(
+                (item) =>
+                  item.id === current.id &&
+                  item.type === current.type,
+              ) ?? null
+            : null,
+        );
+      })
+      .catch((e: unknown) => {
+        if (
+          mountedRef.current &&
+          currentRequest === requestId.current
+        ) {
+          setError(
+            e instanceof Error
+              ? e.message
+              : "دریافت نظرات ناموفق بود.",
+          );
+        }
+      })
+      .finally(() => {
+        if (
+          mountedRef.current &&
+          currentRequest === requestId.current
+        ) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      // بی‌اعتبار کردن درخواست قبلی
+      if (currentRequest === requestId.current) {
+        requestId.current += 1;
+      }
+    };
+  }, [
+    typeFilter,
+    statusFilter,
+    ratingFilter,
+    search,
+    page,
+    sortBy,
+  ]);
+
+  // تغییر فیلتر و بازگشت به صفحه اول
+  const changeAndReset = <T,>(
+    setter: (value: T) => void,
+    value: T,
+  ) => {
+    setter(value);
+    setPage(1);
+  };
+
+  // تغییر وضعیت نظر
+  const updateReviewStatus = async (
     id: number,
-    status: Review["status"],
-  ) {
-    setReviews((previous) =>
-      previous.map((review) =>
-        review.id === id ? { ...review, status } : review,
-      ),
-    );
+    type: "room" | "person",
+    status: ReviewStatus,
+    moderationNote?: string,
+  ): Promise<boolean> => {
+    setSaving(true);
+    setError(null);
 
-    setSelectedReview((previous) =>
-      previous?.id === id
-        ? { ...previous, status }
-        : previous,
-    );
-  }
+    try {
+      const payload: ReviewModerationPayload = {
+        status,
+        ...(moderationNote?.trim()
+          ? { moderationNote: moderationNote.trim() }
+          : {}),
+      };
+
+      await reviewsApi.moderate(type, id, payload);
+
+      setNotice("وضعیت نظر با موفقیت به‌روزرسانی شد.");
+
+      await loadReviews(false);
+
+      return true;
+    } catch (e) {
+      const message =
+        e instanceof Error
+          ? e.message
+          : "تغییر وضعیت نظر ناموفق بود.";
+
+      setError(message);
+      setNotice(message);
+
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return {
     reviews,
-    filteredReviews,
+    filteredReviews: reviews,
     stats,
 
     search,
-    setSearch,
+    setSearch: (v: string) =>
+      changeAndReset(setSearchState, v),
 
     statusFilter,
-    setStatusFilter,
+    setStatusFilter: (v: ReviewStatusFilter) =>
+      changeAndReset(setStatusFilterState, v),
 
     ratingFilter,
-    setRatingFilter,
+    setRatingFilter: (v: string) =>
+      changeAndReset(setRatingFilterState, v),
 
-     typeFilter,         
-  setTypeFilter, 
+    typeFilter,
+    setTypeFilter: (v: ReviewTypeFilter) =>
+      changeAndReset(setTypeFilterState, v),
 
     sortBy,
-    setSortBy,
+    setSortBy: (v: ReviewSortOption) =>
+      changeAndReset(setSortByState, v),
 
     selectedReview,
     setSelectedReview,
 
     updateReviewStatus,
+
+    loading,
+    saving,
+    error,
+    notice,
+    setNotice,
+
+    page,
+    pageSize: REVIEWS_PAGE_SIZE,
+    totalPages,
+    totalCount,
+    nextPage,
+    previousPage,
+
+    goToPage: (v: number) =>
+      setPage(Math.min(Math.max(1, v), totalPages)),
+
+    refresh: () => loadReviews(true),
   };
 }

@@ -22,14 +22,18 @@ interface ReviewDetailsDialogProps {
   onClose: () => void;
   onStatusChange: (
     reviewId: number,
-    status: ReviewStatus
-  ) => void;
+    type: "room" | "person",
+    status: ReviewStatus,
+    moderationNote?: string
+  ) => Promise<boolean>;
+  saving?: boolean;
 }
 
 export default function ReviewDetailsDialog({
   review,
   onClose,
   onStatusChange,
+  saving = false,
 }: ReviewDetailsDialogProps) {
   if (!review) return null;
 
@@ -47,7 +51,7 @@ export default function ReviewDetailsDialog({
 
   const formattedDate = new Intl.DateTimeFormat("fa-IR", {
     dateStyle: "long",
-  }).format(new Date(review.createdAt));
+  }).format(new Date(review.createdAt || Date.now()));
 
   return (
     <div
@@ -240,7 +244,8 @@ export default function ReviewDetailsDialog({
           {review.status !== "published" && (
             <button
               type="button"
-              onClick={() => onStatusChange(review.id, "published")}
+              disabled={saving}
+              onClick={() => void onStatusChange(review.id, review.type, "published")}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-emerald-700"
             >
               <CheckCircle2 size={17} />
@@ -251,7 +256,8 @@ export default function ReviewDetailsDialog({
           {review.status !== "hidden" && (
             <button
               type="button"
-              onClick={() => onStatusChange(review.id, "hidden")}
+              disabled={saving}
+              onClick={() => void onStatusChange(review.id, review.type, "hidden")}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-500/10 px-4 py-3 text-sm font-medium text-red-500 transition hover:bg-red-500/20"
             >
               <EyeOff size={17} />
@@ -262,7 +268,8 @@ export default function ReviewDetailsDialog({
           {review.status !== "pending" && (
             <button
               type="button"
-              onClick={() => onStatusChange(review.id, "pending")}
+              disabled={saving}
+              onClick={() => void onStatusChange(review.id, review.type, "pending")}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground transition hover:bg-card-secondary"
             >
               <Clock size={17} />

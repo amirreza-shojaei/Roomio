@@ -2,7 +2,6 @@
 import { Search, SlidersHorizontal } from "lucide-react";
 
 import type {
-  CompatibilityLevel,
   ReservationFilters as Filters,
   ReservationStatus,
 } from "../types/reservation.types";
@@ -17,7 +16,7 @@ export default function ReservationFilters({
   onChange,
 }: ReservationFiltersProps) {
   return (
-    <div className="grid grid-cols-1 gap-3 border-b border-border p-4 lg:grid-cols-[minmax(0,1fr)_180px_180px]">
+    <div className="grid grid-cols-1 gap-3 border-b border-border p-4 lg:grid-cols-[minmax(0,1fr)_220px]">
       <div className="relative">
         <Search
           size={17}
@@ -54,24 +53,11 @@ export default function ReservationFilters({
           <option value="approved">تأیید شده</option>
           <option value="rejected">رد شده</option>
           <option value="cancelled">لغو شده</option>
+          <option value="completed">تکمیل شده</option>
         </select>
       </div>
 
-      <select
-        value={filters.compatibility}
-        onChange={(event) =>
-          onChange({
-            compatibility: event.target.value as CompatibilityLevel | "all",
-          })
-        }
-        className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-      >
-        <option value="all">همه امتیازهای سازگاری</option>
-        <option value="excellent">سازگاری عالی</option>
-        <option value="good">سازگاری خوب</option>
-        <option value="moderate">سازگاری متوسط</option>
-        <option value="low">سازگاری پایین</option>
-      </select>
+
     </div>
   );
 }

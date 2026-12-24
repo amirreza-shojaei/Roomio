@@ -40,6 +40,7 @@ export default function ReservationDetailsDialog({
   const [showRejectForm, setShowRejectForm] = useState(false);
 
   const { student, room, compatibility } = reservation;
+  const lifestyle = student.lifestyle;
 
   const canReview = reservation.status === "pending";
 
@@ -184,7 +185,7 @@ export default function ReservationDetailsDialog({
             <div className="mt-4 flex items-center gap-2 rounded-lg bg-card-secondary p-3">
               <BedDouble size={17} className="text-primary" />
               <span className="text-sm text-foreground">
-                {room.configuration}
+                {room.configuration || "اطلاعات چیدمان ثبت نشده است"}
               </span>
             </div>
           </section>
@@ -201,12 +202,12 @@ export default function ReservationDetailsDialog({
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {[
-                ["برنامه خواب", student.lifestyle.sleepSchedule],
-                ["حساسیت به نظافت", student.lifestyle.cleanliness],
-                ["تحمل سر و صدا", student.lifestyle.noiseTolerance],
-                ["عادت مطالعه", student.lifestyle.studyHabit],
-                ["روحیه اجتماعی", student.lifestyle.socialPersonality],
-                ["مصرف دخانیات", student.lifestyle.smoking],
+                ["برنامه خواب", lifestyle?.sleepSchedule || "ثبت نشده"],
+                ["حساسیت به نظافت", lifestyle?.cleanliness || "ثبت نشده"],
+                ["تحمل سر و صدا", lifestyle?.noiseTolerance || "ثبت نشده"],
+                ["عادت مطالعه", lifestyle?.studyHabit || "ثبت نشده"],
+                ["روحیه اجتماعی", lifestyle?.socialPersonality || "ثبت نشده"],
+                ["مصرف دخانیات", lifestyle?.smoking || "ثبت نشده"],
               ].map(([label, value]) => (
                 <div key={label}>
                   <p className="text-xs text-muted-foreground">{label}</p>
@@ -223,63 +224,39 @@ export default function ReservationDetailsDialog({
               </p>
 
               <p className="mt-2 text-sm text-foreground">
-                {student.lifestyle.sensitivities.join("، ") || "موردی ثبت نشده"}
+                {(lifestyle?.sensitivities ?? []).join("، ") || "موردی ثبت نشده"}
               </p>
             </div>
           </section>
 
           {/* Compatibility */}
           <section className="rounded-xl border border-border p-4">
-            <div className="mb-4 flex items-center gap-2">
+            <div className="mb-3 flex items-center gap-2">
               <Sparkles size={19} className="text-primary" />
-
-              <h3 className="font-bold text-foreground">
-                تحلیل سازگاری دانشجو با اتاق
-              </h3>
+              <h3 className="font-bold text-foreground">تحلیل سازگاری دانشجو با اتاق</h3>
             </div>
-
-            <CompatibilityScore
-              score={compatibility.score}
-              level={compatibility.level}
-              size="lg"
-            />
-
-            <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              {compatibility.summary}
-            </p>
-
-            <div className="mt-4 space-y-4">
-              {compatibility.factors.map((factor) => (
-                <div key={factor.title}>
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <span className="text-xs font-semibold text-foreground">
-                      {factor.title}
-                    </span>
-
-                    <span className="text-xs font-bold text-primary">
-                      {factor.score.toLocaleString("fa-IR")}٪
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
-                    <p>
-                      ترجیح دانشجو: {factor.studentPreference}
-                    </p>
-
-                    <p>
-                      شرایط اتاق: {factor.roomCondition}
-                    </p>
-                  </div>
-
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card-secondary">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${factor.score}%` }}
-                    />
-                  </div>
+            {compatibility ? (
+              <>
+                <CompatibilityScore score={compatibility.score} level={compatibility.level} size="lg" />
+                <p className="mt-4 text-sm leading-7 text-muted-foreground">{compatibility.summary}</p>
+                <div className="mt-4 space-y-4">
+                  {compatibility.factors.map((factor) => (
+                    <div key={factor.title}>
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <span className="text-xs font-semibold text-foreground">{factor.title}</span>
+                        <span className="text-xs font-bold text-primary">{factor.score.toLocaleString("fa-IR")}٪</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
+                        <p>ترجیح دانشجو: {factor.studentPreference}</p>
+                        <p>شرایط اتاق: {factor.roomCondition}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">اطلاعات سازگاری هنوز توسط سرویس هوشمند محاسبه نشده است.</p>
+            )}
           </section>
 
           {/* Rejection reason */}

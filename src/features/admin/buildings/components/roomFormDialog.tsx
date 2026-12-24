@@ -25,7 +25,6 @@ export default function RoomFormDialog({
 }: RoomFormDialogProps) {
   const [number, setNumber] = useState(room?.number ?? "");
   const [floor, setFloor] = useState(String(room?.floor ?? ""));
-  const [area, setArea] = useState(String(room?.area ?? ""));
   const [capacity, setCapacity] = useState(
     String(room?.capacity ?? ""),
   );
@@ -50,9 +49,8 @@ export default function RoomFormDialog({
     const roomNumber = number.trim();
     const floorNumber = Number(floor);
     const roomCapacity = Number(capacity);
-    const roomArea = Number(area);
 
-    if (!roomNumber || !floor || !capacity || !area) {
+    if (!roomNumber || !floor || !capacity) {
       setError("لطفاً فیلدهای ضروری را تکمیل کنید.");
       return;
     }
@@ -66,13 +64,8 @@ export default function RoomFormDialog({
       return;
     }
 
-    if (!Number.isInteger(roomCapacity) || roomCapacity < 1) {
-      setError("ظرفیت اتاق باید حداقل ۱ نفر باشد.");
-      return;
-    }
-
-    if (!Number.isFinite(roomArea) || roomArea <= 0) {
-      setError("مساحت اتاق باید عددی مثبت باشد.");
+    if (!Number.isInteger(roomCapacity) || roomCapacity < 1 || roomCapacity > 100) {
+      setError("ظرفیت اتاق باید عددی بین ۱ تا ۱۰۰ باشد.");
       return;
     }
 
@@ -89,7 +82,6 @@ export default function RoomFormDialog({
       capacity: roomCapacity,
       facilities: parsedFacilities,
       status: status,
-      area: roomArea,
       description: description.trim(),
     });
   }
@@ -169,22 +161,6 @@ export default function RoomFormDialog({
               value={capacity}
               onChange={(event) => setCapacity(event.target.value)}
               placeholder="مثلاً ۴"
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-foreground">
-              مساحت اتاق
-            </label>
-
-            <input
-              type="number"
-              min={0}
-              step="any"
-              value={area}
-              onChange={(event) => setArea(event.target.value)}
-              placeholder="مثلاً ۲۰"
               className={inputClass}
             />
           </div>

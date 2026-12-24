@@ -33,6 +33,10 @@ const statusConfig = {
     label: "لغو شده",
     className: "bg-muted text-muted-foreground",
   },
+  completed: {
+    label: "تکمیل شده",
+    className: "bg-sky-500/10 text-sky-600",
+  },
 };
 
 function formatDate(value: string) {
@@ -120,11 +124,11 @@ export default function ReservationTable({
                 </td>
 
                 <td className="px-4 py-4">
-                  <CompatibilityScore
-                    score={reservation.compatibility.score}
-                    level={reservation.compatibility.level}
-                    size="sm"
-                  />
+                  {reservation.compatibility ? (
+                    <CompatibilityScore score={reservation.compatibility.score} level={reservation.compatibility.level} size="sm" />
+                  ) : (
+                    <span className="text-xs text-muted-foreground">هنوز محاسبه نشده</span>
+                  )}
                 </td>
 
                 <td className="px-4 py-4">

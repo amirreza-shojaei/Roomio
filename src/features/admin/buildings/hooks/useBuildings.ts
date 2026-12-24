@@ -1,51 +1,48 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
-
-import {
-  initialBuildings,
-  initialRooms,
-} from "../data/mock-buildings";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { buildingsApi } from "../api/buildingsApi";
 import type {
   Building,
   BuildingFormValues,
   Room,
   RoomFormValues,
+  CreateBuildingPayload,
+  UpdateBuildingPayload,
+  RoomPayload,
 } from "../types/building.types";
-
 import { filterRooms, getBuildingStats } from "../utils/building.helpers";
 
 export function useBuildings() {
-  const [buildings, setBuildings] = useState<Building[]>(initialBuildings);
-  const [rooms, setRooms] = useState<Room[]>(initialRooms);
-
-  const [selectedBuildingId, setSelectedBuildingId] = useState(
-    initialBuildings[0]?.id ?? "",
-  );
-
+  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [selectedBuildingId, setSelectedBuildingId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [floorFilter, setFloorFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-
   const [showBuildingDialog, setShowBuildingDialog] = useState(false);
   const [showRoomDialog, setShowRoomDialog] = useState(false);
-
   const [editingBuilding, setEditingBuilding] = useState<Building | null>(null);
   const [editingRoom, setEditingRoom] = useState<Room | null>(null);
-
   const [notice, setNotice] = useState("");
 
   const selectedBuilding = useMemo(
     () =>
-      buildings.find((building) => building.id === selectedBuildingId) ??
-      null,
+      buildings.find(
+        (building) => building.id === selectedBuildingId,
+      ) ?? null,
     [buildings, selectedBuildingId],
   );
 
   const buildingRooms = useMemo(
-    () => rooms.filter((room) => room.buildingId === selectedBuildingId),
+    () =>
+      rooms.filter(
+        (room) => room.buildingId === selectedBuildingId,
+      ),
     [rooms, selectedBuildingId],
   );
 
@@ -59,206 +56,349 @@ export function useBuildings() {
     [buildingRooms],
   );
 
-  function showMessage(message: string) {
-    setNotice(message);
+  // دریافت بلوک‌ها
+  const loadBlocks = useCallback(async () => {
+    try {
+      const result = await buildingsApi.listBlocks();
 
-    window.setTimeout(() => {
-      setNotice("");
-    }, 3000);
-  }
+      setBuildings(result);
 
-  function selectBuilding(buildingId: string) {
-    setSelectedBuildingId(buildingId);
+      setSelectedBuildingId((current) =>
+        result.some((building) => building.id === current)
+          ? current
+          : result[0]?.id ?? "",
+      );
+
+      setError("");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "دریافت بلوک‌ها ناموفق بود.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // دریافت اتاق‌های یک بلوک
+  const loadRooms = useCallback(async (blockId: string) => {
+    if (!blockId) return;
+
+    try {
+      const result = await buildingsApi.listRooms(blockId);
+
+      setRooms((current) => [
+        ...current.filter(
+          (room) => room.buildingId !== blockId,
+        ),
+        ...result,
+      ]);
+
+      setError("");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "دریافت اتاق‌ها ناموفق بود.",
+      );
+    }
+  }, []);
+
+  // بارگذاری اولیه بلوک‌ها
+  useEffect(() => {
+    let cancelled = false;
+
+    buildingsApi
+      .listBlocks()
+      .then((result) => {
+        if (cancelled) return;
+
+        setBuildings(result);
+
+        setSelectedBuildingId((current) =>
+          result.some((building) => building.id === current)
+            ? current
+            : result[0]?.id ?? "",
+        );
+
+        setError("");
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "دریافت بلوک‌ها ناموفق بود.",
+        );
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // دریافت اتاق‌ها هنگام تغییر بلوک انتخاب‌شده
+  useEffect(() => {
+    if (!selectedBuildingId) return;
+
+    let cancelled = false;
+
+    buildingsApi
+      .listRooms(selectedBuildingId)
+      .then((result) => {
+        if (cancelled) return;
+
+        setRooms((current) => [
+          ...current.filter(
+            (room) => room.buildingId !== selectedBuildingId,
+          ),
+          ...result,
+        ]);
+
+        setError("");
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "دریافت اتاق‌ها ناموفق بود.",
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedBuildingId]);
+
+  // انتخاب بلوک
+  const selectBuilding = (id: string) => {
+    setSelectedBuildingId(id);
     setSearch("");
     setFloorFilter("all");
     setStatusFilter("all");
-  }
+  };
 
-  function openCreateBuilding() {
+  // ایجاد بلوک
+  const openCreateBuilding = () => {
     setEditingBuilding(null);
     setShowBuildingDialog(true);
-  }
+  };
 
-  function openEditBuilding(building: Building) {
+  // ویرایش بلوک
+  const openEditBuilding = (building: Building) => {
     setEditingBuilding(building);
     setShowBuildingDialog(true);
-  }
+  };
 
-  function closeBuildingDialog() {
+  const closeBuildingDialog = () => {
     setShowBuildingDialog(false);
     setEditingBuilding(null);
-  }
+  };
 
-  function saveBuilding(values: BuildingFormValues) {
-    const duplicateCode = buildings.some(
-      (building) =>
-        building.code.toLowerCase() === values.code.trim().toLowerCase() &&
-        building.id !== editingBuilding?.id,
-    );
+  const saveBuilding = async (values: BuildingFormValues) => {
+    setSaving(true);
+    setError("");
 
-    if (duplicateCode) {
-      showMessage("کد ساختمان قبلاً ثبت شده است.");
-      return;
-    }
+    try {
+      if (editingBuilding) {
+        const payload: UpdateBuildingPayload = {
+          name: values.name,
+          code: values.code,
+          floors: values.floors,
+          description: values.description,
+        };
 
-    if (editingBuilding) {
-      setBuildings((current) =>
-        current.map((building) =>
-          building.id === editingBuilding.id
-            ? { ...building, ...values }
-            : building,
-        ),
-      );
-
-      showMessage("اطلاعات ساختمان ویرایش شد.");
-    } else {
-      const newBuilding: Building = {
-        id: crypto.randomUUID(),
-        ...values,
-        status: "active",
-      };
-
-      setBuildings((current) => [...current, newBuilding]);
-      setSelectedBuildingId(newBuilding.id);
-
-      showMessage("ساختمان جدید ثبت شد.");
-    }
-
-    closeBuildingDialog();
-  }
-
-  function deleteBuilding(building: Building) {
-    const hasRooms = rooms.some(
-      (room) => room.buildingId === building.id,
-    );
-
-    if (hasRooms) {
-      showMessage(
-        "ابتدا اتاق‌های این ساختمان را حذف کنید یا به وضعیت دیگری منتقل کنید.",
-      );
-      return;
-    }
-
-    if (!window.confirm(`آیا از حذف ${building.name} مطمئن هستید؟`)) {
-      return;
-    }
-
-    const remaining = buildings.filter(
-      (item) => item.id !== building.id,
-    );
-
-    setBuildings(remaining);
-
-    if (selectedBuildingId === building.id) {
-      setSelectedBuildingId(remaining[0]?.id ?? "");
-    }
-
-    showMessage("ساختمان حذف شد.");
-  }
-
-  function openCreateRoom() {
-    if (!selectedBuilding) return;
-
-    setEditingRoom(null);
-    setShowRoomDialog(true);
-  }
-
-  function openEditRoom(room: Room) {
-    setEditingRoom(room);
-    setShowRoomDialog(true);
-  }
-
-  function closeRoomDialog() {
-    setShowRoomDialog(false);
-    setEditingRoom(null);
-  }
-
-  function saveRoom(values: RoomFormValues) {
-    if (!selectedBuilding) return;
-
-    const duplicateNumber = rooms.some(
-      (room) =>
-        room.buildingId === selectedBuilding.id &&
-        room.number.toLowerCase() === values.number.trim().toLowerCase() &&
-        room.id !== editingRoom?.id,
-    );
-
-    if (duplicateNumber) {
-      showMessage("این شماره اتاق قبلاً در ساختمان ثبت شده است.");
-      return;
-    }
-
-    if (editingRoom) {
-      if (values.capacity < editingRoom.occupied) {
-        showMessage(
-          "ظرفیت اتاق نمی‌تواند کمتر از تعداد تخت‌های اشغال‌شده باشد.",
+        await buildingsApi.updateBlock(
+          editingBuilding.id,
+          payload,
         );
-        return;
+
+        setNotice("اطلاعات بلوک ویرایش شد.");
+      } else {
+        if (!values.gender) {
+          throw new Error("جنسیت بلوک را انتخاب کنید.");
+        }
+
+        const payload: CreateBuildingPayload = {
+          name: values.name,
+          code: values.code,
+          floors: values.floors,
+          gender: values.gender,
+          description: values.description,
+        };
+
+        const created = await buildingsApi.createBlock(payload);
+
+        setSelectedBuildingId(created.id);
+        setNotice("بلوک جدید ثبت شد.");
       }
 
-      setRooms((current) =>
-        current.map((room) => {
-          if (room.id !== editingRoom.id) return room;
+      closeBuildingDialog();
+      await loadBlocks();
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "ذخیره بلوک ناموفق بود.";
 
-          const nextStatus =
-            room.occupied >= values.capacity
-              ? "full"
-              : values.status === "full"
-                ? "available"
-                : values.status;
+      setError(message);
+      setNotice(message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
-          return {
-            ...room,
-            number: values.number.trim(),
-            floor: values.floor,
-            capacity: values.capacity,
-            facilities: values.facilities,
-            description: values.description,
-            status: nextStatus,
-            area:values.area
-          };
-        }),
+  // غیرفعال‌سازی بلوک
+  const deleteBuilding = async (building: Building) => {
+    if (
+      !window.confirm(
+        `آیا از غیرفعال‌سازی ${building.name} مطمئن هستید؟`,
+      )
+    ) {
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      await buildingsApi.deleteBlock(building.id);
+
+      if (selectedBuildingId === building.id) {
+        setSelectedBuildingId("");
+
+        setRooms((current) =>
+          current.filter(
+            (room) => room.buildingId !== building.id,
+          ),
+        );
+      }
+
+      await loadBlocks();
+
+      setNotice("بلوک غیرفعال شد.");
+    } catch (err) {
+      setNotice(
+        err instanceof Error
+          ? err.message
+          : "غیرفعال‌سازی بلوک ناموفق بود.",
       );
+    } finally {
+      setSaving(false);
+    }
+  };
 
-      showMessage("اطلاعات اتاق ویرایش شد.");
-    } else {
-      const newRoom: Room = {
-        id: crypto.randomUUID(),
-        buildingId: selectedBuilding.id,
-        number: values.number.trim(),
+  // ایجاد اتاق
+  const openCreateRoom = () => {
+    if (!selectedBuilding) return;
+
+    setEditingRoom(null);
+    setShowRoomDialog(true);
+  };
+
+  // ویرایش اتاق
+  const openEditRoom = (room: Room) => {
+    setEditingRoom(room);
+    setShowRoomDialog(true);
+  };
+
+  const closeRoomDialog = () => {
+    setShowRoomDialog(false);
+    setEditingRoom(null);
+  };
+
+  const saveRoom = async (values: RoomFormValues) => {
+    if (!selectedBuilding) return;
+
+    setSaving(true);
+
+    try {
+      const payload: RoomPayload = {
+        number: values.number,
         floor: values.floor,
-        area:values.area,
         capacity: values.capacity,
-        occupied: 0,
         facilities: values.facilities,
+        status: values.status,
         description: values.description,
-        status: values.status === "full" ? "available" : values.status,
       };
 
-      setRooms((current) => [...current, newRoom]);
+      if (editingRoom) {
+        await buildingsApi.updateRoom(
+          selectedBuilding.id,
+          editingRoom.id,
+          payload,
+        );
 
-      showMessage("اتاق جدید ثبت شد.");
+        setNotice("اطلاعات اتاق ویرایش شد.");
+      } else {
+        await buildingsApi.createRoom(
+          selectedBuilding.id,
+          payload,
+        );
+
+        setNotice("اتاق جدید ثبت شد.");
+      }
+
+      closeRoomDialog();
+
+      await Promise.all([
+        loadRooms(selectedBuilding.id),
+        loadBlocks(),
+      ]);
+    } catch (err) {
+      setNotice(
+        err instanceof Error
+          ? err.message
+          : "ذخیره اتاق ناموفق بود.",
+      );
+    } finally {
+      setSaving(false);
     }
+  };
 
-    closeRoomDialog();
-  }
-
-  function deleteRoom(room: Room) {
-    if (room.occupied > 0) {
-      showMessage("اتاق دارای ساکن است و فعلاً قابل حذف نیست.");
+  // غیرفعال‌سازی اتاق
+  const deleteRoom = async (room: Room) => {
+    if (
+      !selectedBuilding ||
+      !window.confirm(
+        `آیا اتاق ${room.number} غیرفعال شود؟`,
+      )
+    ) {
       return;
     }
 
-    if (!window.confirm(`آیا اتاق ${room.number} حذف شود؟`)) {
-      return;
+    setSaving(true);
+
+    try {
+      await buildingsApi.deleteRoom(
+        selectedBuilding.id,
+        room.id,
+      );
+
+      await Promise.all([
+        loadRooms(selectedBuilding.id),
+        loadBlocks(),
+      ]);
+
+      setNotice("اتاق غیرفعال شد.");
+    } catch (err) {
+      setNotice(
+        err instanceof Error
+          ? err.message
+          : "غیرفعال‌سازی اتاق ناموفق بود.",
+      );
+    } finally {
+      setSaving(false);
     }
-
-    setRooms((current) =>
-      current.filter((item) => item.id !== room.id),
-    );
-
-    showMessage("اتاق حذف شد.");
-  }
+  };
 
   return {
     buildings,
@@ -268,32 +408,32 @@ export function useBuildings() {
     buildingRooms,
     filteredRooms,
     stats,
-
+    loading,
+    saving,
+    error,
     search,
     setSearch,
     floorFilter,
     setFloorFilter,
     statusFilter,
     setStatusFilter,
-
     showBuildingDialog,
     showRoomDialog,
     editingBuilding,
     editingRoom,
     notice,
     setNotice,
-
     selectBuilding,
     openCreateBuilding,
     openEditBuilding,
     closeBuildingDialog,
     saveBuilding,
     deleteBuilding,
-
     openCreateRoom,
     openEditRoom,
     closeRoomDialog,
     saveRoom,
     deleteRoom,
+    refresh: loadBlocks,
   };
 }

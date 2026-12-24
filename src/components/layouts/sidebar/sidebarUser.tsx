@@ -75,7 +75,7 @@ const roleTitle: string = status === "authenticated" ? Roles[user.role] ?? "" : 
             "
           >
             <Link
-              href="/profile"
+              href="/admin/profile"
               onClick={() => setOpen(false)}
               className="
                 flex items-center gap-3 rounded-lg

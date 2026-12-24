@@ -18,18 +18,20 @@ interface Props {
     id: number,
     status: TransferStatus,
     note: string
-  ) => void;
+  ) => Promise<boolean>;
+  saving?: boolean;
 }
 
 export default function TransferDetailsDialog({
   transfer,
   onClose,
   onStatusChange,
+  saving = false,
 }: Props) {
   const [note, setNote] = useState(transfer.adminNote ?? "");
   const [error, setError] = useState("");
 
-  function handleDecision(status: TransferStatus) {
+  async function handleDecision(status: TransferStatus) {
     if (transfer.status !== "pending") return;
 
     if (status === "rejected" && !note.trim()) {
@@ -37,7 +39,8 @@ export default function TransferDetailsDialog({
       return;
     }
 
-    onStatusChange(transfer.id, status, note.trim());
+    const ok = await onStatusChange(transfer.id, status, note.trim());
+    if (ok) onClose();
   }
 
   return (
@@ -133,7 +136,7 @@ export default function TransferDetailsDialog({
             rows={3}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            disabled={transfer.status !== "pending"}
+            disabled={transfer.status !== "pending" || saving}
             placeholder="توضیحات مربوط به تصمیم..."
             className="w-full resize-none rounded-xl border border-border bg-background p-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60"
           />
@@ -149,7 +152,8 @@ export default function TransferDetailsDialog({
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
-              onClick={() => handleDecision("approved")}
+              disabled={saving}
+              onClick={() => void handleDecision("approved")}
               className="flex-1 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:opacity-90"
             >
               تأیید درخواست
@@ -157,7 +161,8 @@ export default function TransferDetailsDialog({
 
             <button
               type="button"
-              onClick={() => handleDecision("rejected")}
+              disabled={saving}
+              onClick={() => void handleDecision("rejected")}
               className="flex-1 rounded-xl bg-red-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90"
             >
               رد درخواست

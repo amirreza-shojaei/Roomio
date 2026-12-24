@@ -1,365 +1,282 @@
 
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { studentsApi } from "../api/studentsApi";
-
 import type {
+  AccommodationStatus,
   BackendStudent,
   Student,
   StudentFormValues,
+  StudentGender,
+  StudentStatus,
 } from "../types/student.types";
 
-// ============================================
-// Backend -> Frontend Mapper
-// ============================================
-
-const mapStudent = (item: BackendStudent): Student => {
-  const createdDate = new Date(item.created_at);
-
-  return {
-    id: String(item.id),
-
-    studentNumber: item.student_number,
-    nationalId :item.national_id,
-    firstName: item.first_name,
-    lastName: item.last_name,
-
-    email: item.student_email ?? "",
-    phone: item.phone_number ?? "",
-
-    gender: "male",
-
-    major: "",
-    degree: "",
-
-    entryYear: Number.isNaN(createdDate.getTime())
-      ? new Date().getFullYear()
-      : createdDate.getFullYear(),
-
-    status: item.user_is_active ? "active" : "inactive",
-
-    accommodationStatus: "not-accommodated",
-
-    createdAt: item.created_at,
-  };
-};
-
-// ============================================
-// Hook
-// ============================================
+const mapStudent = (item: BackendStudent): Student => ({
+  id: String(item.id),
+  studentNumber: item.studentNumber,
+  firstName: item.firstName,
+  lastName: item.lastName,
+  email: item.email ?? "",
+  phone: item.phone ?? "",
+  gender: item.gender,
+  major: item.major ?? "",
+  degree: item.degree ?? "",
+  entryYear: item.entryYear,
+  status: item.status,
+  accommodationStatus: item.accommodationStatus,
+  createdAt: item.createdAt,
+});
 
 export function useStudents() {
-  // ------------------------------------------
-  // States
-  // ------------------------------------------
-
   const [students, setStudents] = useState<Student[]>([]);
-
   const [loading, setLoading] = useState(true);
-
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
-
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | Student["status"]
-  >("all");
-
-  const [accommodationFilter, setAccommodationFilter] = useState<
-    "all" | Student["accommodationStatus"]
-  >("all");
-
-  const [genderFilter, setGenderFilter] = useState<
-    "all" | Student["gender"]
-  >("all");
-
-  // ------------------------------------------
-  // Pagination
-  // ------------------------------------------
+  const [statusFilter, setStatusFilter] = useState<StudentStatus | "all">("all");
+  const [accommodationFilter, setAccommodationFilter] =
+    useState<AccommodationStatus | "all">("all");
+  const [genderFilter, setGenderFilter] = useState<StudentGender | "all">("all");
 
   const [page, setPage] = useState(1);
-
-  const [pageSize] = useState(10);
+  const pageSize = 10;
 
   const [totalCount, setTotalCount] = useState(0);
-
   const [totalPages, setTotalPages] = useState(1);
-
   const [nextPage, setNextPage] = useState<number | null>(null);
-
   const [previousPage, setPreviousPage] = useState<number | null>(null);
 
-  // ------------------------------------------
-  // Request Management
-  // ------------------------------------------
+  // دریافت اطلاعات از API
+  const loadStudents = useCallback(async () => {
+    setLoading(true);
+    setError(null);
 
-  
-const requestId = useRef(0);
-
-const loadStudents = useCallback(async () => {
-  const currentRequestId = ++requestId.current;
-
-  setLoading(true);
-  setError(null);
-
-  try {
-    const response = await studentsApi.list(page, pageSize);
-
-    if (currentRequestId !== requestId.current) return;
-
-    setStudents(response.students.map(mapStudent));
-    setTotalCount(response.count);
-    setTotalPages(response.total_pages);
-    setNextPage(response.next_page);
-    setPreviousPage(response.previous_page);
-  } catch (err) {
-    if (currentRequestId !== requestId.current) return;
-
-    setError(
-      err instanceof Error
-        ? err.message
-        : "دریافت لیست دانشجویان ناموفق بود."
-    );
-  } finally {
-    if (currentRequestId === requestId.current) {
-      setLoading(false);
-    }
-  }
-}, [page, pageSize]);
-
-
-  // ------------------------------------------
-  // Initial Fetch / Page Change
-  // ------------------------------------------
-
- 
-useEffect(() => {
-  let cancelled = false;
-
-  const currentRequestId = ++requestId.current;
-
-  const fetchStudents = async () => {
     try {
-      // قبل از await هیچ setState اجرا نمی‌شود.
-      const response = await studentsApi.list(page, pageSize);
-
-      if (cancelled || currentRequestId !== requestId.current) {
-        return;
-      }
+      const response = await studentsApi.list({
+        page,
+        pageSize,
+        search,
+        status: statusFilter,
+        accommodationStatus: accommodationFilter,
+        gender: genderFilter,
+      });
 
       setStudents(response.students.map(mapStudent));
       setTotalCount(response.count);
-      setTotalPages(response.total_pages);
-      setNextPage(response.next_page);
-      setPreviousPage(response.previous_page);
-      setError(null);
+      setTotalPages(response.totalPages);
+      setNextPage(response.nextPage);
+      setPreviousPage(response.previousPage);
     } catch (err) {
-      if (cancelled || currentRequestId !== requestId.current) {
-        return;
-      }
-
       setError(
         err instanceof Error
           ? err.message
           : "دریافت لیست دانشجویان ناموفق بود."
       );
     } finally {
-      if (!cancelled && currentRequestId === requestId.current) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
-  };
-
-  void fetchStudents();
-
-  return () => {
-    cancelled = true;
-  };
-}, [page, pageSize]);
-
-  // ------------------------------------------
-  // Manual Refresh
-  // ------------------------------------------
-
-const refresh = useCallback(async () => {
-  await loadStudents();
-}, [loadStudents]);
-
-  // ------------------------------------------
-  // Pagination Actions
-  // ------------------------------------------
-
-  const goToPage = useCallback(
-    (newPage: number) => {
-      if (newPage < 1 || newPage > totalPages) {
-        return;
-      }
-
-      setPage(newPage);
-    },
-    [totalPages]
-  );
-
-  const goToNextPage = useCallback(() => {
-    if (nextPage !== null) {
-      setPage(nextPage);
-    }
-  }, [nextPage]);
-
-  const goToPreviousPage = useCallback(() => {
-    if (previousPage !== null) {
-      setPage(previousPage);
-    }
-  }, [previousPage]);
-
-  // ------------------------------------------
-  // Filter Students
-  // ------------------------------------------
-
-  const filteredStudents = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    return students.filter((student) => {
-      const matchesSearch =
-        !query ||
-        `${student.firstName} ${student.lastName}`
-          .toLowerCase()
-          .includes(query) ||
-        student.studentNumber.toLowerCase().includes(query) ||
-        student.phone.toLowerCase().includes(query);
-
-      const matchesStatus =
-        statusFilter === "all" ||
-        student.status === statusFilter;
-
-      const matchesAccommodation =
-        accommodationFilter === "all" ||
-        student.accommodationStatus === accommodationFilter;
-
-      const matchesGender =
-        genderFilter === "all" ||
-        student.gender === genderFilter;
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesAccommodation &&
-        matchesGender
-      );
-    });
   }, [
-    students,
+    page,
+    pageSize,
     search,
     statusFilter,
     accommodationFilter,
     genderFilter,
   ]);
 
-  // ------------------------------------------
-  // Statistics
-  // ------------------------------------------
+  // دریافت اطلاعات هنگام تغییر فیلترها یا صفحه
+  useEffect(() => {
+    let cancelled = false;
 
+    const fetchStudents = async () => {
+      try {
+        const response = await studentsApi.list({
+          page,
+          pageSize,
+          search,
+          status: statusFilter,
+          accommodationStatus: accommodationFilter,
+          gender: genderFilter,
+        });
+
+        if (cancelled) return;
+
+        setStudents(response.students.map(mapStudent));
+        setTotalCount(response.count);
+        setTotalPages(response.totalPages);
+        setNextPage(response.nextPage);
+        setPreviousPage(response.previousPage);
+        setError(null);
+      } catch (err) {
+        if (cancelled) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "دریافت لیست دانشجویان ناموفق بود."
+        );
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void fetchStudents();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    page,
+    pageSize,
+    search,
+    statusFilter,
+    accommodationFilter,
+    genderFilter,
+  ]);
+
+  const refresh = useCallback(() => {
+    return loadStudents();
+  }, [loadStudents]);
+
+  // افزودن دانشجو
+  const addStudent = useCallback(
+    async (values: StudentFormValues) => {
+      setSaving(true);
+
+      try {
+        await studentsApi.create({
+          firstName: values.firstName,
+          lastName: values.lastName,
+          studentNumber: values.studentNumber,
+          nationalId: values.nationalId,
+          phone: values.phone,
+          email: values.email,
+          gender: values.gender,
+          major: values.major,
+          degree: values.degree,
+          entryYear: values.entryYear,
+          status: values.status,
+        });
+
+        if (page !== 1) {
+          setPage(1);
+        } else {
+          await loadStudents();
+        }
+      } finally {
+        setSaving(false);
+      }
+    },
+    [page, loadStudents]
+  );
+
+  // ویرایش دانشجو
+  const updateStudent = useCallback(
+    async (studentId: string, values: StudentFormValues) => {
+      setSaving(true);
+
+      try {
+        await studentsApi.update(studentId, {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          studentNumber: values.studentNumber,
+          phone: values.phone,
+          email: values.email,
+          major: values.major,
+          degree: values.degree,
+          entryYear: values.entryYear,
+          status: values.status,
+        });
+
+        await loadStudents();
+      } finally {
+        setSaving(false);
+      }
+    },
+    [loadStudents]
+  );
+
+  // مسدود کردن دانشجو
+  const blockStudent = useCallback(
+    async (studentId: string) => {
+      await studentsApi.block(studentId);
+      await loadStudents();
+    },
+    [loadStudents]
+  );
+
+  // رفع مسدودیت دانشجو
+  const unblockStudent = useCallback(
+    async (studentId: string) => {
+      await studentsApi.unblock(studentId);
+      await loadStudents();
+    },
+    [loadStudents]
+  );
+
+  // حذف دانشجو
+  const deleteStudent = useCallback(
+    async (studentId: string) => {
+      await studentsApi.remove(studentId);
+      await loadStudents();
+    },
+    [loadStudents]
+  );
+
+  // آمار دانشجویان
   const stats = useMemo(
     () => ({
-      // تعداد کل از اطلاعات واقعی بک‌اند
       total: totalCount,
-
-      active: students.filter(
-        (student) => student.status === "active"
-      ).length,
-
+      active: students.filter((s) => s.status === "active").length,
       accommodated: students.filter(
-        (student) =>
-          student.accommodationStatus === "accommodated"
+        (s) => s.accommodationStatus === "accommodated"
       ).length,
-
       waiting: students.filter(
-        (student) =>
-          student.accommodationStatus === "waiting"
+        (s) => s.accommodationStatus === "waiting"
       ).length,
     }),
     [students, totalCount]
   );
 
-  // ------------------------------------------
-  // Add Student
-  // ------------------------------------------
-
-  const addStudent = async (values: StudentFormValues) => {
-    const created = await studentsApi.create({
-      student_number: values.studentNumber,
-      first_name: values.firstName,
-      last_name: values.lastName,
-      student_email: values.email,
-      phone_number: values.phone,
-    });
-
-    // اگر صفحه اول هستیم، دانشجوی جدید را نمایش بده
-    if (page === 1) {
-      setStudents((previous) => [
-        mapStudent(created),
-        ...previous,
-      ].slice(0, pageSize));
-    }
-
-    setTotalCount((previous) => previous + 1);
-
-    // اگر صفحه اول نیستیم، اطلاعات همان صفحه را مجدداً بگیر
-    if (page !== 1) {
-      await refresh();
-    }
-  };
-
-  // ------------------------------------------
-  // Update Student
-  // ------------------------------------------
-
-  const updateStudent = async () => {
-    throw new Error(
-      "ویرایش دانشجو در API فعلی Backend تعریف نشده است."
-    );
-  };
-
-  // ------------------------------------------
-  // Return
-  // ------------------------------------------
-
   return {
-    // Data
     students,
-    filteredStudents,
+    filteredStudents: students,
     stats,
 
-    // Loading / Error
     loading,
+    saving,
     error,
 
-    // Refresh
     refresh,
 
-    // Search
     search,
-    setSearch,
+    setSearch: (value: string) => {
+      setPage(1);
+      setSearch(value);
+    },
 
-    // Filters
     statusFilter,
-    setStatusFilter,
+    setStatusFilter: (value: StudentStatus | "all") => {
+      setPage(1);
+      setStatusFilter(value);
+    },
 
     accommodationFilter,
-    setAccommodationFilter,
+    setAccommodationFilter: (value: AccommodationStatus | "all") => {
+      setPage(1);
+      setAccommodationFilter(value);
+    },
 
     genderFilter,
-    setGenderFilter,
+    setGenderFilter: (value: StudentGender | "all") => {
+      setPage(1);
+      setGenderFilter(value);
+    },
 
-    // Pagination
     page,
     pageSize,
     totalCount,
@@ -367,12 +284,26 @@ const refresh = useCallback(async () => {
     nextPage,
     previousPage,
 
-    goToPage,
-    goToNextPage,
-    goToPreviousPage,
+    goToPage: (value: number) => {
+      setPage(Math.min(Math.max(value, 1), totalPages));
+    },
 
-    // Actions
+    goToNextPage: () => {
+      if (nextPage !== null) {
+        setPage(nextPage);
+      }
+    },
+
+    goToPreviousPage: () => {
+      if (previousPage !== null) {
+        setPage(previousPage);
+      }
+    },
+
     addStudent,
     updateStudent,
+    blockStudent,
+    unblockStudent,
+    deleteStudent,
   };
 }

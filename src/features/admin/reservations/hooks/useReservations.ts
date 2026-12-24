@@ -1,185 +1,165 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
-
-import { initialReservations } from "../data/mock-reservations";
-
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { reservationsApi } from "../api/reservationsApi";
 import type {
   Reservation,
   ReservationFilters,
-  ReservationStatus,
 } from "../types/reservation.types";
 
+const PAGE_SIZE = 20;
+
 export function useReservations() {
-  const [reservations, setReservations] =
-    useState<Reservation[]>(initialReservations);
-
+  const [reservations, setReservations] = useState<Reservation[]>([]);
   const [filters, setFilters] = useState<ReservationFilters>({
-    search: "",
-    status: "all",
-    compatibility: "all",
+    search: "", status: "all", compatibility: "all",
   });
-
-  const [selectedReservation, setSelectedReservation] =
-    useState<Reservation | null>(null);
-
+  const [selectedReservation, setSelectedReservation] = useState<Reservation | null>(null);
   const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [nextPage, setNextPage] = useState<number | null>(null);
+  const [previousPage, setPreviousPage] = useState<number | null>(null);
+  const requestId = useRef(0);
 
-  const filteredReservations = useMemo(() => {
-    return reservations.filter((reservation) => {
-      const search = filters.search.trim().toLowerCase();
+  const loadReservations = useCallback(async (showLoading = true) => {
+    const currentRequest = ++requestId.current;
+    if (showLoading) setLoading(true);
+    try {
+      const response = await reservationsApi.list({
+        status: filters.status,
+        page,
+        pageSize: PAGE_SIZE,
+        search: filters.search.trim() || undefined,
+        compatibility: "all",
+      });
+      if (currentRequest !== requestId.current) return;
+      setReservations(response.reservations);
+      setTotalCount(response.count);
+      setTotalPages(response.totalPages || 1);
+      setNextPage(response.nextPage);
+      setPreviousPage(response.previousPage);
+      setError(null);
+    } catch (err) {
+      if (currentRequest !== requestId.current) return;
+      setError(err instanceof Error ? err.message : "دریافت رزروها ناموفق بود.");
+    } finally {
+      if (currentRequest === requestId.current) setLoading(false);
+    }
+  }, [filters.status, filters.search, page]);
 
-      const studentName =
-        `${reservation.student.firstName} ${reservation.student.lastName}`;
-
-      const matchesSearch =
-        !search ||
-        studentName.toLowerCase().includes(search) ||
-        reservation.student.studentNumber.includes(search) ||
-        reservation.trackingCode.toLowerCase().includes(search) ||
-        reservation.room.roomNumber.includes(search);
-
-      const matchesStatus =
-        filters.status === "all" ||
-        reservation.status === filters.status;
-
-      const matchesCompatibility =
-        filters.compatibility === "all" ||
-        reservation.compatibility.level === filters.compatibility;
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesCompatibility
-      );
-    });
-  }, [reservations, filters]);
-
-  const stats = useMemo(() => {
-    return {
-      total: reservations.length,
-      pending: reservations.filter(
-        (item) => item.status === "pending",
-      ).length,
-      approved: reservations.filter(
-        (item) => item.status === "approved",
-      ).length,
-      rejected: reservations.filter(
-        (item) => item.status === "rejected",
-      ).length,
+  useEffect(() => {
+    let cancelled = false;
+    const currentRequest = ++requestId.current;
+    const fetchReservations = async () => {
+      try {
+        const response = await reservationsApi.list({
+          status: filters.status,
+          page,
+          pageSize: PAGE_SIZE,
+          search: filters.search.trim() || undefined,
+          compatibility: "all",
+        });
+        if (cancelled || currentRequest !== requestId.current) return;
+        setReservations(response.reservations);
+        setTotalCount(response.count);
+        setTotalPages(response.totalPages || 1);
+        setNextPage(response.nextPage);
+        setPreviousPage(response.previousPage);
+        setError(null);
+      } catch (err) {
+        if (!cancelled && currentRequest === requestId.current) {
+          setError(err instanceof Error ? err.message : "دریافت رزروها ناموفق بود.");
+        }
+      } finally {
+        if (!cancelled && currentRequest === requestId.current) setLoading(false);
+      }
     };
-  }, [reservations]);
+    void fetchReservations();
+    return () => { cancelled = true; };
+  }, [filters.status, filters.search, page]);
 
-  function updateFilters(values: Partial<ReservationFilters>) {
-    setFilters((current) => ({
-      ...current,
-      ...values,
-    }));
-  }
+  const filteredReservations = reservations;
+  const stats = useMemo(() => ({
+    total: totalCount,
+    pending: reservations.filter((item) => item.status === "pending").length,
+    approved: reservations.filter((item) => item.status === "approved").length,
+    rejected: reservations.filter((item) => item.status === "rejected").length,
+  }), [reservations, totalCount]);
 
-  function showNotice(message: string) {
-    setNotice(message);
-  }
+  const updateFilters = (values: Partial<ReservationFilters>) => {
+    setFilters((current) => ({ ...current, ...values }));
+    if (values.status !== undefined || values.search !== undefined) setPage(1);
+  };
 
-  function openDetails(reservation: Reservation) {
-    setSelectedReservation(reservation);
-  }
+  const openDetails = (reservation: Reservation) => setSelectedReservation(reservation);
+  const closeDetails = () => setSelectedReservation(null);
 
-  function closeDetails() {
-    setSelectedReservation(null);
-  }
-
-  function decideReservation(
+  const decideReservation = async (
     reservationId: number,
     decision: "approved" | "rejected",
     rejectionReason?: string,
-  ) {
-    const reservation = reservations.find(
-      (item) => item.id === reservationId,
-    );
-
-    if (!reservation || reservation.status !== "pending") {
-      showNotice("این درخواست دیگر در وضعیت انتظار بررسی نیست.");
-      return false;
-    }
-
+  ): Promise<boolean> => {
     if (decision === "rejected" && !rejectionReason?.trim()) {
-      showNotice("برای رد درخواست، دلیل رد را وارد کنید.");
+      setNotice("برای رد درخواست، دلیل رد را وارد کنید.");
       return false;
     }
-
-    if (decision === "approved") {
-      const room = reservation.room;
-
-      const alreadyApproved = reservations.filter(
-        (item) =>
-          item.id !== reservationId &&
-          item.room.id === room.id &&
-          item.status === "approved",
-      ).length;
-
-      if (alreadyApproved >= room.availableBeds) {
-        showNotice("ظرفیت قابل رزرو این اتاق تکمیل شده است.");
-        return false;
-      }
+    const current = reservations.find((item) => item.id === reservationId);
+    if (!current || current.status !== "pending") {
+      setNotice("این درخواست دیگر در وضعیت انتظار بررسی نیست.");
+      return false;
     }
+    setSaving(true);
+    setError(null);
+    try {
+      await reservationsApi.review(reservationId, {
+        status: decision,
+        ...(decision === "rejected" ? { rejectionReason: rejectionReason!.trim() } : {}),
+      });
+      setNotice(decision === "approved" ? "درخواست رزرو تأیید شد." : "درخواست رزرو رد شد.");
+      setSelectedReservation(null);
+      await loadReservations(false);
+      return true;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "ثبت نتیجه بررسی ناموفق بود.";
+      setError(message);
+      setNotice(message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
 
-    setReservations((current) =>
-      current.map((item) =>
-        item.id === reservationId
-          ? {
-              ...item,
-              status: decision,
-              reviewedAt: new Date().toISOString(),
-              rejectionReason:
-                decision === "rejected"
-                  ? rejectionReason?.trim() ?? null
-                  : null,
-            }
-          : item,
-      ),
-    );
+  const cancelReservation = async (reservationId: number, cancellationReason: string) => {
+    setSaving(true);
+    try {
+      await reservationsApi.cancel(reservationId, { cancellationReason });
+      setNotice("رزرو لغو شد.");
+      await loadReservations(false);
+      return true;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "لغو رزرو ناموفق بود.";
+      setError(message);
+      setNotice(message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
 
-    setSelectedReservation(null);
-
-    showNotice(
-      decision === "approved"
-        ? "درخواست رزرو با موفقیت تأیید شد."
-        : "درخواست رزرو رد شد.",
-    );
-
-    return true;
-  }
-
-  function cancelReservation(reservationId: number) {
-    setReservations((current) =>
-      current.map((item) =>
-        item.id === reservationId && item.status === "pending"
-          ? {
-              ...item,
-              status: "cancelled" as ReservationStatus,
-            }
-          : item,
-      ),
-    );
-
-    showNotice("درخواست لغو شد.");
-  }
+  const goToPage = (value: number) => setPage(Math.min(Math.max(value, 1), totalPages));
+  const goToNextPage = () => { if (nextPage !== null) setPage(nextPage); };
+  const goToPreviousPage = () => { if (previousPage !== null) setPage(previousPage); };
 
   return {
-    reservations,
-    filteredReservations,
-    filters,
-    stats,
-    selectedReservation,
-    notice,
-
-    setNotice,
-    updateFilters,
-    openDetails,
-    closeDetails,
-    decideReservation,
-    cancelReservation,
+    reservations, filteredReservations, filters, stats, selectedReservation, notice,
+    loading, saving, error, page, pageSize: PAGE_SIZE, totalCount, totalPages,
+    nextPage, previousPage, setNotice, updateFilters, openDetails, closeDetails,
+    decideReservation, cancelReservation, refresh: () => loadReservations(true),
+    goToPage, goToNextPage, goToPreviousPage,
   };
 }
