@@ -202,14 +202,15 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
       setRoleCookie(role);
 
-      const user: AuthUser = {
-        id: response.user.id,
-        username: response.user.username,
-        first_name: response.user.first_name,
-        last_name: response.user.last_name,
-        email: response.user.email,
-        role,
-      };
+const user: AuthUser = {
+  id: response.user.id,
+  username: response.user.username,
+  first_name: response.user.first_name,
+  last_name: response.user.last_name,
+  email: response.user.email,
+  role,
+  must_change_password: response.user.must_change_password,
+};
 
       // Login response does not provide organization context.
       // Fetch the authenticated user's complete profile.
@@ -223,14 +224,17 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         throw new Error("دریافت اطلاعات حساب کاربری ناموفق بود.");
       }
 
-      const authenticatedUser: AuthUser = {
-        id: meResponse.user.id,
-        username: meResponse.user.username,
-        first_name: meResponse.user.first_name,
-        last_name: meResponse.user.last_name,
-        email: meResponse.user.email,
-        role: meResponse.user.role,
-      };
+const authenticatedUser: AuthUser = {
+  id: meResponse.user.id,
+  username: meResponse.user.username,
+  first_name: meResponse.user.first_name,
+  last_name: meResponse.user.last_name,
+  email: meResponse.user.email,
+  role: meResponse.user.role,
+
+  must_change_password:
+    meResponse.user.must_change_password,
+};
 
       const organization =
         getOrganizationFromResponse(meResponse);
@@ -293,14 +297,16 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         return;
       }
 
-      const user: AuthUser = {
-        id: response.user.id,
-        username: response.user.username,
-        first_name: response.user.first_name,
-        last_name: response.user.last_name,
-        email: response.user.email,
-        role: response.user.role,
-      };
+const user: AuthUser = {
+  id: response.user.id,
+  username: response.user.username,
+  first_name: response.user.first_name,
+  last_name: response.user.last_name,
+  email: response.user.email,
+  role: response.user.role,
+  must_change_password:
+    response.user.must_change_password,
+};
 
       const organization =
         getOrganizationFromResponse(response);

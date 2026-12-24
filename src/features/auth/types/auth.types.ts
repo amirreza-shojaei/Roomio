@@ -7,7 +7,7 @@ export interface AuthUser {
   last_name: string;
   email: string;
   role: UserRole;
-  must_change_password?: boolean;
+  must_change_password: boolean;
 }
 
 export interface RefreshResponse {
@@ -37,9 +37,7 @@ export interface LoginResponse {
     access: string;
     refresh: string;
   };
-  user: AuthUser & {
-    must_change_password?: boolean; 
-  };
+  user: AuthUser
 }
 
 interface PrimaryOrganization {
@@ -58,6 +56,7 @@ export interface MeResponse {
   message: string;
   code?: string;
   user: AuthUser;
+
   context?: {
     organization_admin: {
       primary_organization: PrimaryOrganization;

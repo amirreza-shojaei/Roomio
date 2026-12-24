@@ -31,7 +31,6 @@ login: async (payload: LoginPayload): Promise<LoginResponse> => {
       AUTH_ENDPOINTS.changePassword,
       payload,
     );
-
     return data;
   },
   refresh: async (refreshToken: string): Promise<RefreshResponse> => {

@@ -34,12 +34,26 @@ export default function LoginForm() {
     try {
       const isEmail = value.includes("@");
 
-      await login({
-        [isEmail ? "email" : "username"]: value,
-        password,
-      } as { email?: string; username?: string; password: string });
+const user = await login({
+  [isEmail ? "email" : "username"]: value,
+  password,
+} as {
+  email?: string;
+  username?: string;
+  password: string;
+});
 
-      router.replace("/dashboard");
+if (user.must_change_password) {
+  router.replace("/change-password");
+  return;
+}
+
+if (user.role === "ORGANIZATION_ADMIN") {
+  router.replace("/admin/dashboard");
+  return;
+}
+
+router.replace("/dashboard");
     } catch (err) {
       setError(
         err instanceof Error

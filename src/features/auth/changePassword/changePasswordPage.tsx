@@ -47,14 +47,25 @@ const handleSubmit = async (
   setLoading(true);
 
   try {
-    await authApi.changePassword({
-      current_password: form.currentPassword,
-      new_password: form.newPassword,
-      confirm_password: form.confirmPassword,
-    });
+   const response = await authApi.changePassword({
+  current_password: form.currentPassword,
+  new_password: form.newPassword,
+  confirm_password: form.confirmPassword,
+});
 
-    router.replace("/dashboard");
-    router.refresh();
+if (!response.success) {
+  throw new Error(
+    response.message || "تغییر رمز عبور ناموفق بود."
+  );
+}
+
+if (response.must_change_password) {
+  setError("تغییر رمز عبور هنوز تکمیل نشده است.");
+  return;
+}
+
+router.replace("/dashboard");
+router.refresh();
   } catch (error) {
     if (axios.isAxiosError(error)) {
       setError(
