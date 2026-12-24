@@ -1,12 +1,11 @@
-
 import { NextRequest, NextResponse } from "next/server";
 
-const ACCESS_COOKIE = "roomio_access_token";
+const ACCESS_COOKIE = "roomio_access";
 const ROLE_COOKIE = "roomio_role";
+const PASSWORD_CHANGE_COOKIE = "roomio_must_change_password";
 
 const AUTH_PATHS = [
   "/login",
-  "/change-password",
   "/complete-profile",
 ];
 
@@ -30,11 +29,24 @@ function isStudentPath(path: string) {
   );
 }
 
+function isChangePasswordPath(path: string) {
+  return path === "/change-password" ||
+    path.startsWith("/change-password/");
+}
+
+function getDashboard(role?: string) {
+  return role === "ORGANIZATION_ADMIN"
+    ? "/admin/dashboard"
+    : "/dashboard";
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const access = request.cookies.get(ACCESS_COOKIE)?.value;
   const role = request.cookies.get(ROLE_COOKIE)?.value;
+  const mustChangePassword =
+    request.cookies.get(PASSWORD_CHANGE_COOKIE)?.value === "true";
 
   const authenticated = Boolean(access);
 
@@ -42,34 +54,51 @@ export function middleware(request: NextRequest) {
     (p) => pathname === p || pathname.startsWith(`${p}/`)
   );
 
-  if (!authenticated && !isAuthPage) {
+  // کاربر احراز هویت نشده
+  if (!authenticated) {
+    if (isAuthPage) {
+      return NextResponse.next();
+    }
+
     const url = new URL("/login", request.url);
     url.searchParams.set("next", pathname);
 
     return NextResponse.redirect(url);
   }
 
-  if (!authenticated) {
+  // کاربر باید رمز عبور خود را تغییر دهد
+  if (mustChangePassword) {
+    if (!isChangePasswordPath(pathname)) {
+      return NextResponse.redirect(
+        new URL("/change-password", request.url)
+      );
+    }
+
     return NextResponse.next();
   }
 
+  // کاربری که قبلاً وارد شده نباید به صفحه Login برگردد
   if (pathname === "/login") {
-    const destination =
-      role === "ORGANIZATION_ADMIN"
-        ? "/admin/dashboard"
-        : "/dashboard";
-
     return NextResponse.redirect(
-      new URL(destination, request.url)
+      new URL(getDashboard(role), request.url)
     );
   }
 
+  // اگر تغییر رمز اجباری نیست، صفحه تغییر رمز را ترک کند
+  if (isChangePasswordPath(pathname)) {
+    return NextResponse.redirect(
+      new URL(getDashboard(role), request.url)
+    );
+  }
+
+  // کنترل دسترسی ادمین
   if (isAdminPath(pathname) && role !== "ORGANIZATION_ADMIN") {
     return NextResponse.redirect(
       new URL("/dashboard", request.url)
     );
   }
 
+  // کنترل دسترسی دانشجو
   if (isStudentPath(pathname) && role !== "STUDENT") {
     return NextResponse.redirect(
       new URL("/admin/dashboard", request.url)

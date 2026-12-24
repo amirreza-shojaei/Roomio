@@ -33,11 +33,7 @@ export interface LoginPayload {
 export interface LoginResponse {
   success: boolean;
   message: string;
-  tokens: {
-    access: string;
-    refresh: string;
-  };
-  user: AuthUser
+  user: AuthUser;
 }
 
 interface PrimaryOrganization {

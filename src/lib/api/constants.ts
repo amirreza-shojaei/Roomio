@@ -1,9 +1,9 @@
 export const API_BASE_URL =
   process.env.BACKEND_API_URL || "http://127.0.0.1:8000";
 export const TOKEN_KEYS = {
-  access: "roomio_access_token",
-  refresh: "roomio_refresh_token",
-  role :"roomio_role"
+  access: "roomio_access",
+  refresh: "roomio_refresh",
+  role: "roomio_role",
 } as const;
 export const AUTH_ENDPOINTS = {
   login: "/accounts/api/v1/login/",

@@ -1,17 +1,14 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-
-import { API_BASE_URL } from "@/src/lib/api/constants";
-
-const ACCESS_COOKIE = "roomio_access";
-const REFRESH_COOKIE = "roomio_refresh";
-const ROLE_COOKIE = "roomio_role";
+import { API_BASE_URL, TOKEN_KEYS } from "@/src/lib/api/constants";
 
 const ACCESS_MAX_AGE = 60 * 15;
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 7;
 
 const isProduction = process.env.NODE_ENV === "production";
+
+const PASSWORD_CHANGE_COOKIE = "roomio_must_change_password";
 
 type RouteContext = {
   params: Promise<{
@@ -24,10 +21,7 @@ type RefreshResult = {
   refresh?: string;
 };
 
-function jsonResponse(
-  message: string,
-  status: number
-) {
+function jsonResponse(message: string, status: number) {
   return NextResponse.json(
     {
       success: false,
@@ -43,7 +37,7 @@ function jsonResponse(
 }
 
 function clearAuthCookies(response: NextResponse) {
-  response.cookies.set(ACCESS_COOKIE, "", {
+  response.cookies.set(TOKEN_KEYS.access, "", {
     httpOnly: true,
     secure: isProduction,
     sameSite: "lax",
@@ -51,7 +45,7 @@ function clearAuthCookies(response: NextResponse) {
     maxAge: 0,
   });
 
-  response.cookies.set(REFRESH_COOKIE, "", {
+  response.cookies.set(TOKEN_KEYS.refresh, "", {
     httpOnly: true,
     secure: isProduction,
     sameSite: "lax",
@@ -59,46 +53,45 @@ function clearAuthCookies(response: NextResponse) {
     maxAge: 0,
   });
 
-  response.cookies.set(ROLE_COOKIE, "", {
+  response.cookies.set(TOKEN_KEYS.role, "", {
     httpOnly: false,
     secure: isProduction,
     sameSite: "lax",
     path: "/",
     maxAge: 0,
   });
+
+  response.cookies.set(PASSWORD_CHANGE_COOKIE, "", {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
 }
 
-function setAccessCookie(
+function setAuthCookies(
   response: NextResponse,
-  token: string
+  access: string,
+  refresh?: string | null
 ) {
-  response.cookies.set(ACCESS_COOKIE, token, {
+  response.cookies.set(TOKEN_KEYS.access, access, {
     httpOnly: true,
     secure: isProduction,
     sameSite: "lax",
     path: "/",
     maxAge: ACCESS_MAX_AGE,
   });
-}
 
-function setRefreshCookie(
-  response: NextResponse,
-  token: string
-) {
-  response.cookies.set(REFRESH_COOKIE, token, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: "lax",
-    path: "/",
-    maxAge: REFRESH_MAX_AGE,
-  });
-}
-
-function getContentType(response: Response) {
-  return (
-    response.headers.get("content-type") ??
-    "application/json"
-  );
+  if (refresh) {
+    response.cookies.set(TOKEN_KEYS.refresh, refresh, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: "lax",
+      path: "/",
+      maxAge: REFRESH_MAX_AGE,
+    });
+  }
 }
 
 async function refreshAccessToken(
@@ -136,6 +129,7 @@ async function refreshAccessToken(
   }
 }
 
+
 async function sendBackendRequest(
   request: NextRequest,
   endpoint: string,
@@ -144,34 +138,33 @@ async function sendBackendRequest(
 ): Promise<Response> {
   const headers = new Headers();
 
-  headers.set(
-    "Authorization",
-    `Bearer ${accessToken}`
-  );
-
+  headers.set("Authorization", `Bearer ${accessToken}`);
   headers.set("Accept", "application/json");
 
-  const contentType =
-    request.headers.get("content-type");
+  const contentType = request.headers.get("content-type");
 
   if (contentType) {
     headers.set("Content-Type", contentType);
   }
 
-  return fetch(
-    `${API_BASE_URL}/${endpoint}${request.nextUrl.search}`,
-    {
-      method: request.method,
-      headers,
-      body:
-        request.method === "GET" ||
-        request.method === "HEAD"
-          ? undefined
-          : body,
-      cache: "no-store",
-      redirect: "manual",
-    }
-  );
+  // آدرس Backend باید با اسلش پایانی ارسال شود.
+  const normalizedBaseUrl = API_BASE_URL.replace(/\/+$/, "");
+  const normalizedEndpoint = endpoint.replace(/^\/+|\/+$/g, "");
+
+  const targetUrl =
+    `${normalizedBaseUrl}/${normalizedEndpoint}/` +
+    request.nextUrl.search;
+
+  return fetch(targetUrl, {
+    method: request.method,
+    headers,
+    body:
+      request.method === "GET" || request.method === "HEAD"
+        ? undefined
+        : body,
+    cache: "no-store",
+    redirect: "follow",
+  });
 }
 
 async function handler(
@@ -179,7 +172,7 @@ async function handler(
   context: RouteContext
 ) {
   try {
-    // CSRF / Origin validation
+    // بررسی Origin برای درخواست‌های تغییردهنده اطلاعات
     const origin = request.headers.get("origin");
 
     if (
@@ -187,75 +180,53 @@ async function handler(
       request.method !== "HEAD" &&
       request.method !== "OPTIONS"
     ) {
-      const expectedOrigin = request.nextUrl.origin;
-
-      if (origin && origin !== expectedOrigin) {
-        return jsonResponse(
-          "درخواست غیرمجاز است.",
-          403
-        );
+      if (origin && origin !== request.nextUrl.origin) {
+        return jsonResponse("درخواست غیرمجاز است.", 403);
       }
     }
 
-    // Read route params
     const { path } = await context.params;
 
     if (!path || path.length === 0) {
-      return jsonResponse(
-        "مسیر API معتبر نیست.",
-        400
-      );
+      return jsonResponse("مسیر API معتبر نیست.", 400);
     }
 
     const endpoint = path
       .map((segment) => encodeURIComponent(segment))
       .join("/");
 
-    // Read authentication cookies
     const cookieStore = await cookies();
 
     let accessToken =
-      cookieStore.get(ACCESS_COOKIE)?.value;
+      cookieStore.get(TOKEN_KEYS.access)?.value ?? null;
 
-    const refreshToken =
-      cookieStore.get(REFRESH_COOKIE)?.value;
+    let refreshToken =
+      cookieStore.get(TOKEN_KEYS.refresh)?.value ?? null;
 
-    if (!accessToken) {
-      const response = jsonResponse(
-        "احراز هویت لازم است.",
-        401
-      );
-
-      if (!refreshToken) {
-        clearAuthCookies(response);
-      }
-
-      return response;
-    }
-
-    // Preserve request body for retry
     const body =
-      request.method === "GET" ||
-      request.method === "HEAD"
+      request.method === "GET" || request.method === "HEAD"
         ? undefined
         : await request.arrayBuffer();
 
-    // First backend request
-    let upstream = await sendBackendRequest(
-      request,
-      endpoint,
-      accessToken,
-      body
-    );
-
     let refreshedAccess: string | null = null;
     let refreshedRefresh: string | null = null;
+    let refreshAttempted = false;
 
-    // Refresh token when access token expires
-    if (upstream.status === 401 && refreshToken) {
-      const refreshed = await refreshAccessToken(
-        refreshToken
-      );
+    // اگر Access Token وجود ندارد، از Refresh Token استفاده کن.
+    if (!accessToken) {
+      if (!refreshToken) {
+        const response = jsonResponse(
+          "احراز هویت لازم است.",
+          401
+        );
+
+        clearAuthCookies(response);
+        return response;
+      }
+
+      refreshAttempted = true;
+
+      const refreshed = await refreshAccessToken(refreshToken);
 
       if (!refreshed) {
         const response = jsonResponse(
@@ -264,16 +235,48 @@ async function handler(
         );
 
         clearAuthCookies(response);
-
         return response;
       }
 
+      accessToken = refreshed.access!;
       refreshedAccess = refreshed.access!;
       refreshedRefresh = refreshed.refresh ?? null;
 
-      accessToken = refreshedAccess;
+      refreshToken = refreshedRefresh ?? refreshToken;
+    }
 
-      // Retry original request
+    // ارسال درخواست اصلی به Backend
+    let upstream = await sendBackendRequest(
+      request,
+      endpoint,
+      accessToken,
+      body
+    );
+
+    // اگر Access منقضی شده باشد، یک بار Refresh و Retry کن.
+    if (
+      upstream.status === 401 &&
+      refreshToken &&
+      !refreshAttempted
+    ) {
+      refreshAttempted = true;
+
+      const refreshed = await refreshAccessToken(refreshToken);
+
+      if (!refreshed) {
+        const response = jsonResponse(
+          "نشست شما منقضی شده است. دوباره وارد شوید.",
+          401
+        );
+
+        clearAuthCookies(response);
+        return response;
+      }
+
+      accessToken = refreshed.access!;
+      refreshedAccess = refreshed.access!;
+      refreshedRefresh = refreshed.refresh ?? null;
+
       upstream = await sendBackendRequest(
         request,
         endpoint,
@@ -282,37 +285,73 @@ async function handler(
       );
     }
 
-    // Read backend response
+    // دریافت پاسخ Backend
     const responseBody = await upstream.arrayBuffer();
 
-    const response = new NextResponse(responseBody, {
-      status: upstream.status,
-      headers: {
-        "Content-Type": getContentType(upstream),
-        "Cache-Control": "no-store",
-      },
-    });
+    const response = new NextResponse(
+      [204, 205, 304].includes(upstream.status)
+        ? null
+        : responseBody,
+      {
+        status: upstream.status,
+        headers: {
+          "Content-Type":
+            upstream.headers.get("content-type") ??
+            "application/json",
+          "Cache-Control": "no-store",
+        },
+      }
+    );
 
-    // Save refreshed tokens
+    // ذخیره Access و Refresh جدید
     if (refreshedAccess) {
-      setAccessCookie(response, refreshedAccess);
+      setAuthCookies(
+        response,
+        refreshedAccess,
+        refreshedRefresh
+      );
     }
 
-    if (refreshedRefresh) {
-      setRefreshCookie(response, refreshedRefresh);
-    }
-
-    // If authentication still fails, clear cookies
+    // اگر Backend همچنان 401 برگرداند، نشست را پاک کن.
     if (upstream.status === 401) {
       clearAuthCookies(response);
+      return response;
+    }
+
+    // پس از تغییر موفق رمز، اجبار تغییر رمز را بردار.
+    const normalizedEndpoint = endpoint.replace(/\/+$/, "");
+
+    if (
+      normalizedEndpoint ===
+        "accounts/api/v1/change-password" &&
+      upstream.ok
+    ) {
+      try {
+        const responseData = JSON.parse(
+          new TextDecoder().decode(responseBody)
+        );
+
+        if (responseData.success === true) {
+          response.cookies.set(
+            PASSWORD_CHANGE_COOKIE,
+            "",
+            {
+              httpOnly: true,
+              secure: isProduction,
+              sameSite: "lax",
+              path: "/",
+              maxAge: 0,
+            }
+          );
+        }
+      } catch {
+        // اگر پاسخ JSON معتبر نبود، Cookie پاک نمی‌شود.
+      }
     }
 
     return response;
   } catch (error) {
-    console.error(
-      "[Backend Proxy Error]",
-      error
-    );
+    console.error("[Backend Proxy Error]", error);
 
     return jsonResponse(
       "خطا در ارتباط با سرور.",
