@@ -39,6 +39,7 @@ export default function ReviewStats({ stats }: ReviewStatsProps) {
       value: stats.hidden,
       icon: EyeOff,
     },
+    { label: "میانگین امتیاز", value: stats.average.toFixed(1), icon: Star },
   ];
 
   return (

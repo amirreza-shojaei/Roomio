@@ -32,7 +32,6 @@ export const apiClient: AxiosInstance = axios.create({
   timeout: 15000,
 });
 
-// Request Interceptor → اضافه کردن Access Token
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const accessToken = Cookies.get(TOKEN_KEYS.access);
@@ -46,7 +45,6 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor → مدیریت Refresh خودکار
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -54,14 +52,11 @@ apiClient.interceptors.response.use(
       _retry?: boolean;
     };
 
-    // اگر ۴۰۱ نبود یا قبلاً retry شده، مستقیم reject کن
     if (error.response?.status !== 401 || originalRequest._retry) {
       return Promise.reject(error);
     }
 
-    // اگر خود درخواست refresh بود، دیگه تلاش نکن
     if (originalRequest.url?.includes(AUTH_ENDPOINTS.refresh)) {
-      // پاک کردن توکن‌ها و ریدایرکت به لاگین
       Cookies.remove(TOKEN_KEYS.access);
       Cookies.remove(TOKEN_KEYS.refresh);
       if (typeof window !== "undefined") {
@@ -71,7 +66,6 @@ apiClient.interceptors.response.use(
     }
 
     if (isRefreshing) {
-      // صف کردن درخواست‌های همزمان
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject });
       })
@@ -112,7 +106,7 @@ apiClient.interceptors.response.use(
       const newAccessToken = data.access;
 
       Cookies.set(TOKEN_KEYS.access, newAccessToken, {
-        expires: 1, // ۱ روز (چون access کوتاه‌مدته، اما برای سادگی)
+        expires: 1, 
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
       });

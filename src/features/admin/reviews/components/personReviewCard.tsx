@@ -85,7 +85,7 @@ export default function PersonReviewCard({ review, onView }: Props) {
 
       <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
         <span className="text-xs text-muted-foreground">
-          {review.createdAt}
+          {review.createdAt ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(review.createdAt)) : "—"}
         </span>
 
         <button

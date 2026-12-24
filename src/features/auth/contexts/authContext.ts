@@ -2,19 +2,53 @@
 "use client";
 
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
 import Cookies from "js-cookie";
 
 import { TOKEN_KEYS } from "@/src/lib/api/constants";
-import type { AuthUser } from "../types/auth.types";
+import type { AuthUser, MeResponse } from "../types/auth.types";
 import { authApi } from "../api/authApi";
 
-interface AuthState {
-  user: AuthUser | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  isInitialized: boolean;
+// ============================================
+// Organization Types
+// ============================================
 
+export interface PrimaryOrganization {
+  address: string;
+  contact_email: string;
+  contact_phone: string;
+  description: string;
+  id: number;
+  is_active: boolean;
+  name: string;
+  type: string;
+}
+
+// ============================================
+// Auth State
+// ============================================
+
+type AuthState =
+  | {
+      status: "loading";
+      user: null;
+      organization: null;
+    }
+  | {
+      status: "unauthenticated";
+      user: null;
+      organization: null;
+    }
+  | {
+      status: "authenticated";
+      user: AuthUser;
+      organization: PrimaryOrganization | null;
+    };
+
+// ============================================
+// Auth Actions
+// ============================================
+
+interface AuthActions {
   setUser: (user: AuthUser | null) => void;
 
   login: (payload: {
@@ -24,9 +58,17 @@ interface AuthState {
   }) => Promise<AuthUser>;
 
   logout: () => void;
+
   fetchMe: () => Promise<void>;
+
   initialize: () => Promise<void>;
 }
+
+type AuthStore = AuthState & AuthActions;
+
+// ============================================
+// Cookie Configuration
+// ============================================
 
 const cookieOptions = {
   expires: 1,
@@ -39,161 +81,260 @@ const setRoleCookie = (role: AuthUser["role"]) => {
   Cookies.set(TOKEN_KEYS.role, role, cookieOptions);
 };
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      user: null,
-      isAuthenticated: false,
-      isLoading: false,
-      isInitialized: false,
+const clearAuthCookies = () => {
+  Cookies.remove(TOKEN_KEYS.access, { path: "/" });
+  Cookies.remove(TOKEN_KEYS.refresh, { path: "/" });
+  Cookies.remove(TOKEN_KEYS.role, { path: "/" });
+};
 
-      setUser: (user) => {
-        if (user) {
-          setRoleCookie(user.role);
-        } else {
-          Cookies.remove(TOKEN_KEYS.role, { path: "/" });
-        }
+// ============================================
+// User Validation
+// ============================================
 
-        set({
-          user,
-          isAuthenticated: !!user,
-        });
-      },
+const isAllowedRole = (
+  role: unknown
+): role is AuthUser["role"] => {
+  return (
+    role === "STUDENT" ||
+    role === "ORGANIZATION_ADMIN"
+  );
+};
 
-      login: async (payload) => {
-        set({ isLoading: true });
+// ============================================
+// Extract Organization Context
+// ============================================
 
-        try {
-          const response = await authApi.login(payload);
+const getOrganizationFromResponse = (
+  response: MeResponse
+): PrimaryOrganization | null => {
+  if (response.user.role !== "ORGANIZATION_ADMIN") {
+    return null;
+  }
 
-          if (!response.success || !response.user || !response.tokens) {
-            throw new Error(response.message || "ورود ناموفق بود");
-          }
+  return (
+    response.context?.organization_admin
+      ?.primary_organization ?? null
+  );
+};
 
-          const role = response.user.role;
+// ============================================
+// Auth Store
+// ============================================
 
-          if (
-            role !== "STUDENT" &&
-            role !== "ORGANIZATION_ADMIN"
-          ) {
-            throw new Error("این حساب اجازه ورود به پنل را ندارد.");
-          }
+export const useAuthStore = create<AuthStore>()((set, get) => ({
+  // Initial State
+  status: "loading",
+  user: null,
+  organization: null,
 
-          // ذخیره Access Token
-          Cookies.set(
-            TOKEN_KEYS.access,
-            response.tokens.access,
-            cookieOptions
-          );
+  // ------------------------------------------
+  // Set User
+  // ------------------------------------------
 
-          // ذخیره Refresh Token
-          Cookies.set(
-            TOKEN_KEYS.refresh,
-            response.tokens.refresh,
-            {
-              ...cookieOptions,
-              expires: 7,
-            }
-          );
+  setUser: (user) => {
+    if (!user) {
+      Cookies.remove(TOKEN_KEYS.role, { path: "/" });
 
-          // ذخیره Role
-          setRoleCookie(role);
+      set({
+        status: "unauthenticated",
+        user: null,
+        organization: null,
+      });
 
-          const user: AuthUser = {
-            id: response.user.id,
-            username: response.user.username,
-            first_name: response.user.first_name,
-            last_name: response.user.last_name,
-            email: response.user.email,
-            role,
-          };
-
-          set({
-            user,
-            isAuthenticated: true,
-            isLoading: false,
-          });
-
-          return user;
-        } catch (error) {
-          set({ isLoading: false });
-          throw error;
-        }
-      },
-
-      logout: () => {
-        Cookies.remove(TOKEN_KEYS.access, { path: "/" });
-        Cookies.remove(TOKEN_KEYS.refresh, { path: "/" });
-        Cookies.remove(TOKEN_KEYS.role, { path: "/" });
-
-        set({
-          user: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
-      },
-
-      fetchMe: async () => {
-        try {
-          const response = await authApi.getMe();
-
-          if (
-            response.success &&
-            response.user &&
-            (
-              response.user.role === "STUDENT" ||
-              response.user.role === "ORGANIZATION_ADMIN"
-            )
-          ) {
-            const user: AuthUser = {
-              id: response.user.id,
-              username: response.user.username,
-              first_name: response.user.first_name,
-              last_name: response.user.last_name,
-              email: response.user.email,
-              role: response.user.role,
-            };
-
-            // هماهنگ‌سازی Role Cookie با اطلاعات واقعی Backend
-            setRoleCookie(user.role);
-
-            set({
-              user,
-              isAuthenticated: true,
-            });
-          } else {
-            get().logout();
-          }
-        } catch {
-          get().logout();
-        }
-      },
-
-      initialize: async () => {
-        const accessToken = Cookies.get(TOKEN_KEYS.access);
-
-        if (!accessToken) {
-          get().logout();
-          set({ isInitialized: true });
-          return;
-        }
-
-        try {
-          await get().fetchMe();
-        } finally {
-          set({ isInitialized: true });
-        }
-      },
-    }),
-
-    {
-      name: "roomio-auth-storage",
-      storage: createJSONStorage(() => localStorage),
-
-      partialize: (state) => ({
-        user: state.user,
-        isAuthenticated: state.isAuthenticated,
-      }),
+      return;
     }
-  )
-);
+
+    setRoleCookie(user.role);
+
+    set({
+      status: "authenticated",
+      user,
+      organization: null,
+    });
+  },
+
+  // ------------------------------------------
+  // Login
+  // ------------------------------------------
+
+  login: async (payload) => {
+    set({
+      status: "loading",
+      user: null,
+      organization: null,
+    });
+
+    try {
+      const response = await authApi.login(payload);
+
+      if (
+        !response.success ||
+        !response.user ||
+        !response.tokens
+      ) {
+        throw new Error(
+          response.message || "ورود ناموفق بود"
+        );
+      }
+
+      const role = response.user.role;
+
+      if (!isAllowedRole(role)) {
+        throw new Error(
+          "این حساب اجازه ورود به پنل را ندارد."
+        );
+      }
+
+      Cookies.set(
+        TOKEN_KEYS.access,
+        response.tokens.access,
+        cookieOptions
+      );
+
+      Cookies.set(
+        TOKEN_KEYS.refresh,
+        response.tokens.refresh,
+        {
+          ...cookieOptions,
+          expires: 7,
+        }
+      );
+
+      setRoleCookie(role);
+
+      const user: AuthUser = {
+        id: response.user.id,
+        username: response.user.username,
+        first_name: response.user.first_name,
+        last_name: response.user.last_name,
+        email: response.user.email,
+        role,
+      };
+
+      // Login response does not provide organization context.
+      // Fetch the authenticated user's complete profile.
+      const meResponse = await authApi.getMe();
+
+      if (
+        !meResponse.success ||
+        !meResponse.user ||
+        !isAllowedRole(meResponse.user.role)
+      ) {
+        throw new Error("دریافت اطلاعات حساب کاربری ناموفق بود.");
+      }
+
+      const authenticatedUser: AuthUser = {
+        id: meResponse.user.id,
+        username: meResponse.user.username,
+        first_name: meResponse.user.first_name,
+        last_name: meResponse.user.last_name,
+        email: meResponse.user.email,
+        role: meResponse.user.role,
+      };
+
+      const organization =
+        getOrganizationFromResponse(meResponse);
+
+      setRoleCookie(authenticatedUser.role);
+
+      set({
+        status: "authenticated",
+        user: authenticatedUser,
+        organization,
+      });
+
+      return authenticatedUser;
+    } catch (error) {
+      clearAuthCookies();
+
+      set({
+        status: "unauthenticated",
+        user: null,
+        organization: null,
+      });
+
+      throw error;
+    }
+  },
+
+  // ------------------------------------------
+  // Logout
+  // ------------------------------------------
+
+  logout: () => {
+    clearAuthCookies();
+
+    set({
+      status: "unauthenticated",
+      user: null,
+      organization: null,
+    });
+  },
+
+  // ------------------------------------------
+  // Fetch Current User
+  // ------------------------------------------
+
+  fetchMe: async () => {
+    set({
+      status: "loading",
+      user: null,
+      organization: null,
+    });
+
+    try {
+      const response: MeResponse = await authApi.getMe();
+      if (
+        !response.success ||
+        !response.user ||
+        !isAllowedRole(response.user.role)
+      ) {
+        get().logout();
+        return;
+      }
+
+      const user: AuthUser = {
+        id: response.user.id,
+        username: response.user.username,
+        first_name: response.user.first_name,
+        last_name: response.user.last_name,
+        email: response.user.email,
+        role: response.user.role,
+      };
+
+      const organization =
+        getOrganizationFromResponse(response);
+
+      setRoleCookie(user.role);
+
+      set({
+        status: "authenticated",
+        user,
+        organization,
+      });
+    } catch {
+      get().logout();
+    }
+  },
+
+  // ------------------------------------------
+  // Initialize Authentication
+  // ------------------------------------------
+
+  initialize: async () => {
+    set({
+      status: "loading",
+      user: null,
+      organization: null,
+    });
+
+    const accessToken = Cookies.get(TOKEN_KEYS.access);
+
+    if (!accessToken) {
+      get().logout();
+      return;
+    }
+
+    await get().fetchMe();
+  },
+}));

@@ -1,4 +1,3 @@
-
 import {
   LayoutDashboard,
   UserRound,
@@ -11,6 +10,7 @@ import {
   Building2,
   Users,
   ClipboardList,
+  ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -85,10 +85,24 @@ export const adminSidebarItems: SidebarGroupType[] = [
         icon: ClipboardList,
       },
       {
+        title: "درخواست‌های رزرو",
+        href: "/admin/reservations",
+        icon: ClipboardCheck,
+      },
+      {
         title: "مدیریت نظرات",
         href: "/admin/reviews",
         icon: Star,
       },
     ],
-  },
+  },{
+    title:"شخصی",
+    items:[
+      {
+  title: "پروفایل من",
+  href: "/admin/profile",
+  icon: UserRound,
+},
+    ]
+  }
 ];

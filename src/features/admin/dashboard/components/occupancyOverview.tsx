@@ -1,73 +1,13 @@
-
 import Link from "next/link";
 import { Building2, ChevronLeft } from "lucide-react";
+import type { OrganizationDashboard } from "../types/dashboard.types";
 
-import { buildingOccupancy } from "../data/mock-dashboard";
-
-export default function OccupancyOverview() {
-  return (
-    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="font-bold text-foreground">
-            وضعیت ظرفیت خوابگاه‌ها
-          </h2>
-
-          <p className="mt-1 text-xs text-muted-foreground">
-            مقایسه ظرفیت اشغال‌شده ساختمان‌ها
-          </p>
-        </div>
-
-        <Link
-          href="/admin/buildings"
-          className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:opacity-75"
-        >
-          مشاهده جزئیات
-          <ChevronLeft size={16} />
-        </Link>
-      </div>
-
-      <div className="mt-7 space-y-6">
-        {buildingOccupancy.map((building) => {
-          const percentage = Math.round(
-            (building.occupied / building.capacity) * 100,
-          );
-
-          return (
-            <div key={building.id}>
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card-secondary text-muted-foreground">
-                    <Building2 size={19} />
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {building.name}
-                    </p>
-
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {building.code} · {building.occupied.toLocaleString("fa-IR")} از{" "}
-                      {building.capacity.toLocaleString("fa-IR")} تخت
-                    </p>
-                  </div>
-                </div>
-
-                <span className="shrink-0 text-sm font-bold text-foreground">
-                  {percentage.toLocaleString("fa-IR")}٪
-                </span>
-              </div>
-
-              <div className="h-2.5 overflow-hidden rounded-full bg-card-secondary">
-                <div
-                  className={`h-full rounded-full transition-all ${building.color}`}
-                  style={{ width: `${percentage}%` }}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
+export default function OccupancyOverview({ dashboard }: { dashboard: OrganizationDashboard }) {
+  const { beds, blocks, rooms } = dashboard.infrastructure;
+  const rate = Math.max(0, Math.min(100, beds.occupancy_rate_percent || 0));
+  return <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold text-foreground">وضعیت ظرفیت خوابگاه</h2><p className="mt-1 text-xs text-muted-foreground">آمار کلی زیرساخت مجموعه</p></div><Link href="/admin/buildings" className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:opacity-75">مشاهده جزئیات<ChevronLeft size={16}/></Link></div>
+    <div className="mt-6 grid grid-cols-3 gap-3"><div className="rounded-xl bg-card-secondary p-3"><p className="text-xs text-muted-foreground">بلوک‌ها</p><p className="mt-2 text-xl font-bold">{blocks.total.toLocaleString("fa-IR")}</p></div><div className="rounded-xl bg-card-secondary p-3"><p className="text-xs text-muted-foreground">اتاق‌ها</p><p className="mt-2 text-xl font-bold">{rooms.total.toLocaleString("fa-IR")}</p></div><div className="rounded-xl bg-card-secondary p-3"><p className="text-xs text-muted-foreground">تخت‌ها</p><p className="mt-2 text-xl font-bold">{beds.total.toLocaleString("fa-IR")}</p></div></div>
+    <div className="mt-7"><div className="mb-3 flex items-center justify-between"><span className="text-sm font-semibold">نرخ اشغال تخت‌ها</span><span className="text-sm font-bold">{rate.toLocaleString("fa-IR",{maximumFractionDigits:2})}٪</span></div><div className="h-3 overflow-hidden rounded-full bg-card-secondary"><div className="h-full rounded-full bg-primary transition-all" style={{width:`${rate}%`}}/></div><div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground"><span>اشغال‌شده: {beds.occupied.toLocaleString("fa-IR")}</span><span>خالی: {beds.available.toLocaleString("fa-IR")}</span><span>فعال: {(beds.active ?? 0).toLocaleString("fa-IR")}</span></div></div>
+  </section>;
 }

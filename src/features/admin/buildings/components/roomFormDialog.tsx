@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -65,8 +64,8 @@ export default function RoomFormDialog({
       return;
     }
 
-    if (!Number.isInteger(roomCapacity) || roomCapacity < 1) {
-      setError("ظرفیت اتاق باید حداقل ۱ نفر باشد.");
+    if (!Number.isInteger(roomCapacity) || roomCapacity < 1 || roomCapacity > 100) {
+      setError("ظرفیت اتاق باید عددی بین ۱ تا ۱۰۰ باشد.");
       return;
     }
 
@@ -82,7 +81,7 @@ export default function RoomFormDialog({
       floor: floorNumber,
       capacity: roomCapacity,
       facilities: parsedFacilities,
-      status,
+      status: status,
       description: description.trim(),
     });
   }

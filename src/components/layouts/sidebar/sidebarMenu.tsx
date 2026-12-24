@@ -7,12 +7,12 @@ import {
 
 interface SidebarMenuProps {
   onItemClick?: () => void;
-  variant?: "student" | "admin";
+  variant: "student" | "admin";
 }
 
 export default function SidebarMenu({
   onItemClick,
-  variant = "student",
+  variant ,
 }: SidebarMenuProps) {
   const groups =
     variant === "admin"

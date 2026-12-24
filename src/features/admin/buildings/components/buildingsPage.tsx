@@ -26,6 +26,9 @@ export default function BuildingsPage() {
     buildingRooms,
     filteredRooms,
     stats,
+    loading,
+    saving,
+    error,
 
     search,
     setSearch,
@@ -57,6 +60,7 @@ export default function BuildingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-6">
+           {loading && <div className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">در حال دریافت اطلاعات بلوک‌ها...</div>}
 
       {/* Page Header */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -85,7 +89,7 @@ export default function BuildingsPage() {
       </section>
 
       {/* Main Content */}
-      {buildings.length === 0 || !selectedBuilding ? (
+      {loading ? null : buildings.length === 0 || !selectedBuilding ? (
         <div className="rounded-2xl border border-border bg-card p-10 text-center">
           <Building2
             className="mx-auto text-muted-foreground"

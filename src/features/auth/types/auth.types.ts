@@ -1,7 +1,4 @@
-
-export type UserRole =
-  | "STUDENT"
-  | "ORGANIZATION_ADMIN";
+export type UserRole = "STUDENT" | "ORGANIZATION_ADMIN";
 
 export interface AuthUser {
   id: number;
@@ -41,16 +38,31 @@ export interface LoginResponse {
     refresh: string;
   };
   user: AuthUser & {
-    must_change_password?: boolean; // فقط برای سازگاری با پاسخ بکند، استفاده نمی‌کنیم
+    must_change_password?: boolean; 
   };
 }
 
+interface PrimaryOrganization {
+  address: string;
+  contact_email: string;
+  contact_phone: string;
+  description: string;
+  id: number;
+  is_active: boolean;
+  name: string;
+  type: string;
+}
 
 export interface MeResponse {
   success: boolean;
   message: string;
   code?: string;
   user: AuthUser;
+  context?: {
+    organization_admin: {
+      primary_organization: PrimaryOrganization;
+    };
+  };
 }
 
 export interface ChangePasswordPayload {
