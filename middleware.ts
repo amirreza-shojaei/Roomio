@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const ACCESS_COOKIE = "roomio_access";
+const REFRESH_COOKIE = "roomio_refresh";
 const ROLE_COOKIE = "roomio_role";
 const PASSWORD_CHANGE_COOKIE = "roomio_must_change_password";
 
@@ -48,7 +49,10 @@ export function middleware(request: NextRequest) {
   const mustChangePassword =
     request.cookies.get(PASSWORD_CHANGE_COOKIE)?.value === "true";
 
-  const authenticated = Boolean(access);
+  // Access فقط ۱۵ دقیقه عمر دارد؛ با Refresh معتبر، proxy آن را تمدید می‌کند.
+  const authenticated = Boolean(
+    access || request.cookies.get(REFRESH_COOKIE)?.value
+  );
 
   const isAuthPage = AUTH_PATHS.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)

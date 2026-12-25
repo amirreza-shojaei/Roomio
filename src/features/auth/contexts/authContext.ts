@@ -1,5 +1,6 @@
 "use client";
 
+import axios from "axios";
 import { create } from "zustand";
 
 import type { AuthUser, MeResponse } from "../types/auth.types";
@@ -25,6 +26,11 @@ export interface PrimaryOrganization {
 // ============================================
 
 type AuthState =
+  | {
+      status: "error";
+      user: null;
+      organization: null;
+    }
   | {
       status: "loading";
       user: null;
@@ -54,7 +60,7 @@ interface AuthActions {
     password: string;
   }) => Promise<AuthUser>;
 
-  logout: () => void;
+  logout: () => Promise<void>;
 
   fetchMe: () => Promise<void>;
 
@@ -172,7 +178,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
       return authenticatedUser;
     } catch (error) {
-      get().logout();
+      await get().logout();
       throw error;
     }
   },
@@ -180,18 +186,21 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
   // ------------------------------------------
   // Logout
   // ------------------------------------------
-  logout: () => {
-  set({
-    status: "unauthenticated",
-    user: null,
-    organization: null,
-  });
-
-  void fetch("/api/auth/logout", {
-    method: "POST",
-    credentials: "same-origin",
-  });
-},
+  // اول کوکی‌ها پاک شوند، بعد وضعیت تغییر کند (جلوگیری از برگشت به داشبورد)
+  logout: async () => {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+    } finally {
+      set({
+        status: "unauthenticated",
+        user: null,
+        organization: null,
+      });
+    }
+  },
 
   // ------------------------------------------
   // Fetch Current User
@@ -211,7 +220,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         !response.user ||
         !isAllowedRole(response.user.role)
       ) {
-        get().logout();
+        await get().logout();
         return;
       }
 
@@ -232,8 +241,16 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         user,
         organization,
       });
-    } catch {
-      get().logout();
+    } catch (error) {
+      const code = axios.isAxiosError(error) ? error.response?.status : undefined;
+      // فقط خطای احراز هویت یعنی خروج؛ کوکی‌ها را خود proxy پاک کرده است.
+      // خطای موقت شبکه/سرور نباید کاربر را خارج کند.
+      const reset = { user: null, organization: null } as const;
+      set(
+        code === 401 || code === 403
+          ? { status: "unauthenticated", ...reset }
+          : { status: "error", ...reset }
+      );
     }
   },
 

@@ -1,4 +1,5 @@
 "use client";
+import type { PersonReview, RoomReview } from "../types/review.types";
 import { useState } from "react";
 import { MessageSquare, RefreshCw, X, AlertCircle } from "lucide-react";
 import useReviews from "../hooks/useReviews";
@@ -114,13 +115,13 @@ export default function ReviewsPage() {
                 review.type === "person" ? (
                   <PersonReviewCard
                     key={`person-${review.id}`}
-                    review={review}
+                    review={review as PersonReview}
                     onView={setSelectedReview}
                   />
                 ) : (
                   <ReviewCard
                     key={`room-${review.id}`}
-                    review={review}
+                    review={review as RoomReview}
                     onView={setSelectedReview}
                   />
                 ),
@@ -164,7 +165,7 @@ export default function ReviewsPage() {
       {notice && showNotice && (
         <div
           role="status"
-          className="fixed bottom-5 left-5 z-[120] flex max-w-[calc(100%-40px)] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground shadow-xl"
+          className="fixed bottom-5 left-5 z-120 flex max-w-[calc(100%-40px)] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground shadow-xl"
         >
           <AlertCircle size={18} />
           <span>{notice}</span>

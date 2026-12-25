@@ -9,6 +9,7 @@ import type {
 } from "../types/building.types";
 
 interface RoomFormDialogProps {
+  saving?: boolean;
   room?: Room | null;
   buildingName: string;
   floorCount: number;
@@ -22,6 +23,7 @@ export default function RoomFormDialog({
   floorCount,
   onClose,
   onSubmit,
+  saving = false,
 }: RoomFormDialogProps) {
   const [number, setNumber] = useState(room?.number ?? "");
   const [floor, setFloor] = useState(String(room?.floor ?? ""));
@@ -45,6 +47,7 @@ export default function RoomFormDialog({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
 
     const roomNumber = number.trim();
     const floorNumber = Number(floor);
@@ -226,6 +229,7 @@ export default function RoomFormDialog({
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
+              disabled={saving}
               className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90"
             >
               {room ? "ذخیره تغییرات" : "افزودن اتاق"}

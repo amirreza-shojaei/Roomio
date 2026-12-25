@@ -28,7 +28,6 @@ export default function BuildingsPage() {
     stats,
     loading,
     saving,
-    error,
 
     search,
     setSearch,
@@ -169,6 +168,7 @@ export default function BuildingsPage() {
     building={editingBuilding}
     onClose={closeBuildingDialog}
     onSubmit={saveBuilding}
+    saving={saving}
   />
 )}
 
@@ -181,6 +181,7 @@ export default function BuildingsPage() {
     floorCount={selectedBuilding.floors}
     onClose={closeRoomDialog}
     onSubmit={saveRoom}
+    saving={saving}
   />
 )}
 
@@ -189,7 +190,7 @@ export default function BuildingsPage() {
       {notice && (
         <div
           role="status"
-          className="fixed bottom-5 left-5 z-[120] flex max-w-[calc(100%-40px)] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground shadow-xl"
+          className="fixed bottom-5 left-5 z-120 flex max-w-[calc(100%-40px)] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground shadow-xl"
         >
           <CheckCircle2
             size={19}

@@ -24,7 +24,7 @@ const roleTitle: string = status === "authenticated" ? Roles[user.role] ?? "" : 
     setLoading(true);
 
     try {
-      logout();
+      await logout();
       setOpen(false);
       router.replace("/login");
       router.refresh();
@@ -75,7 +75,7 @@ const roleTitle: string = status === "authenticated" ? Roles[user.role] ?? "" : 
             "
           >
             <Link
-              href="/admin/profile"
+              href={user?.role === "STUDENT" ? "/profile" : "/admin/profile"}
               onClick={() => setOpen(false)}
               className="
                 flex items-center gap-3 rounded-lg

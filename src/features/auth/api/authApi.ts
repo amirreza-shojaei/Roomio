@@ -1,6 +1,7 @@
 
 import axios from "axios";
 import { apiClient } from "@/src/lib/api/client";
+import { withServerMessage } from "@/src/lib/api/errors";
 import { AUTH_ENDPOINTS } from "@/src/lib/api/constants";
 
 import type {
@@ -29,7 +30,7 @@ export const authApi = {
       {
         withCredentials: true,
       }
-    );
+    ).catch(withServerMessage);
 
     return data;
   },

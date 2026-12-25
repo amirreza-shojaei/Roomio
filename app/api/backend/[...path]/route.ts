@@ -94,39 +94,45 @@ function setAuthCookies(
   }
 }
 
-async function refreshAccessToken(
+// چند درخواست هم‌زمان باید از یک Refresh مشترک استفاده کنند.
+const pendingRefreshes = new Map<string, Promise<RefreshResult | null>>();
+
+// null یعنی توکن نامعتبر است؛ خطای شبکه/سرور throw می‌شود تا کاربر خارج نشود.
+async function requestNewToken(
   refreshToken: string
 ): Promise<RefreshResult | null> {
-  try {
-    const response = await fetch(
-      `${API_BASE_URL}/accounts/api/v1/refresh/`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          refresh: refreshToken,
-        }),
-        cache: "no-store",
-      }
+  const response = await fetch(`${API_BASE_URL}/accounts/api/v1/refresh/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Connection: "close",
+    },
+    body: JSON.stringify({ refresh: refreshToken }),
+    cache: "no-store",
+  });
+
+  if ([400, 401, 403].includes(response.status)) return null;
+  if (!response.ok) throw new Error(`Refresh failed: ${response.status}`);
+
+  const data: RefreshResult = await response.json();
+  return data.access ? data : null;
+}
+
+function refreshAccessToken(refreshToken: string) {
+  let pending = pendingRefreshes.get(refreshToken);
+
+  if (!pending) {
+    pending = requestNewToken(refreshToken);
+    pendingRefreshes.set(refreshToken, pending);
+    pending.then(
+      // کمی نگه داشته می‌شود برای درخواست‌هایی که هنوز توکن قدیمی دارند.
+      () => setTimeout(() => pendingRefreshes.delete(refreshToken), 10_000),
+      () => pendingRefreshes.delete(refreshToken)
     );
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const data: RefreshResult = await response.json();
-
-    if (!data.access) {
-      return null;
-    }
-
-    return data;
-  } catch {
-    return null;
   }
+
+  return pending;
 }
 
 
@@ -155,16 +161,27 @@ async function sendBackendRequest(
     `${normalizedBaseUrl}/${normalizedEndpoint}/` +
     request.nextUrl.search;
 
-  return fetch(targetUrl, {
-    method: request.method,
-    headers,
-    body:
-      request.method === "GET" || request.method === "HEAD"
-        ? undefined
-        : body,
-    cache: "no-store",
-    redirect: "follow",
-  });
+  const isRead = request.method === "GET" || request.method === "HEAD";
+
+  // برای ثبت/ویرایش از اتصال تازه استفاده کن (اتصال قدیمیِ بسته‌شده باعث خطای ۵۰۰ می‌شود).
+  if (!isRead) headers.set("Connection", "close");
+
+  const send = () =>
+    fetch(targetUrl, {
+      method: request.method,
+      headers,
+      body: isRead ? undefined : body,
+      cache: "no-store",
+      redirect: "follow",
+    });
+
+  try {
+    return await send();
+  } catch (error) {
+    // فقط خواندن تکرار می‌شود تا رکورد تکراری ساخته نشود.
+    if (!isRead) throw error;
+    return send();
+  }
 }
 
 async function handler(

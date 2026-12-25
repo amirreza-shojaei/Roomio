@@ -1,4 +1,5 @@
 
+import AuthGate from "@/src/components/providers/authGate";
 import DashboardShell from "@/src/components/layouts/dashboardShell";
 
 export default function AdminLayout({
@@ -7,8 +8,8 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <DashboardShell variant="admin">
-      {children}
-    </DashboardShell>
+    <AuthGate>
+      <DashboardShell variant="admin">{children}</DashboardShell>
+    </AuthGate>
   );
 }

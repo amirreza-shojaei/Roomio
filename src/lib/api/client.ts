@@ -1,4 +1,5 @@
 import axios, { AxiosInstance } from "axios";
+import { withServerMessage } from "./errors";
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: "/api/backend",
@@ -9,3 +10,5 @@ export const apiClient: AxiosInstance = axios.create({
   timeout: 15000,
   withCredentials: true,
 });
+
+apiClient.interceptors.response.use((response) => response, withServerMessage);
