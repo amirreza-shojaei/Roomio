@@ -1,63 +1,151 @@
+
 "use client";
 
-import { useMemo, useState } from "react";
-
-import { mockProfile } from "../data/mock-profile";
-
+import { useCallback, useEffect, useState } from "react";
+import { profileApi } from "../api/profileApi";
 import type {
   ProfilePageData,
   ProfileUpdatePayload,
 } from "../types/profile.types";
+import { toPageData } from "../utils/hooks.utils";
 
-import { calculateProfileCompletion } from "../utils/profile.utils";
+
 
 export function useProfile() {
   const [profileData, setProfileData] =
-    useState<ProfilePageData>(mockProfile);
+    useState<ProfilePageData | null>(null);
 
-  const completion = useMemo(
-    () =>
-      calculateProfileCompletion(
-        profileData.profile,
-        profileData.lifestyle,
-        profileData.residence
-      ),
-    [profileData]
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await profileApi.getProfile();
+      setProfileData(toPageData(response));
+    } catch (e) {
+      const message =
+        e instanceof Error
+          ? e.message
+          : "دریافت پروفایل ناموفق بود.";
+
+      setError(message);
+      throw e;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Initial profile loading
+  useEffect(() => {
+    let active = true;
+
+    const loadProfile = async () => {
+      try {
+        const response = await profileApi.getProfile();
+
+        if (!active) return;
+
+        setProfileData(toPageData(response));
+        setError("");
+      } catch (e) {
+        if (!active) return;
+
+        setError(
+          e instanceof Error
+            ? e.message
+            : "دریافت پروفایل ناموفق بود."
+        );
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateProfile = useCallback(
+    async (updates: ProfileUpdatePayload) => {
+      setSaving(true);
+      setError("");
+
+      try {
+        await profileApi.updateProfile({
+          profile: {
+            description: updates.description,
+          },
+          lifestyle: updates.lifestyle,
+        });
+
+        await refresh();
+      } catch (e) {
+        const message =
+          e instanceof Error
+            ? e.message
+            : "ذخیره پروفایل ناموفق بود.";
+
+        setError(message);
+        throw e;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [refresh]
   );
-const updateProfile = (updates: ProfileUpdatePayload) => {
-  setProfileData((current) => ({
-    ...current,
 
-    profile: {
-      ...current.profile,
-      ...updates.profile,
+  const updateAvatar = useCallback(
+    async (file: File) => {
+      if (
+        !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+      ) {
+        throw new Error(
+          "فقط تصویر JPEG، PNG یا WebP مجاز است."
+        );
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error(
+          "حجم تصویر نباید بیشتر از ۵ مگابایت باشد."
+        );
+      }
+
+      setSaving(true);
+      setError("");
+
+      try {
+        await profileApi.updateAvatar(file);
+        await refresh();
+      } catch (e) {
+        const message =
+          e instanceof Error
+            ? e.message
+            : "بارگذاری تصویر ناموفق بود.";
+
+        setError(message);
+        throw e;
+      } finally {
+        setSaving(false);
+      }
     },
-
-    lifestyle: {
-      ...current.lifestyle,
-      ...updates.lifestyle,
-
-      sensitivities: {
-        ...current.lifestyle.sensitivities,
-        ...updates.lifestyle?.sensitivities,
-      },
-    },
-  }));
-};
-
-  const updateAvatar = (avatar: string | null) => {
-    setProfileData((current) => ({
-      ...current,
-      profile: {
-        ...current.profile,
-        avatar,
-      },
-    }));
-  };
+    [refresh]
+  );
 
   return {
     profileData,
-    completion,
+    completion: profileData?.completion ?? 0,
+    loading,
+    saving,
+    error,
+    refresh,
     updateProfile,
     updateAvatar,
   };

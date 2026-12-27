@@ -135,7 +135,6 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
     try {
       const response = await authApi.login(payload);
-      console.log(response)
       if (!response.success || !response.user) {
         throw new Error(response.message || "ورود ناموفق بود");
       }
@@ -216,7 +215,6 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
     try {
       const response: MeResponse = await authApi.getMe();
-      console.log(response)
       if (
         !response.success ||
         !response.user ||
@@ -246,8 +244,6 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
       });
     } catch (error) {
       const code = axios.isAxiosError(error) ? error.response?.status : undefined;
-      // فقط خطای احراز هویت یعنی خروج؛ کوکی‌ها را خود proxy پاک کرده است.
-      // خطای موقت شبکه/سرور نباید کاربر را خارج کند.
       const reset = { user: null, organization: null } as const;
       set(
         code === 401 || code === 403

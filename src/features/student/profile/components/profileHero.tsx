@@ -8,7 +8,7 @@ import type { ProfileData } from "../types/profile.types";
 interface ProfileHeroProps {
   profile: ProfileData;
   onEdit: () => void;
-  onAvatarChange: (avatar: string) => void;
+  onAvatarChange: (avatar: File) => Promise<void>;
 }
 
 export default function ProfileHero({
@@ -18,18 +18,13 @@ export default function ProfileHero({
 }: ProfileHeroProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleImageChange = (file?: File) => {
-    if (!file || !file.type.startsWith("image/")) return;
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        onAvatarChange(reader.result);
-      }
-    };
-
-    reader.readAsDataURL(file);
+  const handleImageChange = async (file?: File) => {
+    if (!file) return;
+    try {
+      await onAvatarChange(file);
+    } catch {
+      // Upload errors are displayed by the profile page.
+    }
   };
 
   const initials =
@@ -75,7 +70,7 @@ export default function ProfileHero({
             accept="image/*"
             hidden
             onChange={(event) => {
-              handleImageChange(event.target.files?.[0]);
+              void handleImageChange(event.target.files?.[0]);
               event.target.value = "";
             }}
           />
