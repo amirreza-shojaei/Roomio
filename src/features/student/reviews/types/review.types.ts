@@ -12,7 +12,6 @@ export type Review = {
   };
 
   context: {
-    type: "roommate" | "former-roommate" | "floor-mate";
     title: string;
     description: string;
   };
@@ -29,4 +28,17 @@ export type ReviewStats = {
   averageRating: number;
   totalReviews: number;
   ratingDistribution: Record<1 | 2 | 3 | 4 | 5, number>;
+};
+
+export type MyReviewsResponse = {
+  success: boolean;
+  count: number;
+  reviews: {
+    id: number;
+    rating: number;
+    comment: string;
+    createdAt: string;
+    author: { id: number; name: string; avatar: string | null };
+    context?: { roomNumber?: string; buildingName?: string } | null;
+  }[];
 };
