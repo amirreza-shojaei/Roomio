@@ -31,13 +31,22 @@ export default function RoomFormDialog({
     String(room?.capacity ?? ""),
   );
   const [facilities, setFacilities] = useState(
-    room?.facilities.join("، ") ?? "",
+    room?.facilities?.join("، ") ?? "",
   );
   const [status, setStatus] = useState<RoomStatus>(
     room?.status ?? "available",
   );
   const [description, setDescription] = useState(
     room?.description ?? "",
+  );
+  const [area, setArea] = useState(
+    room?.area === null || room?.area === undefined
+      ? ""
+      : String(room.area),
+  );
+  const [balcony, setBalcony] = useState(room?.balcony ?? false);
+  const [privateBath, setPrivateBath] = useState(
+    room?.privateBath ?? false,
   );
 
   const [error, setError] = useState("");
@@ -67,7 +76,11 @@ export default function RoomFormDialog({
       return;
     }
 
-    if (!Number.isInteger(roomCapacity) || roomCapacity < 1 || roomCapacity > 100) {
+    if (
+      !Number.isInteger(roomCapacity) ||
+      roomCapacity < 1 ||
+      roomCapacity > 100
+    ) {
       setError("ظرفیت اتاق باید عددی بین ۱ تا ۱۰۰ باشد.");
       return;
     }
@@ -77,6 +90,14 @@ export default function RoomFormDialog({
       .map((item) => item.trim())
       .filter(Boolean);
 
+    const normalizedArea = area.trim();
+    const parsedArea: number | string | null =
+      normalizedArea === ""
+        ? null
+        : Number.isFinite(Number(normalizedArea))
+          ? Number(normalizedArea)
+          : normalizedArea;
+
     setError("");
 
     onSubmit({
@@ -84,8 +105,11 @@ export default function RoomFormDialog({
       floor: floorNumber,
       capacity: roomCapacity,
       facilities: parsedFacilities,
-      status: status,
+      status,
       description: description.trim(),
+      area: parsedArea,
+      balcony,
+      privateBath,
     });
   }
 
@@ -166,6 +190,46 @@ export default function RoomFormDialog({
               placeholder="مثلاً ۴"
               className={inputClass}
             />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-foreground">
+              متراژ اتاق
+            </label>
+
+            <input
+              type="text"
+              inputMode="decimal"
+              value={area}
+              onChange={(event) => setArea(event.target.value)}
+              placeholder="مثلاً ۲۴ یا 24.5"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              در صورت نداشتن متراژ، این فیلد را خالی بگذارید.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={balcony}
+                onChange={(event) => setBalcony(event.target.checked)}
+                className="size-4 accent-primary"
+              />
+              دارای بالکن
+            </label>
+
+            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={privateBath}
+                onChange={(event) => setPrivateBath(event.target.checked)}
+                className="size-4 accent-primary"
+              />
+              دارای سرویس بهداشتی اختصاصی
+            </label>
           </div>
 
           <div>

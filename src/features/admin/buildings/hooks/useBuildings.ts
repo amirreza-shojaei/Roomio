@@ -328,6 +328,9 @@ export function useBuildings() {
         facilities: values.facilities,
         status: values.status,
         description: values.description,
+        area: values.area,
+        balcony: values.balcony,
+        privateBath: values.privateBath,
       };
 
       if (editingRoom) {
