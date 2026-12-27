@@ -25,7 +25,8 @@ export default function ChatMessageInput({
     const success = await onSend(message);
 
     if (success) {
-      setContent("");
+      // متنی که کاربر هنگام ارسال تایپ کرده پاک نمی‌شود.
+      setContent((current) => (current.trim() === message ? "" : current));
     }
   };
 
@@ -49,7 +50,7 @@ export default function ChatMessageInput({
           value={content}
           onChange={(event) => setContent(event.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={disabled || isSending}
+          disabled={disabled}
           placeholder="پیام خود را برای اعضای اتاق بنویسید..."
           rows={1}
           maxLength={2000}
