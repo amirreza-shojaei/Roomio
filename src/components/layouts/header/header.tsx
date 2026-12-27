@@ -38,7 +38,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
     <header className="
       sticky top-0 z-30
       flex h-20 shrink-0 items-center justify-between
-      border-b border-border
+      border-b border-border 
       bg-background
       px-4 sm:px-6 lg:px-8
     ">

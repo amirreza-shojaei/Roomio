@@ -24,6 +24,9 @@ export function ProfilePhotoSection({
             <Image
               src={preview}
               alt="تصویر پروفایل"
+              width={112}
+              height={112}
+              unoptimized
               className="h-full w-full object-cover"
             />
           ) : (
@@ -47,13 +50,13 @@ export function ProfilePhotoSection({
             انتخاب تصویر
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               className="hidden"
               onChange={onChange}
             />
           </label>
           <p className="mt-2 text-xs text-muted-foreground">
-            فرمت تصویر دلخواه، حداکثر ۵ مگابایت
+            JPEG، PNG یا WebP، حداکثر ۵ مگابایت
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             انتخاب تصویر اختیاری است.

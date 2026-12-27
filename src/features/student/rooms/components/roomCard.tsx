@@ -307,10 +307,10 @@ export default function RoomCard({
         </div>
 
         {/* Details */}
-        
-<Link
-href={`/rooms/${room.id}${isTransferMode ? "?intent=transfer" : "مشاهده جزئیات"}`}
-  className="
+
+        <Link
+          href={`/rooms/${room.id}${isTransferMode ? "?intent=transfer" : "مشاهده جزئیات"}`}
+          className="
     mt-5 flex w-full items-center
     justify-center gap-2 rounded-xl
     border border-primary/20
@@ -318,11 +318,10 @@ href={`/rooms/${room.id}${isTransferMode ? "?intent=transfer" : "مشاهده ج
     text-primary transition-colors
     hover:bg-primary hover:text-white
   "
->
-  مشاهده جزئیات
-  <ChevronLeft size={15} />
-</Link>
-
+        >
+          مشاهده جزئیات
+          <ChevronLeft size={15} />
+        </Link>
       </div>
     </article>
   );

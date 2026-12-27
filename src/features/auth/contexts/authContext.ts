@@ -135,7 +135,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
     try {
       const response = await authApi.login(payload);
-
+      console.log(response)
       if (!response.success || !response.user) {
         throw new Error(response.message || "ورود ناموفق بود");
       }
@@ -166,6 +166,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         role: meResponse.user.role,
 
         must_change_password: meResponse.user.must_change_password,
+        must_complete_profile: meResponse.user.must_complete_profile,
       };
 
       const organization = getOrganizationFromResponse(meResponse);
@@ -215,6 +216,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
     try {
       const response: MeResponse = await authApi.getMe();
+      console.log(response)
       if (
         !response.success ||
         !response.user ||
@@ -232,6 +234,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         email: response.user.email,
         role: response.user.role,
         must_change_password: response.user.must_change_password,
+        must_complete_profile: response.user.must_complete_profile,
       };
 
       const organization = getOrganizationFromResponse(response);

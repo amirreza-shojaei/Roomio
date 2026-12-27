@@ -1,14 +1,16 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { API_BASE_URL, TOKEN_KEYS } from "@/src/lib/api/constants";
+import {
+  API_BASE_URL,
+  FLAG_COOKIES,
+  TOKEN_KEYS,
+} from "@/src/lib/api/constants";
 
 const ACCESS_MAX_AGE = 60 * 15;
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 7;
 
 const isProduction = process.env.NODE_ENV === "production";
-
-const PASSWORD_CHANGE_COOKIE = "roomio_must_change_password";
 
 type RouteContext = {
   params: Promise<{
@@ -61,13 +63,15 @@ function clearAuthCookies(response: NextResponse) {
     maxAge: 0,
   });
 
-  response.cookies.set(PASSWORD_CHANGE_COOKIE, "", {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
+  for (const name of Object.values(FLAG_COOKIES)) {
+    response.cookies.set(name, "", {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+  }
 }
 
 function setAuthCookies(
@@ -94,28 +98,60 @@ function setAuthCookies(
   }
 }
 
-// چند درخواست هم‌زمان باید از یک Refresh مشترک استفاده کنند.
-const pendingRefreshes = new Map<string, Promise<RefreshResult | null>>();
+// به‌روزرسانی وضعیت اجباری تکمیل پروفایل
+function setMustCompleteProfileCookie(
+  response: NextResponse,
+  value: boolean
+) {
+  response.cookies.set(
+    FLAG_COOKIES.mustCompleteProfile,
+    String(value),
+    {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: "lax",
+      path: "/",
+      maxAge: REFRESH_MAX_AGE,
+    }
+  );
+}
 
-// null یعنی توکن نامعتبر است؛ خطای شبکه/سرور throw می‌شود تا کاربر خارج نشود.
+// چند درخواست هم‌زمان باید از یک Refresh مشترک استفاده کنند.
+const pendingRefreshes = new Map<
+  string,
+  Promise<RefreshResult | null>
+>();
+
+// null یعنی توکن نامعتبر است؛ خطای شبکه/سرور throw می‌شود.
 async function requestNewToken(
   refreshToken: string
 ): Promise<RefreshResult | null> {
-  const response = await fetch(`${API_BASE_URL}/accounts/api/v1/refresh/`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      Connection: "close",
-    },
-    body: JSON.stringify({ refresh: refreshToken }),
-    cache: "no-store",
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/accounts/api/v1/refresh/`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Connection: "close",
+      },
+      body: JSON.stringify({
+        refresh: refreshToken,
+      }),
+      cache: "no-store",
+    }
+  );
 
-  if ([400, 401, 403].includes(response.status)) return null;
-  if (!response.ok) throw new Error(`Refresh failed: ${response.status}`);
+  if ([400, 401, 403].includes(response.status)) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Refresh failed: ${response.status}`);
+  }
 
   const data: RefreshResult = await response.json();
+
   return data.access ? data : null;
 }
 
@@ -125,16 +161,19 @@ function refreshAccessToken(refreshToken: string) {
   if (!pending) {
     pending = requestNewToken(refreshToken);
     pendingRefreshes.set(refreshToken, pending);
+
     pending.then(
-      // کمی نگه داشته می‌شود برای درخواست‌هایی که هنوز توکن قدیمی دارند.
-      () => setTimeout(() => pendingRefreshes.delete(refreshToken), 10_000),
+      () =>
+        setTimeout(
+          () => pendingRefreshes.delete(refreshToken),
+          10_000
+        ),
       () => pendingRefreshes.delete(refreshToken)
     );
   }
 
   return pending;
 }
-
 
 async function sendBackendRequest(
   request: NextRequest,
@@ -153,7 +192,6 @@ async function sendBackendRequest(
     headers.set("Content-Type", contentType);
   }
 
-  // آدرس Backend باید با اسلش پایانی ارسال شود.
   const normalizedBaseUrl = API_BASE_URL.replace(/\/+$/, "");
   const normalizedEndpoint = endpoint.replace(/^\/+|\/+$/g, "");
 
@@ -161,10 +199,13 @@ async function sendBackendRequest(
     `${normalizedBaseUrl}/${normalizedEndpoint}/` +
     request.nextUrl.search;
 
-  const isRead = request.method === "GET" || request.method === "HEAD";
+  const isRead =
+    request.method === "GET" ||
+    request.method === "HEAD";
 
-  // برای ثبت/ویرایش از اتصال تازه استفاده کن (اتصال قدیمیِ بسته‌شده باعث خطای ۵۰۰ می‌شود).
-  if (!isRead) headers.set("Connection", "close");
+  if (!isRead) {
+    headers.set("Connection", "close");
+  }
 
   const send = () =>
     fetch(targetUrl, {
@@ -178,8 +219,11 @@ async function sendBackendRequest(
   try {
     return await send();
   } catch (error) {
-    // فقط خواندن تکرار می‌شود تا رکورد تکراری ساخته نشود.
-    if (!isRead) throw error;
+    // فقط درخواست‌های خواندنی مجدداً ارسال می‌شوند.
+    if (!isRead) {
+      throw error;
+    }
+
     return send();
   }
 }
@@ -212,6 +256,8 @@ async function handler(
       .map((segment) => encodeURIComponent(segment))
       .join("/");
 
+    const normalizedEndpoint = endpoint.replace(/\/+$/, "");
+
     const cookieStore = await cookies();
 
     let accessToken =
@@ -221,7 +267,8 @@ async function handler(
       cookieStore.get(TOKEN_KEYS.refresh)?.value ?? null;
 
     const body =
-      request.method === "GET" || request.method === "HEAD"
+      request.method === "GET" ||
+      request.method === "HEAD"
         ? undefined
         : await request.arrayBuffer();
 
@@ -243,7 +290,8 @@ async function handler(
 
       refreshAttempted = true;
 
-      const refreshed = await refreshAccessToken(refreshToken);
+      const refreshed =
+        await refreshAccessToken(refreshToken);
 
       if (!refreshed) {
         const response = jsonResponse(
@@ -278,7 +326,8 @@ async function handler(
     ) {
       refreshAttempted = true;
 
-      const refreshed = await refreshAccessToken(refreshToken);
+      const refreshed =
+        await refreshAccessToken(refreshToken);
 
       if (!refreshed) {
         const response = jsonResponse(
@@ -293,6 +342,8 @@ async function handler(
       accessToken = refreshed.access!;
       refreshedAccess = refreshed.access!;
       refreshedRefresh = refreshed.refresh ?? null;
+
+      refreshToken = refreshedRefresh ?? refreshToken;
 
       upstream = await sendBackendRequest(
         request,
@@ -336,8 +387,6 @@ async function handler(
     }
 
     // پس از تغییر موفق رمز، اجبار تغییر رمز را بردار.
-    const normalizedEndpoint = endpoint.replace(/\/+$/, "");
-
     if (
       normalizedEndpoint ===
         "accounts/api/v1/change-password" &&
@@ -350,7 +399,7 @@ async function handler(
 
         if (responseData.success === true) {
           response.cookies.set(
-            PASSWORD_CHANGE_COOKIE,
+            FLAG_COOKIES.mustChangePassword,
             "",
             {
               httpOnly: true,
@@ -362,7 +411,39 @@ async function handler(
           );
         }
       } catch {
-        // اگر پاسخ JSON معتبر نبود، Cookie پاک نمی‌شود.
+        // در صورت پاسخ نامعتبر، کوکی تغییر نمی‌کند.
+      }
+    }
+
+    // ==========================================
+    // FIX: همگام‌سازی وضعیت تکمیل پروفایل
+    // ==========================================
+
+    if (
+      normalizedEndpoint === "accounts/api/v1/me" &&
+      request.method === "GET" &&
+      upstream.ok
+    ) {
+      try {
+        const responseData = JSON.parse(
+          new TextDecoder().decode(responseBody)
+        );
+
+        const mustCompleteProfile =
+          responseData?.user?.must_complete_profile;
+
+        // فقط در صورت دریافت مقدار boolean معتبر، کوکی تغییر کند.
+        if (typeof mustCompleteProfile === "boolean") {
+          setMustCompleteProfileCookie(
+            response,
+            mustCompleteProfile
+          );
+        }
+      } catch (error) {
+        console.error(
+          "[Profile Cookie Sync Error]",
+          error
+        );
       }
     }
 

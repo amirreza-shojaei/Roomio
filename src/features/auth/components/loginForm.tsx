@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "../contexts/authContext";
+import { getHomePath } from "../lib/redirect";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 
 export default function LoginForm() {
@@ -43,17 +44,7 @@ const user = await login({
   password: string;
 });
 
-if (user.must_change_password) {
-  router.replace("/change-password");
-  return;
-}
-
-if (user.role === "ORGANIZATION_ADMIN") {
-  router.replace("/admin/dashboard");
-  return;
-}
-
-router.replace("/dashboard");
+router.replace(getHomePath(user));
     } catch (err) {
       setError(
         err instanceof Error

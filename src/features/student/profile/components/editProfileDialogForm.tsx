@@ -57,89 +57,51 @@ export default function EditProfileFormBody({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField label="نام و نام خانوادگی" required>
-            <input
-              className={inputClass}
-              value={profile.name}
-              onChange={(event) => updateProfile("name", event.target.value)}
-              placeholder="نام و نام خانوادگی"
-            />
+            <div className="h-11 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground">
+              {profile.name}
+            </div>
           </FormField>
 
-          <FormField label="شماره دانشجویی">
-            <input
-              className={`${inputClass} opacity-70`}
-              value={profile.studentId}
-              readOnly
-              disabled
-            />
+          <FormField label="شماره دانشجویی" required>
+              <div className="h-11 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground">
+              {profile.studentId}
+            </div>
           </FormField>
 
           <FormField label="ایمیل دانشگاهی" required>
-            <input
-              dir="ltr"
-              type="email"
-              className={inputClass}
-              value={profile.email}
-              onChange={(event) => updateProfile("email", event.target.value)}
-              placeholder="example@university.com"
-            />
+                          <div className="h-11 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground">
+              {profile.email}
+            </div>
           </FormField>
 
-          <FormField label="شماره تماس">
-            <input
-              dir="ltr"
-              className={inputClass}
-              value={profile.phone}
-              onChange={(event) => updateProfile("phone", event.target.value)}
-              placeholder="شماره تماس"
-            />
+          <FormField label="شماره تماس" required>
+                        <div className="h-11 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground">
+              {profile.phone}
+            </div>
           </FormField>
 
-          <FormField label="رشته تحصیلی">
-            <input
-              className={inputClass}
-              value={profile.major}
-              onChange={(event) => updateProfile("major", event.target.value)}
-              placeholder="رشته تحصیلی"
-            />
+          <FormField label="رشته تحصیلی" required>
+            <div className="h-11 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground">
+              {profile.major}
+            </div>
           </FormField>
 
-          <FormField label="مقطع تحصیلی">
-            <select
-              className={selectClass}
-              value={profile.degree}
-              onChange={(event) => updateProfile("degree", event.target.value)}
-            >
-              {["کاردانی", "کارشناسی", "کارشناسی ارشد", "دکتری"].map(
-                (degree) => (
-                  <option key={degree} value={degree}>
-                    {degree}
-                  </option>
-                ),
-              )}
-            </select>
+          <FormField label="مقطع تحصیلی" required>
+                        <div className="h-11 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground">
+              {profile.degree}
+            </div>
           </FormField>
 
-          <FormField label="جنسیت">
-            <select
-              className={selectClass}
-              value={profile.gender}
-              onChange={(event) => updateProfile("gender", event.target.value)}
-            >
-              <option value="مرد">مرد</option>
-              <option value="زن">زن</option>
-            </select>
+          <FormField label="جنسیت" required>
+                        <div className="h-11 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground">
+              {profile.gender}
+            </div>
           </FormField>
 
-          <FormField label="سال ورود به دانشگاه">
-            <input
-              className={inputClass}
-              value={profile.entryYear}
-              onChange={(event) =>
-                updateProfile("entryYear", event.target.value)
-              }
-              placeholder="مثلاً ۱۴۰۲"
-            />
+          <FormField label="سال ورود به دانشگاه" required>
+            <div className="h-11 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground">
+              {profile.entryYear}
+            </div>
           </FormField>
         </div>
       </section>

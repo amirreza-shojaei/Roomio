@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { TOKEN_KEYS } from "@/src/lib/api/constants";
+import { FLAG_COOKIES, TOKEN_KEYS } from "@/src/lib/api/constants";
 
 export async function POST() {
   const response = NextResponse.json(
@@ -25,12 +25,14 @@ export async function POST() {
       maxAge: 0,
     });
   }
-  response.cookies.set("roomio_must_change_password", "", {
-  httpOnly: true,
-  secure,
-  sameSite: "lax",
-  path: "/",
-  maxAge: 0,
-});
+  for (const name of Object.values(FLAG_COOKIES)) {
+    response.cookies.set(name, "", {
+      httpOnly: true,
+      secure,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+  }
   return response;
 }

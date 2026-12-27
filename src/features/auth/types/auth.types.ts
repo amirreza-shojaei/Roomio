@@ -8,6 +8,7 @@ export interface AuthUser {
   email: string;
   role: UserRole;
   must_change_password: boolean;
+  must_complete_profile: boolean;
 }
 
 export interface RefreshResponse {
@@ -36,6 +37,12 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
+export interface StudentAcademicProfile {
+  major: string | null;
+  degree: string | null;
+  entry_year: number | null;
+}
+
 interface PrimaryOrganization {
   address: string;
   contact_email: string;
@@ -54,9 +61,12 @@ export interface MeResponse {
   user: AuthUser;
 
   context?: {
-    organization_admin: {
+    student?: {
+      student_profile: StudentAcademicProfile | null;
+    } | null;
+    organization_admin?: {
       primary_organization: PrimaryOrganization;
-    };
+    } | null;
   };
 }
 
@@ -74,9 +84,6 @@ export interface ChangePasswordResponse {
 }
 
 export interface ProfileForm {
-  major: string;
-  degree: string;
-  entryYear: string;
   sleepSchedule: string;
   cleanliness: string;
   noiseTolerance: string;
@@ -88,9 +95,6 @@ export interface ProfileForm {
 }
 
 export const initialProfileForm: ProfileForm = {
-  major: "",
-  degree: "",
-  entryYear: "",
   sleepSchedule: "",
   cleanliness: "",
   noiseTolerance: "",

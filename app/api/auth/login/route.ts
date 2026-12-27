@@ -109,6 +109,18 @@ export async function POST(request: NextRequest) {
   }
 );
 
+result.cookies.set(
+  "roomio_must_complete_profile",
+  String(Boolean(data.user.must_complete_profile)),
+  {
+    httpOnly: true,
+    secure,
+    sameSite: "lax",
+    path: "/",
+    maxAge: REFRESH_MAX_AGE,
+  }
+);
+
     return result;
   } catch {
     return NextResponse.json(

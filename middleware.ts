@@ -4,11 +4,9 @@ const ACCESS_COOKIE = "roomio_access";
 const REFRESH_COOKIE = "roomio_refresh";
 const ROLE_COOKIE = "roomio_role";
 const PASSWORD_CHANGE_COOKIE = "roomio_must_change_password";
+const PROFILE_COMPLETE_COOKIE = "roomio_must_complete_profile";
 
-const AUTH_PATHS = [
-  "/login",
-  "/complete-profile",
-];
+const AUTH_PATHS = ["/login"];
 
 function isAdminPath(path: string) {
   return path === "/admin" || path.startsWith("/admin/");
@@ -35,6 +33,11 @@ function isChangePasswordPath(path: string) {
     path.startsWith("/change-password/");
 }
 
+function isCompleteProfilePath(path: string) {
+  return path === "/complete-profile" ||
+    path.startsWith("/complete-profile/");
+}
+
 function getDashboard(role?: string) {
   return role === "ORGANIZATION_ADMIN"
     ? "/admin/dashboard"
@@ -48,6 +51,11 @@ export function middleware(request: NextRequest) {
   const role = request.cookies.get(ROLE_COOKIE)?.value;
   const mustChangePassword =
     request.cookies.get(PASSWORD_CHANGE_COOKIE)?.value === "true";
+
+  // تکمیل پروفایل فقط برای دانشجو اجباری است
+  const mustCompleteProfile =
+    role === "STUDENT" &&
+    request.cookies.get(PROFILE_COMPLETE_COOKIE)?.value === "true";
 
   // Access فقط ۱۵ دقیقه عمر دارد؛ با Refresh معتبر، proxy آن را تمدید می‌کند.
   const authenticated = Boolean(
@@ -81,6 +89,17 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // بعد از تغییر رمز، دانشجو باید پروفایل خود را تکمیل کند
+  if (mustCompleteProfile) {
+    if (!isCompleteProfilePath(pathname)) {
+      return NextResponse.redirect(
+        new URL("/complete-profile", request.url)
+      );
+    }
+
+    return NextResponse.next();
+  }
+
   // کاربری که قبلاً وارد شده نباید به صفحه Login برگردد
   if (pathname === "/login") {
     return NextResponse.redirect(
@@ -90,6 +109,12 @@ export function middleware(request: NextRequest) {
 
   // اگر تغییر رمز اجباری نیست، صفحه تغییر رمز را ترک کند
   if (isChangePasswordPath(pathname)) {
+    return NextResponse.redirect(
+      new URL(getDashboard(role), request.url)
+    );
+  }
+
+  if (isCompleteProfilePath(pathname)) {
     return NextResponse.redirect(
       new URL(getDashboard(role), request.url)
     );

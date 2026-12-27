@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -24,18 +23,14 @@ const initialFilters: RoomFiltersState = {
 };
 
 export function useRoomFilters() {
-  const [filters, setFilters] =
-    useState<RoomFiltersState>(initialFilters);
+  const [filters, setFilters] = useState<RoomFiltersState>(initialFilters);
 
-  const [sortBy, setSortBy] =
-    useState<RoomSortOption>("compatibility");
+  const [sortBy, setSortBy] = useState<RoomSortOption>("compatibility");
 
   const [view, setView] = useState<RoomView>("grid");
 
   const filteredRooms = useMemo(() => {
-    const searchTerm = normalizeDigits(
-      filters.search.trim().toLowerCase()
-    );
+    const searchTerm = normalizeDigits(filters.search.trim().toLowerCase());
 
     const result = mockRooms.filter((room) => {
       const roomNumber = normalizeDigits(room.roomNumber);
@@ -46,26 +41,20 @@ export function useRoomFilters() {
         room.building.toLowerCase().includes(searchTerm);
 
       const matchesBuilding =
-        filters.building === "all" ||
-        room.building === filters.building;
+        filters.building === "all" || room.building === filters.building;
 
       const matchesFloor =
-        filters.floor === "all" ||
-        room.floor === Number(filters.floor);
+        filters.floor === "all" || room.floor === Number(filters.floor);
 
       const matchesCapacity =
-        filters.capacity === null ||
-        room.capacity === filters.capacity;
+        filters.capacity === null || room.capacity === filters.capacity;
 
       const matchesStatus =
-        filters.status === "all" ||
-        room.status === filters.status;
+        filters.status === "all" || room.status === filters.status;
 
-      const matchesBalcony =
-        !filters.balcony || room.balcony;
+      const matchesBalcony = !filters.balcony || room.balcony;
 
-      const matchesBath =
-        !filters.privateBath || room.privateBath;
+      const matchesBath = !filters.privateBath || room.privateBath;
 
       return (
         matchesSearch &&
@@ -107,7 +96,7 @@ export function useRoomFilters() {
 
   const updateFilter = <K extends keyof RoomFiltersState>(
     key: K,
-    value: RoomFiltersState[K]
+    value: RoomFiltersState[K],
   ) => {
     setFilters((previous) => ({
       ...previous,

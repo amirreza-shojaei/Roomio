@@ -2,12 +2,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { authApi } from "../api/authApi";
+import { getHomePath } from "../lib/redirect";
 import axios from "axios";
 export default function ChangePasswordPage() {
-  const router = useRouter();
-
   const [form, setForm] = useState({
     currentPassword: "",
     newPassword: "",
@@ -59,13 +57,15 @@ if (!response.success) {
   );
 }
 
-if (response.must_change_password) {
+// وضعیت جدید از me خوانده می‌شود و کوکی‌ها هم همگام می‌شوند.
+const { user } = await authApi.getMe();
+
+if (user.must_change_password) {
   setError("تغییر رمز عبور هنوز تکمیل نشده است.");
   return;
 }
 
-router.replace("/dashboard");
-router.refresh();
+window.location.replace(getHomePath(user));
   } catch (error) {
     if (axios.isAxiosError(error)) {
       setError(
@@ -220,7 +220,7 @@ router.refresh();
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          پس از تغییر موفق رمز عبور، مجدداً وارد حساب کاربری خود شوید.
+          پس از تغییر موفق رمز عبور، به مرحله بعد منتقل می‌شوید.
         </p>
 
       </div>

@@ -28,8 +28,8 @@ export default function Sidebar({
       <aside
         className={`
           fixed inset-y-0 right-0 z-50
-          flex w-[260px] flex-col
-          border-l border-border bg-card
+          flex w-[260px] flex-col 
+          border-l border-border rounded-2xl bg-card
           transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "translate-x-full"}
           lg:static lg:z-auto lg:translate-x-0 lg:shrink-0

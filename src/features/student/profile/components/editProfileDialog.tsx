@@ -133,7 +133,7 @@ const handleSmokingChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
             </h2>
 
             <p className="mt-1 text-xs text-muted-foreground">
-              اطلاعات شخصی و ترجیحات خود را به‌روزرسانی کنید.
+               ترجیحات خود را به‌روزرسانی کنید.
             </p>
           </div>
 
