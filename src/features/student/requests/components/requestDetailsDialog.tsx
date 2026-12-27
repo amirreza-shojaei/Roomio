@@ -11,10 +11,12 @@ interface Props {
   onClose: () => void;
   onCancel: (id: number) => void;
   onRespond: (id: number, accepted: boolean) => void;
-  onOpenRoom: (roomNumber: string) => void;
+  onOpenRoom: (location: TransferRequest["currentLocation"]) => void;
+  saving: boolean;
+  error: string;
 }
 
-export default function RequestDetailsDialog({ request, onClose, onCancel, onRespond, onOpenRoom }: Props) {
+export default function RequestDetailsDialog({ request, onClose, onCancel, onRespond, onOpenRoom, saving, error }: Props) {
   useEffect(() => {
     if (!request) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -56,7 +58,7 @@ export default function RequestDetailsDialog({ request, onClose, onCancel, onRes
                 <p className="font-bold text-foreground">{location.building}</p>
                 <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><MapPin size={15} /> اتاق {location.roomNumber}، طبقه {location.floor}</p>
                 <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><BedDouble size={15} /> {location.bedLabel}</p>
-                <button type="button" onClick={() => onOpenRoom(location.roomNumber)} className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
+                <button type="button" onClick={() => onOpenRoom(location)} className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
                   مشاهده جزئیات اتاق <ExternalLink size={13} />
                 </button>
               </div>
@@ -80,19 +82,28 @@ export default function RequestDetailsDialog({ request, onClose, onCancel, onRes
             </div>
           )}
 
+          {request.targetStudentNote && (
+            <div className="rounded-xl border border-border p-4">
+              <p className="mb-1 text-xs font-bold text-foreground">یادداشت دانشجوی مقصد</p>
+              <p className="text-sm leading-6 text-muted-foreground">{request.targetStudentNote}</p>
+            </div>
+          )}
+
+          {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+
           <p className="text-xs leading-6 text-muted-foreground">{requestStatusMeta[request.status].description}</p>
 
           {(canRespond || canCancel) && (
             <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
               {canCancel && (
-                <button type="button" onClick={() => onCancel(request.id)} className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-card-secondary">
+                <button type="button" disabled={saving} onClick={() => onCancel(request.id)} className="disabled:opacity-50 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-card-secondary">
                   لغو درخواست
                 </button>
               )}
               {canRespond && (
                 <>
-                  <button type="button" onClick={() => onRespond(request.id, false)} className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 px-4 py-2.5 text-sm font-bold text-rose-600 hover:bg-rose-500/10"><XCircle size={16} /> رد درخواست</button>
-                  <button type="button" onClick={() => onRespond(request.id, true)} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:opacity-90"><Check size={16} /> موافقت و ارسال به مدیریت</button>
+                  <button type="button" disabled={saving} onClick={() => onRespond(request.id, false)} className="disabled:opacity-50 inline-flex items-center gap-2 rounded-xl border border-rose-500/30 px-4 py-2.5 text-sm font-bold text-rose-600 hover:bg-rose-500/10"><XCircle size={16} /> رد درخواست</button>
+                  <button type="button" disabled={saving} onClick={() => onRespond(request.id, true)} className="disabled:opacity-50 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:opacity-90"><Check size={16} /> موافقت و ارسال به مدیریت</button>
                 </>
               )}
             </div>
