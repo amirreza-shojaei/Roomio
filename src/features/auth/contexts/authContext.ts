@@ -231,6 +231,8 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         last_name: response.user.last_name,
         email: response.user.email,
         role: response.user.role,
+        profile_image: response.context?.student?.student_profile?.profile_image ?? null,
+        organization: response.context?.student?.organizations[0].id ?? null,
         must_change_password: response.user.must_change_password,
         must_complete_profile: response.user.must_complete_profile,
       };

@@ -60,15 +60,14 @@ export default function StudentDashboardPage() {
           {error}
         </p>
       )}
-      <DashboardWelcome />
-      <DashboardSummary />
+      <DashboardWelcome name={dashboard.student.name} />
+      <DashboardSummary dashboard={dashboard} />
       <div className="grid gap-2 sm:grid-cols-2">
-        <ResidenceOverview />
+        <ResidenceOverview dashboard={dashboard} />
         <QuickActions />
       </div>
       <p className="flex items-start gap-2 border-t border-border pt-4 text-xs leading-6 text-muted-foreground">
-        این داشبورد در حال حاضر با داده‌های نمونه (Mock) نمایش داده می‌شود و
-        برای اتصال به بک‌اند آماده است.
+        اطلاعات این صفحه مستقیماً از سرویس‌های حساب کاربری و اقامت شما دریافت می‌شود.
       </p>
     </div>
   );

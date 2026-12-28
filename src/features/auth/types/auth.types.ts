@@ -7,6 +7,8 @@ export interface AuthUser {
   last_name: string;
   email: string;
   role: UserRole;
+  profile_image?: string | null;
+  organization?: number | null;
   must_change_password: boolean;
   must_complete_profile: boolean;
 }
@@ -41,6 +43,7 @@ export interface StudentAcademicProfile {
   major: string | null;
   degree: string | null;
   entry_year: number | null;
+  profile_image: string | null;
 }
 
 interface PrimaryOrganization {
@@ -54,6 +57,13 @@ interface PrimaryOrganization {
   type: string;
 }
 
+export interface Organization {
+  id: number;
+  name: string;
+  type: string;
+  is_active: boolean;
+}
+
 export interface MeResponse {
   success: boolean;
   message: string;
@@ -62,14 +72,19 @@ export interface MeResponse {
 
   context?: {
     student?: {
-      student_profile: StudentAcademicProfile | null;
+      organizations: Organization[];
+      profile_completion: {
+        is_completed: boolean;
+        missing_fields: string[];
+      };
+      student_profile?: StudentAcademicProfile | null;
     } | null;
+
     organization_admin?: {
       primary_organization: PrimaryOrganization;
     } | null;
   };
 }
-
 export interface ChangePasswordPayload {
   current_password: string;
   new_password: string;

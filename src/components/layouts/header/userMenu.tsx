@@ -1,23 +1,17 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import {
-  ChevronDown,
-  UserRound,
-  LogOut,
-} from "lucide-react";
+import { ChevronDown, UserRound, LogOut } from "lucide-react";
 import { useAuthStore } from "@/src/features/auth/contexts/authContext";
 
 export default function UserMenu() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const {user,logout} = useAuthStore();
-
+  const { user, logout } = useAuthStore();
   const handleLogout = async () => {
     if (loading) return;
 
@@ -49,18 +43,20 @@ export default function UserMenu() {
         "
       >
         <span className="hidden text-sm font-medium text-foreground sm:block">
-         {`${user?.first_name} ${user?.last_name}`}
+          {`${user?.first_name} ${user?.last_name}`}
         </span>
 
-        <span
-          className="
-            flex h-9 w-9 items-center justify-center
-            rounded-xl bg-primary text-primary-foreground
-            font-bold
-          "
-        >
-          {user?.first_name.charAt(0)}
-        </span>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/15 text-primary font-bold">
+          {user?.profile_image ? (
+            <img
+              src={user.profile_image}
+              alt={user?.first_name ?? "User"}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            (user?.first_name?.charAt(0) ?? "?")
+          )}
+        </div>
 
         <ChevronDown
           size={15}

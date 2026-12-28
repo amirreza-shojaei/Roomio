@@ -49,9 +49,17 @@ const roleTitle: string = status === "authenticated" ? Roles[user.role] ?? "" : 
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary font-bold">
-            {user?.first_name.charAt(0)}
-          </div>
+<div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/15 text-primary font-bold">
+  {user?.profile_image ? (
+    <img
+      src={user.profile_image}
+      alt={user?.first_name ?? "User"}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    user?.first_name?.charAt(0) ?? "?"
+  )}
+</div>
 
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-foreground">
