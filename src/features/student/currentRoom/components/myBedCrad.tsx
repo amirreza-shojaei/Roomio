@@ -11,8 +11,8 @@ import {
   Sun,
 } from "lucide-react";
 import type { CurrentRoomInfo, Roommate } from "../types/types";
-import { toPersianNumber } from "../../rooms/utils/room.utils";
-
+import { toPersianNumber } from "@/src/utiles/utile.data.number";
+import { toPersianDate } from "@/src/utiles/utile.data.number";
 export function MyBedCard({
   info,
   roommates,
@@ -63,17 +63,19 @@ export function MyBedCard({
             <div className="grid h-[120px] w-[120px] place-items-center rounded-[24px] border-2 border-[var(--primary)] bg-[var(--surface)] shadow-[0_8px_24px_color-mix(in_srgb,var(--primary)_20%,transparent)] max-[580px]:h-[100px] max-[580px]:w-[100px]">
               <div className="text-center">
                 <BedIcon size={32} className="mx-auto text-[var(--primary)]" />
-                <strong className="mt-2 block text-[20px] font-extrabold text-[var(--primary)] max-[580px]:text-[17px]">
-                  A
+                <strong className="mt-2 block text-[16px] font-extrabold text-[var(--primary)] max-[580px]:text-[14px]">
+                  {info.ownBed || "تخت"}
                 </strong>
                 <span className="block text-[7px] text-[var(--muted)]">
                   تخت شما
                 </span>
               </div>
             </div>
-            <span className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[var(--primary)] px-2.5 py-1 text-[7px] font-semibold text-white shadow-lg">
-              <Sun size={10} /> کنار پنجره
-            </span>
+            {info.side ? (
+              <span className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[var(--primary)] px-2.5 py-1 text-[7px] font-semibold text-white shadow-lg">
+                <Sun size={10} /> {info.side}
+              </span>
+            ) : null}
           </div>
 
           {/* Info */}
@@ -95,7 +97,7 @@ export function MyBedCard({
                   </span>
                 </div>
                 <strong className="block text-[9px] max-[580px]:text-[8px]">
-                  {info.staySince}
+                  {toPersianDate(info.staySince)}
                 </strong>
               </div>
 

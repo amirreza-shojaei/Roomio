@@ -4,6 +4,9 @@ import { Star, MessageCircle } from "lucide-react";
 import type { Roommate, RoommateReview } from "../types/types";
 import { toPersianNumber } from "../../rooms/utils/room.utils";
 
+const PLACEHOLDER_AVATAR =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect fill='%23e8eef2' width='80' height='80'/%3E%3Ccircle cx='40' cy='32' r='14' fill='%23b0c0c8'/%3E%3Cellipse cx='40' cy='62' rx='22' ry='16' fill='%23b0c0c8'/%3E%3C/svg%3E";
+
 export function RoommateReviewsDialog({
   roommate,
   reviews,
@@ -15,49 +18,59 @@ export function RoommateReviewsDialog({
     <>
       <div className="mb-4 flex items-center gap-2.5">
         <img
-          src={roommate.photo}
+          src={roommate.photo || PLACEHOLDER_AVATAR}
           alt={roommate.name}
           className="h-[48px] w-[48px] rounded-[12px] object-cover"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = PLACEHOLDER_AVATAR;
+          }}
         />
         <div className="flex-1">
           <h2 id="room-dialog-title" className="m-0 text-[15px]">
             نظرات درباره {roommate.name}
           </h2>
           <p className="m-0 text-[8px] text-[var(--muted)]">
-            {roommate.major} · {roommate.bed}
+            {[roommate.major, roommate.bed].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <span className="flex items-center gap-1 rounded-md bg-[color-mix(in_srgb,#c9a65c_14%,transparent)] px-2 py-1 text-[10px] font-bold text-[#b18e48]">
-          {toPersianNumber(roommate.reviewScore)}{" "}
-          <Star size={12} className="fill-current" />
-        </span>
+        {roommate.reviewScore > 0 && (
+          <span className="flex items-center gap-1 rounded-md bg-[color-mix(in_srgb,#c9a65c_14%,transparent)] px-2 py-1 text-[10px] font-bold text-[#b18e48]">
+            {toPersianNumber(roommate.reviewScore)}{" "}
+            <Star size={12} className="fill-current" />
+          </span>
+        )}
       </div>
 
       {reviews.length === 0 ? (
         <div className="grid place-items-center gap-2 rounded-[12px] bg-[var(--surface-2)] p-6 text-center">
           <MessageCircle size={28} className="text-[var(--muted)]" />
           <p className="m-0 text-[10px] text-[var(--muted)]">
-            هنوز نظری درباره این هم‌اتاقی ثبت نشده است.
+            هنوز نظر منتشرشده‌ای درباره این هم‌اتاقی وجود ندارد.
           </p>
         </div>
       ) : (
         <div className="grid gap-2.5">
           {reviews.map((r) => (
             <article
-              key={r.id}
+              key={String(r.id)}
               className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3"
             >
               <div className="mb-2 flex items-center gap-2">
                 <img
-                  src={r.authorPhoto}
+                  src={r.authorPhoto || PLACEHOLDER_AVATAR}
                   alt={r.author}
                   className="h-7 w-7 rounded-[8px] object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = PLACEHOLDER_AVATAR;
+                  }}
                 />
                 <div className="flex-1">
                   <strong className="block text-[9px]">{r.author}</strong>
-                  <small className="text-[7px] text-[var(--muted)]">
-                    {r.date}
-                  </small>
+                  {r.date ? (
+                    <small className="text-[7px] text-[var(--muted)]">
+                      {r.date}
+                    </small>
+                  ) : null}
                 </div>
                 <span className="flex items-center gap-0.5 text-[9px] font-bold text-[#b18e48]">
                   {toPersianNumber(r.rating)}{" "}
