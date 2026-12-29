@@ -37,7 +37,7 @@ export default function MyRoomPage() {
 
   const roommateFromDialog =
     room.dialog && "roommate" in room.dialog ? room.dialog.roommate : null;
-
+  if (room.loading && !isProfile) return <main className="grid min-h-64 place-items-center"><p className="text-sm text-muted-foreground">در حال دریافت اطلاعات پروفایل...</p></main>;
   return (
     <div className="mx-auto max-w-[1370px] px-4 pt-[25px] max-[500px]:px-3.5">
       <MyRoomHero info={room.currentRoom} />

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { ArrowLeftRight, Plus, Inbox, Send, Clock3 } from "lucide-react";
 import { useRequests } from "../hooks/useRequests";
 import { getRequestCounts } from "../utils/request.utils";
-import { roomsListApi } from "../../rooms/api/roomsList";
 import { errorMessage } from "@/src/lib/shared/fetchAllPages";
 import type { RequestLocation } from "../types/request.types";
 import RequestCard from "./requestCard";
@@ -39,14 +38,7 @@ export default function RequestsPage() {
   const handleOpenRoom = async (location: RequestLocation) => {
     setActionError("");
     try {
-      const rooms = await roomsListApi.list(location.roomNumber);
-      const room = rooms.find(
-        (item) =>
-          item.roomNumber === location.roomNumber &&
-          item.building === location.building,
-      );
-      if (!room) throw new Error("جزئیات این اتاق در دسترس نیست.");
-      router.push(`/rooms/${room.id}`);
+      router.push(`/rooms/${location.roomNumber}`);
     } catch (e) {
       setActionError(errorMessage(e, "دریافت اتاق ناموفق بود."));
     }

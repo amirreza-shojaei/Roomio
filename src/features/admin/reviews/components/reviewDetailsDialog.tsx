@@ -51,7 +51,7 @@ export default function ReviewDetailsDialog({
 
   const formattedDate = new Intl.DateTimeFormat("fa-IR", {
     dateStyle: "long",
-  }).format(new Date(review.createdAt || Date.now()));
+  }).format(new Date(review.createdAt || ""));
 
   return (
     <div
