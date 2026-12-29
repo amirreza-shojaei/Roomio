@@ -118,7 +118,7 @@ export default function SearchHero({
           <strong className="text-base text-primary">
             {toPersianNumber(totalRooms)}
           </strong>
-          اتاق قابل رزرو
+          اتاق
         </span>
 
         <span className="hidden h-4 w-px bg-border sm:block" />
