@@ -29,6 +29,7 @@ export default function AiRecommendations({
     selectedMatch,
     setSelectedMatch,
     loading,
+    initializing,
     error,
     errorStatus,
     generate,
@@ -64,7 +65,7 @@ export default function AiRecommendations({
           </button>
         )}
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      {initializing ? <div className="rounded-2xl border border-border bg-card px-5 py-16 text-center"><RefreshCw size={24} className="mx-auto animate-spin text-primary"/><p className="mt-3 text-sm text-muted-foreground">در حال دریافت پیشنهادهای ذخیره‌شده...</p></div> : <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="min-w-0 space-y-5">
           <form
             onSubmit={submit}
@@ -232,7 +233,7 @@ export default function AiRecommendations({
             </ol>
           )}
         </aside>
-      </div>
+      </div>}
       {selectedMatch && (
         <AiMatchDetails
           item={selectedMatch}
@@ -259,7 +260,7 @@ function MatchSection({
 }) {
   return (
     <section className="min-w-0 rounded-2xl border border-border bg-card p-4">
-      <header className="mb-3 flex items-center gap-2 border-b border-border pb-3">
+      <header className="mb-3 flex items-center gap-2  border-border pb-3">
         <span className="text-primary">{icon}</span>
         <h3 className="flex-1 text-sm font-bold text-foreground">{title}</h3>
         <span className="text-xs text-muted-foreground">
@@ -267,7 +268,7 @@ function MatchSection({
         </span>
       </header>
       {items.length ? (
-        <div className="space-y-2.5">
+        <div className="my-2 grid gap-3">
           {items.map((item) => (
             <AiMatchCard key={item.id} item={item} onSelect={onSelect} />
           ))}
