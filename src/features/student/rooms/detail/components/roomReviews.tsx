@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Star, ArrowLeft } from "lucide-react";
+import {  ArrowLeft } from "lucide-react";
 
 import type {
   RoomReview,
@@ -10,6 +10,7 @@ import type {
 
 import type { RoomDetailTab } from "../types/types";
 import { toPersianNumber } from "../../utils/room.utils";
+import Image from "next/image";
 
 export function RoomReviews({
   tab,
@@ -71,7 +72,7 @@ const showAll = tab === "reviews";
           {visibleReviews.map((review) => (
             <div key={review.id} className="flex items-start gap-[9px]">
               {review.author.avatarUrl ? (
-                <img
+                <Image
                   src={review.author.avatarUrl}
                   alt={review.author.fullName}
                   className="h-[30px] w-[30px] rounded-full object-cover"

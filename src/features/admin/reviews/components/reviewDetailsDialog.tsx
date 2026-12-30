@@ -16,6 +16,7 @@ import type {
   Review,
   ReviewStatus,
 } from "../types/review.types";
+import Image from "next/image";
 
 interface ReviewDetailsDialogProps {
   review: Review | null;
@@ -93,7 +94,7 @@ export default function ReviewDetailsDialog({
           <section className="flex flex-col gap-4 rounded-xl border border-border bg-card-secondary/50 p-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               {review.avatar ? (
-                <img
+                <Image
                   src={review.avatar}
                   alt={review.studentName}
                   className="size-14 rounded-full object-cover"

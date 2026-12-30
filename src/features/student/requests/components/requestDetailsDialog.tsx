@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { X, MapPin, BedDouble, CalendarDays, UserRound, ArrowLeftRight, ExternalLink, Check, XCircle } from "lucide-react";
+import { X, MapPin, BedDouble, CalendarDays, UserRound, ExternalLink, Check, XCircle } from "lucide-react";
 import type { TransferRequest } from "../types/request.types";
 import RequestStatusBadge from "./requestStatusBadge";
 import { requestStatusMeta } from "../utils/request.utils";

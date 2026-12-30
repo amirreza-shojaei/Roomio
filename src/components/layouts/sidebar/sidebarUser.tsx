@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/src/features/auth/contexts/authContext";
+import Image from "next/image";
 
 const Roles = {
   ORGANIZATION_ADMIN: "مدیر سیستم",
@@ -51,7 +52,7 @@ const roleTitle: string = status === "authenticated" ? Roles[user.role] ?? "" : 
         >
 <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/15 text-primary font-bold">
   {user?.profile_image ? (
-    <img
+    <Image
       src={user.profile_image}
       alt={user?.first_name ?? "User"}
       className="h-full w-full object-cover"

@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   chatApi,
@@ -38,21 +38,17 @@ function mergeMessages(
   return Array.from(messages.values()).sort(
     (a, b) =>
       new Date(a.createdAt).getTime() -
-      new Date(b.createdAt).getTime() || a.id - b.id,
+        new Date(b.createdAt).getTime() || a.id - b.id,
   );
 }
 
-function getErrorMessage(error: unknown): string {
-  // پراکسی در این حالت کوکی‌ها را پاک کرده است.
-  if (getChatErrorStatus(error) === 401) window.location.assign("/login");
-
-  return getChatErrorMessage(error);
-}
-
 export function useRoomChat() {
+  const router = useRouter();
+
   const messagesRef = useRef<ChatMessage[]>([]);
   const isSendingRef = useRef(false);
   const isLoadingOlderRef = useRef(false);
+  const hasRedirectedRef = useRef(false);
 
   const [room, setRoom] = useState<ChatRoom | null>(null);
   const [members, setMembers] = useState<ChatMember[]>([]);
@@ -68,6 +64,20 @@ export function useRoomChat() {
     useState<ChatConnectionStatus>("connecting");
 
   const [error, setError] = useState<string | null>(null);
+
+  const handleError = useCallback(
+    (err: unknown): string => {
+      if (getChatErrorStatus(err) === 401) {
+        if (!hasRedirectedRef.current) {
+          hasRedirectedRef.current = true;
+          router.replace("/login");
+        }
+      }
+
+      return getChatErrorMessage(err);
+    },
+    [router],
+  );
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -85,8 +95,6 @@ export function useRoomChat() {
         case "error":
           setError(event.message);
           break;
-
-        // رویداد legacy با نوع message عمداً نادیده گرفته می‌شود.
       }
     },
     [],
@@ -99,43 +107,55 @@ export function useRoomChat() {
 
     const socket = new ChatSocket();
 
-    // پیام‌هایی که هنگام قطع ارتباط رسیده‌اند از REST دریافت می‌شوند.
     async function syncLatest() {
-      const knownIds = new Set(messagesRef.current.map((message) => message.id));
+      const knownIds = new Set(
+        messagesRef.current.map((message) => message.id),
+      );
 
       try {
         const response = await chatApi.getMessages(null, PAGE_SIZE);
+
         if (!isActive) return;
 
         const hasGap =
           Boolean(response.nextCursor) &&
-          !response.results.some((message) => knownIds.has(message.id));
+          !response.results.some((message) =>
+            knownIds.has(message.id),
+          );
 
         if (hasGap) {
-          // بیش از یک صفحه جا مانده؛ از آخرین صفحه دوباره شروع می‌کنیم.
           setMessages((current) =>
             mergeMessages(
-              current.filter((message) => !knownIds.has(message.id)),
+              current.filter(
+                (message) => !knownIds.has(message.id),
+              ),
               response.results,
             ),
           );
+
           setNextCursor(response.nextCursor);
         } else {
-          setMessages((current) => mergeMessages(current, response.results));
+          setMessages((current) =>
+            mergeMessages(current, response.results),
+          );
         }
 
         setError(null);
       } catch (err) {
-        if (isActive) setError(getErrorMessage(err));
+        if (isActive) {
+          setError(handleError(err));
+        }
       }
     }
 
     async function openSocket() {
       const url = await chatApi.getSocketUrl();
+
       if (!isActive) return;
 
       socket.connect(url, handleSocketEvent, (status) => {
         if (!isActive) return;
+
         setConnectionStatus(status);
 
         if (status === "connected") {
@@ -149,11 +169,11 @@ export function useRoomChat() {
 
     function handleConnectError(err: unknown) {
       if (!isActive) return;
+
       const status = getChatErrorStatus(err);
 
-      // عدم دسترسی: تلاش مجدد فایده‌ای ندارد.
       if (status === 401 || status === 403 || status === 404) {
-        setError(getErrorMessage(err));
+        setError(handleError(err));
         setConnectionStatus("error");
       } else {
         setConnectionStatus("disconnected");
@@ -163,15 +183,21 @@ export function useRoomChat() {
 
     function scheduleReconnect() {
       clearTimeout(retryTimer);
-      const delay = Math.min(1000 * 2 ** retryCount++, MAX_RECONNECT_DELAY);
+
+      const delay = Math.min(
+        1000 * 2 ** retryCount++,
+        MAX_RECONNECT_DELAY,
+      );
 
       retryTimer = setTimeout(async () => {
         try {
-          // اگر توکن منقضی شده باشد، پراکسی در همین درخواست آن را تمدید می‌کند.
           const info = await chatApi.getRoomInfo();
+
           if (!isActive) return;
+
           setRoom(info.room);
           setMembers(info.members);
+
           await openSocket();
         } catch (err) {
           handleConnectError(err);
@@ -195,16 +221,19 @@ export function useRoomChat() {
         setMembers(roomResponse.members);
         setMessages(messagesResponse.results);
         setNextCursor(messagesResponse.nextCursor);
+
         messagesRef.current = messagesResponse.results;
 
         void openSocket().catch(handleConnectError);
       } catch (err) {
         if (isActive) {
-          setError(getErrorMessage(err));
+          setError(handleError(err));
           setConnectionStatus("error");
         }
       } finally {
-        if (isActive) setIsLoading(false);
+        if (isActive) {
+          setIsLoading(false);
+        }
       }
     }
 
@@ -215,13 +244,12 @@ export function useRoomChat() {
       clearTimeout(retryTimer);
       socket.disconnect();
     };
-  }, [handleSocketEvent]);
+  }, [handleSocketEvent, handleError]);
 
   const loadOlderMessages = useCallback(async () => {
     if (!nextCursor || isLoadingOlderRef.current) return;
 
     isLoadingOlderRef.current = true;
-
     setIsLoadingOlder(true);
     setError(null);
 
@@ -237,41 +265,46 @@ export function useRoomChat() {
 
       setNextCursor(response.nextCursor);
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(handleError(err));
     } finally {
       isLoadingOlderRef.current = false;
       setIsLoadingOlder(false);
     }
-  }, [nextCursor]);
+  }, [nextCursor, handleError]);
 
-  const sendMessage = useCallback(async (content: string) => {
-    const normalizedContent = content.trim();
+  const sendMessage = useCallback(
+    async (content: string) => {
+      const normalizedContent = content.trim();
 
-    if (!normalizedContent || isSendingRef.current) return false;
+      if (!normalizedContent || isSendingRef.current) {
+        return false;
+      }
 
-    isSendingRef.current = true;
+      isSendingRef.current = true;
 
-    setIsSending(true);
-    setError(null);
+      setIsSending(true);
+      setError(null);
 
-    try {
-      const message = await chatApi.sendMessage({
-        content: normalizedContent,
-      });
+      try {
+        const message = await chatApi.sendMessage({
+          content: normalizedContent,
+        });
 
-      setMessages((current) =>
-        mergeMessages(current, [message]),
-      );
+        setMessages((current) =>
+          mergeMessages(current, [message]),
+        );
 
-      return true;
-    } catch (err) {
-      setError(getErrorMessage(err));
-      return false;
-    } finally {
-      isSendingRef.current = false;
-      setIsSending(false);
-    }
-  }, []);
+        return true;
+      } catch (err) {
+        setError(handleError(err));
+        return false;
+      } finally {
+        isSendingRef.current = false;
+        setIsSending(false);
+      }
+    },
+    [handleError],
+  );
 
   return {
     room,

@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeftRight, RefreshCw } from "lucide-react";
+import {  RefreshCw } from "lucide-react";
 import useTransfers from "../hooks/useTransfers";
 import TransferStats from "./transferStats";
 import TransferFilters from "./transferFilters";

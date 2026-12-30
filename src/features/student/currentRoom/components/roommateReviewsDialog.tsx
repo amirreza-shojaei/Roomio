@@ -3,6 +3,7 @@
 import { Star, MessageCircle } from "lucide-react";
 import type { Roommate, RoommateReview } from "../types/types";
 import { toPersianNumber } from "../../rooms/utils/room.utils";
+import Image from "next/image";
 
 const PLACEHOLDER_AVATAR =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect fill='%23e8eef2' width='80' height='80'/%3E%3Ccircle cx='40' cy='32' r='14' fill='%23b0c0c8'/%3E%3Cellipse cx='40' cy='62' rx='22' ry='16' fill='%23b0c0c8'/%3E%3C/svg%3E";
@@ -17,7 +18,7 @@ export function RoommateReviewsDialog({
   return (
     <>
       <div className="mb-4 flex items-center gap-2.5">
-        <img
+        <Image
           src={roommate.photo || PLACEHOLDER_AVATAR}
           alt={roommate.name}
           className="h-[48px] w-[48px] rounded-[12px] object-cover"
@@ -53,10 +54,10 @@ export function RoommateReviewsDialog({
           {reviews.map((r) => (
             <article
               key={String(r.id)}
-              className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3"
+              className="rounded-[12px] border border-border bg-(--surface) p-3"
             >
               <div className="mb-2 flex items-center gap-2">
-                <img
+                <Image
                   src={r.authorPhoto || PLACEHOLDER_AVATAR}
                   alt={r.author}
                   className="h-7 w-7 rounded-[8px] object-cover"
@@ -67,7 +68,7 @@ export function RoommateReviewsDialog({
                 <div className="flex-1">
                   <strong className="block text-[9px]">{r.author}</strong>
                   {r.date ? (
-                    <small className="text-[7px] text-[var(--muted)]">
+                    <small className="text-[7px] text-(--muted)">
                       {r.date}
                     </small>
                   ) : null}
@@ -77,7 +78,7 @@ export function RoommateReviewsDialog({
                   <Star size={11} className="fill-current" />
                 </span>
               </div>
-              <p className="m-0 rounded-[8px] bg-[var(--surface-2)] p-2.5 text-[9px] leading-[2] text-[var(--text-2)]">
+              <p className="m-0 rounded-[8px] bg-(--surface-2) p-2.5 text-[9px] leading-[2] text-(--text-2)">
                 {r.text}
               </p>
             </article>

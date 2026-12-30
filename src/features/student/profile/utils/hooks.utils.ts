@@ -1,7 +1,6 @@
 import { PROFILE_OPTIONS } from "../api/constants";
 import type {
   ProfilePageData,
-  ProfileUpdatePayload,
   StudentProfileResponse,
 } from "../types/profile.types";
 import { degreeLabels,sleepLabels,smokingLabels } from "../lib/constant";

@@ -1,4 +1,4 @@
-import type { ProfileData, LifestyleData, RoomAssignment } from "../types/profile.types";
+import type { ProfileData, LifestyleData } from "../types/profile.types";
 
 export function getInitials(name: string): string {
   return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("");
@@ -7,7 +7,6 @@ export function getInitials(name: string): string {
 export function calculateProfileCompletion(
   profile: ProfileData,
   lifestyle: LifestyleData,
-  _residence: RoomAssignment | null,
 ): number {
   const values = [
     profile.major, profile.degree, profile.entryYear,

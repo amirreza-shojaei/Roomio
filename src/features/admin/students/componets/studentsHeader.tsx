@@ -1,5 +1,5 @@
 
-import { Plus, Users } from "lucide-react";
+import { Plus } from "lucide-react";
 
 interface StudentsHeaderProps {
   onCreate: () => void;

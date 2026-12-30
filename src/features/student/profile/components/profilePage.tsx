@@ -6,7 +6,7 @@ import { useProfile } from "../hooks/useProfile";
 import { ProfileHero, PersonalInfoCard, LifestylePreferences, ProfileCompletionCard, ResidenceCard, EditProfileDialog } from "./index";
 
 export default function ProfilePage() {
-  const { profileData, completion, loading, saving, error, refresh, updateProfile, updateAvatar } = useProfile();
+  const { profileData, loading, saving, error, refresh, updateProfile, updateAvatar } = useProfile();
   const [isEditOpen, setIsEditOpen] = useState(false);
 
   if (loading && !profileData) return <main className="grid min-h-64 place-items-center"><p className="text-sm text-muted-foreground">در حال دریافت اطلاعات پروفایل...</p></main>;

@@ -6,12 +6,12 @@ import { useState } from "react";
 
 import type { RoomBed, Roommate } from "../types/types";
 import { toPersianNumber } from "../../utils/room.utils";
+import Image from "next/image";
 
 export function StudentProfile({
   bed,
   roommate,
   selectedId,
-  onClose,
 }: {
   bed: RoomBed;
   roommate: Roommate | null;
@@ -67,7 +67,7 @@ if (!roommate) {
   return (
     <div className="mx-3 mb-2">
       {student.profileImage ? (
-        <img
+        <Image
           src={student.profileImage}
           alt={student.fullName}
           className="mx-auto mt-1 mb-3.5 h-[83px] w-[83px] rounded-[24px] border-4 border-[var(--surface)] object-cover shadow-[0_0_0_1px_var(--border),0_8px_18px_#213f4712]"

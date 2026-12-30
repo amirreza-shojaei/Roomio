@@ -10,6 +10,7 @@ import {
 
 import type { Bed, Configuration } from "../types/types";
 import { toPersianNumber } from "../../utils/room.utils";
+import Image from "next/image";
 
 function BedOption({
   bed,
@@ -54,7 +55,7 @@ function BedOption({
         }}
       >
         {bed.photo ? (
-          <img
+          <Image
             src={bed.photo}
             alt={bed.name || "تصویر تخت"}
             className="h-full w-full object-cover"

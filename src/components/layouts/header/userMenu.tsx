@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { ChevronDown, UserRound, LogOut } from "lucide-react";
 import { useAuthStore } from "@/src/features/auth/contexts/authContext";
+import Image from "next/image";
 
 export default function UserMenu() {
   const [open, setOpen] = useState(false);
@@ -48,7 +49,7 @@ export default function UserMenu() {
 
         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/15 text-primary font-bold">
           {user?.profile_image ? (
-            <img
+            <Image
               src={user.profile_image}
               alt={user?.first_name ?? "User"}
               className="h-full w-full object-cover"

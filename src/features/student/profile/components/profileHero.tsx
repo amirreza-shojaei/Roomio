@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { BadgeCheck, Camera, Mail, Pencil, UserRound } from "lucide-react";
+import { BadgeCheck, Camera, Mail, Pencil} from "lucide-react";
 
 import type { ProfileData } from "../types/profile.types";
+import Image from "next/image";
 
 interface ProfileHeroProps {
   profile: ProfileData;
@@ -44,7 +45,7 @@ export default function ProfileHero({
         <div className="relative shrink-0">
           
           {profile.avatar ? (
-            <img
+            <Image
               src={profile.avatar}
               alt={`تصویر ${profile.name}`}
               className="h-20 w-20 rounded-full border-4 border-card object-cover sm:h-24 sm:w-24"

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpLeft, BedDouble, CalendarDays, ChevronLeft, MapPin } from "lucide-react";
+import { ArrowDownLeft, ArrowUpLeft, BedDouble, CalendarDays, ChevronLeft } from "lucide-react";
 import type { TransferRequest } from "../types/request.types";
 import RequestStatusBadge from "./requestStatusBadge";
 

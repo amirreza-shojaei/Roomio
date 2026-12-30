@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { currentRoomApi } from "../api/currentRoomApi";
-import type { Bed } from "../../rooms/detail/types/types";
 import type {
   CurrentDialog,
   CurrentRoomInfo,

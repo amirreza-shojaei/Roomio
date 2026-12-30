@@ -1,6 +1,7 @@
 
 import { Users, X } from "lucide-react";
 import type { ChatMember } from "../types/chat.types";
+import Image from "next/image";
 
 type ChatMembersProps = {
   members: ChatMember[];
@@ -32,9 +33,9 @@ export default function ChatMembers({
 
       <aside
         className={`
-          fixed inset-y-0 right-0 z-50 flex w-[290px] flex-col
+          fixed inset-y-0 right-0 z-50 flex w-72.5 flex-col
           border-l border-border bg-card transition-transform
-          duration-200 lg:static lg:z-auto lg:w-[270px]
+          duration-200 lg:static lg:z-auto lg:w-67.5
           lg:translate-x-0
           ${isOpen ? "translate-x-0" : "translate-x-full"}
         `}
@@ -72,7 +73,7 @@ export default function ChatMembers({
             >
               <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
                 {member.avatarUrl ? (
-                  <img
+                  <Image
                     src={member.avatarUrl}
                     alt={member.fullName}
                     className="size-full object-cover"
