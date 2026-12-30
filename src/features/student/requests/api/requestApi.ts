@@ -33,7 +33,7 @@ export const requestApi = {
         })),
       );
     }
-
+    console.log(all)
     return all;
   },
 

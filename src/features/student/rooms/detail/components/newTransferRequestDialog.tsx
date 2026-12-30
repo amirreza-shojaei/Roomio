@@ -10,8 +10,10 @@ interface Props {
   bed: Bed | null;
   roomNumber: string;
   building: string;
+  loading?: boolean;
+  error?: string | null;
   onClose: () => void;
-  onSubmit: (description: string) => void;
+  onSubmit: (description: string) => Promise<void> | void;
 }
 
 export function NewTransferRequestDialog({
@@ -19,27 +21,38 @@ export function NewTransferRequestDialog({
   bed,
   roomNumber,
   building,
+  loading = false,
+  error,
   onClose,
   onSubmit,
 }: Props) {
   const [description, setDescription] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   if (!open || !bed) return null;
 
-  const handleSubmit = () => {
+  const isBusy = loading || submitting;
+
+  const handleSubmit = async () => {
     const value = description.trim();
+    if (!value || isBusy) return;
 
-    if (!value) return;
-
-    onSubmit(value);
-    setDescription("");
+    setSubmitting(true);
+    try {
+      await onSubmit(value);
+      setDescription("");
+    } catch {
+      // پیام خطا از طریق prop خطای hook نمایش داده می‌شود.
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div
       className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && !isBusy) onClose();
       }}
     >
       <section
@@ -53,7 +66,6 @@ export function NewTransferRequestDialog({
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <ArrowLeftRight size={20} />
             </span>
-
             <div>
               <h2
                 id="transfer-dialog-title"
@@ -61,7 +73,6 @@ export function NewTransferRequestDialog({
               >
                 ثبت درخواست جابه‌جایی
               </h2>
-
               <p className="mt-1 text-xs text-muted-foreground">
                 اطلاعات درخواست خود را تکمیل کن.
               </p>
@@ -71,8 +82,9 @@ export function NewTransferRequestDialog({
           <button
             type="button"
             onClick={onClose}
+            disabled={isBusy}
             aria-label="بستن"
-            className="rounded-lg p-2 text-muted-foreground transition hover:bg-card-secondary"
+            className="rounded-lg p-2 text-muted-foreground transition hover:bg-card-secondary disabled:opacity-50"
           >
             <X size={19} />
           </button>
@@ -84,15 +96,12 @@ export function NewTransferRequestDialog({
               <BedDouble size={16} />
               تخت انتخاب‌شده
             </div>
-
             <p className="font-bold text-foreground">
               {building}، اتاق {roomNumber}
             </p>
-
             <p className="mt-2 text-sm text-muted-foreground">
-              تخت شماره {bed.id}
+              تخت شماره {bed.bed_number}
             </p>
-
             <span
               className={`mt-3 inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold ${
                 bed.status === "available"
@@ -100,9 +109,7 @@ export function NewTransferRequestDialog({
                   : "bg-blue-500/10 text-blue-600"
               }`}
             >
-              {bed.status === "available"
-                ? "تخت خالی"
-                : "تخت اشغال‌شده"}
+              {bed.status === "available" ? "تخت خالی" : "تخت دارای ساکن"}
             </span>
           </div>
 
@@ -111,9 +118,8 @@ export function NewTransferRequestDialog({
               htmlFor="transfer-description"
               className="mb-2 block text-sm font-bold text-foreground"
             >
-              توضیحات درخواست
+              دلیل درخواست
             </label>
-
             <textarea
               id="transfer-description"
               value={description}
@@ -121,9 +127,9 @@ export function NewTransferRequestDialog({
               placeholder="دلیل درخواست جابه‌جایی خود را بنویسید..."
               rows={4}
               maxLength={500}
-              className="w-full resize-none rounded-xl border border-border bg-background p-3 text-sm leading-7 text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
+              disabled={isBusy}
+              className="w-full resize-none rounded-xl border border-border bg-background p-3 text-sm leading-7 text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary disabled:opacity-60"
             />
-
             <p className="mt-1 text-left text-xs text-muted-foreground">
               {description.length.toLocaleString("fa-IR")} / ۵۰۰
             </p>
@@ -135,23 +141,29 @@ export function NewTransferRequestDialog({
               : "ابتدا درخواست برای دانشجوی ساکن ارسال می‌شود و در صورت موافقت او، برای بررسی نهایی به مدیریت می‌رود."}
           </div>
 
+          {error && (
+            <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-xs leading-6 text-destructive">
+              {error}
+            </p>
+          )}
+
           <div className="flex gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-card-secondary"
+              disabled={isBusy}
+              className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-card-secondary disabled:opacity-50"
             >
               انصراف
             </button>
-
             <button
               type="button"
-              disabled={!description.trim()}
-              onClick={handleSubmit}
+              disabled={!description.trim() || isBusy}
+              onClick={() => void handleSubmit()}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send size={16} />
-              ثبت درخواست
+              {isBusy ? "در حال ارسال..." : "ثبت درخواست"}
             </button>
           </div>
         </div>

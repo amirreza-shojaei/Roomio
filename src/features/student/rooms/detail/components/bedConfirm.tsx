@@ -1,5 +1,6 @@
 import { Bed as BedIcon, Check } from "lucide-react";
-import type { Bed } from "../types/types";
+
+import type { RoomBed } from "../types/types";
 import { toPersianNumber } from "../../utils/room.utils";
 
 export function BedConfirm({
@@ -7,43 +8,77 @@ export function BedConfirm({
   selectedId,
   bunk,
   reserved,
+  loading,
+  error,
+  roomNumber,
+  building,
+  floor,
   onConfirm,
 }: {
-  bed: Bed;
+  bed: RoomBed;
   selectedId: number;
   bunk: boolean;
   reserved: boolean;
+  loading: boolean;
+  error: string | null;
+  roomNumber: string;
+  building: string;
+  floor: number;
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const isAvailable = bed.status === "available";
+  const isBusy = loading || reserved;
+
   return (
     <>
       <span className="mx-auto mt-2.5 mb-4.75 grid h-17 w-17 place-items-center rounded-[19px] bg-(--primary-soft) text-primary">
         <BedIcon size={30} />
       </span>
+
       <h2 id="room-dialog-title" className="my-1.5 text-[20px]">
-        این‌جا، شروع تجربه جدید توست
+        تأیید درخواست رزرو تخت
       </h2>
+
       <p className="mb-5 text-[11px] text-(--text-2)">
-        تأیید درخواست تخت شماره {toPersianNumber(selectedId)}، اتاق ۲۰۴
+        تخت شماره {toPersianNumber(bed.bed_number)}، اتاق{" "}
+        {toPersianNumber(roomNumber)}
       </p>
 
       <div className="grid gap-2 rounded-[10px] bg-(--surface-2) p-4 text-[11px] text-(--text-2)">
-        <span>ساختمان شماره ۲ · طبقه دوم</span>
+        <span>{building}</span>
+        <span>طبقه {toPersianNumber(floor)}</span>
         <span>
-          تخت {bunk ? (selectedId % 2 ? "دوطبقه، پایین" : "دوطبقه، بالا") : "یک‌نفره"}
+          {bunk
+            ? selectedId % 2
+              ? "دوطبقه، پایین"
+              : "دوطبقه، بالا"
+            : "یک‌نفره"}
         </span>
       </div>
 
       <p className="my-4.5 text-[10px] leading-loose text-(--muted)">
-        این یک پیش‌نمایش است؛ درخواست فقط در همین جلسه نمایش داده می‌شود و برای مدیریت ارسال نمی‌شود.
+        پس از ثبت درخواست، رزرو برای بررسی مدیریت ارسال می‌شود و تا زمان تأیید
+        مدیریت، قطعی نخواهد بود.
       </p>
 
+      {error && (
+        <p role="alert" className="mb-3 rounded-lg bg-destructive/10 p-3 text-xs leading-6 text-destructive">
+          {error}
+        </p>
+      )}
+
       <button
+        type="button"
+        disabled={!isAvailable || isBusy}
         onClick={onConfirm}
-        className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-primary py-3 text-[11px] text-white"
+        className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-primary py-3 text-[11px] text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {reserved ? "قبلاً ثبت شده" : "تأیید انتخاب در پیش‌نمایش"}
+        {loading
+          ? "در حال ثبت درخواست..."
+          : reserved
+            ? "درخواست ثبت شده است"
+            : "تأیید و ثبت درخواست رزرو"}
         <Check size={17} />
       </button>
     </>

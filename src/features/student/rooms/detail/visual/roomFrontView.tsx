@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import type { Bed, Configuration } from "./floorPlan";
+import type { Bed, Configuration } from "../types/types";
 import "../style/visualization.css";
 
 type Position = "back-left" | "back-right" | "front-left" | "front-right";
