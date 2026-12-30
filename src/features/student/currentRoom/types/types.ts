@@ -275,3 +275,12 @@ export type ReviewCreateResponse = {
     [key: string]: unknown;
   };
 };
+export type RoommateBed = {
+  id: number;
+  status: "occupied";
+  label: string;
+  name: string;
+  major: string;
+  photo: string;
+  color: string;
+};

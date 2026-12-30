@@ -37,7 +37,6 @@ export function RoomFacts({
           : "ثبت نشده",
     },
   ];
-console.log(room)
   return (
     <div className="my-[18px] grid grid-cols-4 rounded-[13px] border border-border bg-card px-0 py-[17px] shadow-(--shadow) max-[1020px]:grid-cols-2 max-[1020px]:gap-y-[18px]">
       {facts.map(({ icon: Icon, label, value }, index) => (

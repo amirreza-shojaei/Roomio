@@ -16,6 +16,7 @@ import type {
   ReceivedReviewRaw,
   Roommate,
   RoommateReview,
+   RoommateBed
 } from "../types/types";
 import { toPersianNumber } from "../../rooms/utils/room.utils";
 
@@ -145,13 +146,13 @@ const mapRoommate = (raw: RawRoommate): Roommate => {
   };
 };
 
-const roommateToBed = (r: Roommate): Bed => ({
+const roommateToBed = (r: Roommate): RoommateBed => ({
   id: r.id,
   status: "occupied",
   label: r.bed,
   name: r.name,
   major: r.major,
-  photo: r.photo ,
+  photo: r.photo,
   color: "#7195c1",
 });
 
@@ -362,11 +363,10 @@ export function useMyRoom() {
     [data],
   );
 
-  const selectedBed: Bed | null = useMemo(() => {
-    if (!dialog || !("roommate" in dialog)) return null;
-    return roommateToBed(dialog.roommate);
-  }, [dialog]);
-
+const selectedBed: RoommateBed | null = useMemo(() => {
+  if (!dialog || !("roommate" in dialog)) return null;
+  return roommateToBed(dialog.roommate);
+}, [dialog]);
   const stats = useMemo(
     () => ({
       totalRoommates: roommates.length,
