@@ -37,14 +37,14 @@ export function QuickActions({
     .join(" · ") || "گفتگوی اتاق";
 
   return (
-    <aside className="flex flex-col rounded-[13px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] max-[1120px]:grid max-[1120px]:grid-cols-3 max-[1120px]:gap-2 max-[720px]:grid-cols-1">
+    <aside className="flex flex-col rounded-[13px] border border-border bg-[var(--surface)] p-4 shadow-[var(--shadow)] max-[1120px]:grid max-[1120px]:grid-cols-3 max-[1120px]:gap-2 max-[720px]:grid-cols-1">
       <div className="mb-1.5 flex min-h-0 items-center gap-2.5 border-b border-[var(--border)] pb-3.5 max-[1120px]:col-span-full max-[720px]:col-span-auto">
         <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-[var(--primary-soft)] text-[var(--primary)]">
           <Star size={18} />
         </span>
         <div>
-          <h2 className="mb-0.5 text-[13px]">دسترسی سریع</h2>
-          <p className="m-0 text-[8px] text-[var(--muted)]">
+          <h2 className="mb-0.5 text-md">دسترسی سریع</h2>
+          <p className="m-0 text-xs text-[var(--muted)]">
             کارهای مربوط به اتاق شما
           </p>
         </div>
@@ -59,8 +59,8 @@ export function QuickActions({
             <MessageCircle size={19} />
           </span>
           <div className="flex-1">
-            <strong className="block text-[9px]">گفتگوی خصوصی اتاق</strong>
-            <small className="mt-[3px] block text-[7px] text-[var(--muted)]">
+            <strong className="block text-sm">گفتگوی خصوصی اتاق</strong>
+            <small className="mt-[3px] block text-xs text-[var(--muted)]">
               {chatSubtitle}
             </small>
           </div>
@@ -81,8 +81,8 @@ export function QuickActions({
           <Star size={19} />
         </span>
         <div className="flex-1">
-          <strong className="block text-[9px]">امتیاز به اتاق</strong>
-          <small className="mt-[3px] block text-[7px] text-[var(--muted)]">
+          <strong className="block text-sm">امتیاز به اتاق</strong>
+          <small className="mt-[3px] block text-xs text-[var(--muted)]">
             تجربه اقامت خود را ثبت کنید
           </small>
         </div>
@@ -98,8 +98,8 @@ export function QuickActions({
             <ArrowLeftRight size={19} />
           </span>
           <div className="flex-1">
-            <strong className="block text-[9px]">درخواست جابجایی</strong>
-            <small className="mt-[3px] block text-[7px] text-[var(--muted)]">
+            <strong className="block text-sm">درخواست جابجایی</strong>
+            <small className="mt-[3px] block text-xs text-[var(--muted)]">
               تغییر اتاق یا تخت
             </small>
           </div>
@@ -110,7 +110,7 @@ export function QuickActions({
       <div className="mt-auto flex items-center gap-2 rounded-[10px] bg-[var(--surface-2)] p-3 text-[var(--primary)] max-[1120px]:col-span-full max-[720px]:col-span-auto">
         <Calendar size={17} />
         <div className="flex-1">
-          <span className="block text-[7px] text-[var(--muted)]">شروع اقامت</span>
+          <span className="block text-xs text-[var(--muted)]">شروع اقامت</span>
           <strong className="mt-0.5 block text-[9px] text-[var(--text)]">
             {info.staySince || "—"}
           </strong>

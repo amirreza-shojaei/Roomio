@@ -32,20 +32,20 @@ export function BedConfirm({
 
   return (
     <>
-      <span className="mx-auto mt-2.5 mb-4.75 grid h-17 w-17 place-items-center rounded-[19px] bg-(--primary-soft) text-primary">
+      <span className="mx-auto mt-2.5 mb-[19px] grid h-17 w-17 place-items-center rounded-[19px] bg-[var(--primary-soft)] text-primary">
         <BedIcon size={30} />
       </span>
 
-      <h2 id="room-dialog-title" className="my-1.5 text-[20px]">
+      <h2 id="room-dialog-title" className="my-1.5 text-xl">
         تأیید درخواست رزرو تخت
       </h2>
 
-      <p className="mb-5 text-[11px] text-(--text-2)">
+      <p className="mb-5 text-sm text-[var(--text-2)]">
         تخت شماره {toPersianNumber(bed.bed_number)}، اتاق{" "}
         {toPersianNumber(roomNumber)}
       </p>
 
-      <div className="grid gap-2 rounded-[10px] bg-(--surface-2) p-4 text-[11px] text-(--text-2)">
+      <div className="grid gap-2 rounded-[10px] bg-[var(--surface-2)] p-4 text-sm text-[var(--text-2)]">
         <span>{building}</span>
         <span>طبقه {toPersianNumber(floor)}</span>
         <span>
@@ -57,7 +57,7 @@ export function BedConfirm({
         </span>
       </div>
 
-      <p className="my-4.5 text-[10px] leading-loose text-(--muted)">
+      <p className="my-[18px] text-xs leading-loose text-[var(--muted)]">
         پس از ثبت درخواست، رزرو برای بررسی مدیریت ارسال می‌شود و تا زمان تأیید
         مدیریت، قطعی نخواهد بود.
       </p>
@@ -72,7 +72,7 @@ export function BedConfirm({
         type="button"
         disabled={!isAvailable || isBusy}
         onClick={onConfirm}
-        className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-primary py-3 text-[11px] text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-primary py-3 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading
           ? "در حال ثبت درخواست..."

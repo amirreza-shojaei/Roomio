@@ -38,28 +38,28 @@ export function RoomViewer({
           </span>
 
           <div>
-            <h2 className="mb-1 text-[12px] font-bold max-[1200px]:text-[10px]">
+            <h2 className="mb-1 text-sm font-bold max-[1200px]:text-xs">
               پلان اتاق و جانمایی تخت‌ها
             </h2>
 
-            <p className="m-0 text-[8px] text-[var(--muted)]">
+            <p className="m-0 text-xs text-[var(--muted)]">
               برای مشاهده وضعیت تخت‌ها روی آن‌ها کلیک کن.
             </p>
           </div>
         </div>
 
-        <span className="flex items-center gap-[5px] whitespace-nowrap text-[8px] text-[var(--text-2)] max-[1200px]:hidden">
+        <span className="flex items-center gap-[5px] whitespace-nowrap text-xs text-[var(--text-2)] max-[1200px]:hidden">
           <i className="h-[5px] w-[5px] rounded-full bg-[#65a78e]" />
           نمای تعاملی
         </span>
       </div>
 
       <div className="relative isolate h-[425px] overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#fcfbf7_0%,#f3f2ed_67%,#eeeee8_100%)] dark:bg-[radial-gradient(ellipse_at_50%_40%,#e4e5dc_0%,#cccec6_100%)] max-[1200px]:h-[385px] max-[580px]:h-[350px]">
-        <div className="absolute right-[17px] top-4 z-[1] flex items-center gap-[7px] rounded-lg border border-white bg-white/70 px-2.5 py-[7px] text-[9px] text-[#4d635d] backdrop-blur max-[580px]:right-2.5 max-[580px]:top-2.5 max-[580px]:text-[8px]">
+        <div className="absolute right-[17px] top-4 z-[1] flex items-center gap-[7px] rounded-lg border border-white bg-white/70 px-2.5 py-[7px] text-xs text-[#4d635d] backdrop-blur max-[580px]:right-2.5 max-[580px]:top-2.5 max-[580px]:text-xs">
           <span className="h-[5px] w-[5px] rounded-full bg-[#5d8a77]" />
           اتاق {toPersianNumber(roomNumber)}
           {area !== null && (
-            <b className="border-r border-[#d9dfd6] pr-[7px] text-[8px] font-normal text-[#8a958d]">
+            <b className="border-r border-[#d9dfd6] pr-[7px] text-xs font-normal text-[#8a958d]">
               {toPersianNumber(area)} مترمربع
             </b>
           )}
@@ -115,7 +115,7 @@ export function RoomViewer({
           </button>
         </div>
 
-        <span className="pointer-events-none absolute bottom-[13px] left-0 right-0 text-center text-[8px] text-[var(--muted)]">
+        <span className="pointer-events-none absolute bottom-[13px] left-0 right-0 text-center text-xs text-[var(--muted)]">
           {config.bunk
             ? "بالا و پایین هر تخت، جداگانه قابل انتخاب است."
             : "روی تخت یا تصویر ساکن کلیک کنید."}
@@ -126,7 +126,7 @@ export function RoomViewer({
         {Object.values(statusInfo).map((status) => (
           <span
             key={status.label}
-            className="flex items-center gap-1.5 text-[8px] text-[var(--text-2)]"
+            className="flex items-center gap-1.5 text-xs text-[var(--text-2)]"
           >
             <i
               className="h-[7px] w-[7px] rounded-[3px]"

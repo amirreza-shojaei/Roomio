@@ -136,7 +136,7 @@ export function RoomAbout({
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`relative border-0 bg-transparent py-[17px] text-[10px] max-[580px]:text-[9px] ${
+            className={`relative border-0 bg-transparent py-[17px] text-xs max-[580px]:text-xs ${
               tab === id
                 ? "font-semibold text-[var(--primary)] after:absolute after:bottom-[-1px] after:left-0 after:right-0 after:h-0.5 after:rounded-sm after:bg-[var(--primary)]"
                 : "text-[var(--muted)]"
@@ -149,9 +149,9 @@ export function RoomAbout({
 
       {tab === "rules" ? (
         <div className="p-[20px_22px] max-[580px]:p-[18px_16px]">
-          <h3 className="mb-2.5 text-[12px]">قوانین اقامت این اتاق / بلوک</h3>
+          <h3 className="mb-2.5 text-sm">قوانین اقامت این اتاق / بلوک</h3>
           {rules.length === 0 ? (
-            <p className="m-0 text-[9px] leading-[2] text-[var(--muted)]">
+            <p className="m-0 text-xs leading-[2] text-[var(--muted)]">
               قانون خاصی از سمت مجموعه برای این اتاق ثبت نشده است.
             </p>
           ) : (
@@ -159,7 +159,7 @@ export function RoomAbout({
               {rules.map((rule, idx) => (
                 <li
                   key={`${idx}-${rule.slice(0, 24)}`}
-                  className="flex items-start gap-2 text-[9px] leading-[1.9] text-[var(--text-2)]"
+                  className="flex items-start gap-2 text-xs leading-[1.9] text-[var(--text-2)]"
                 >
                   <CheckCircle2
                     size={15}
@@ -173,9 +173,9 @@ export function RoomAbout({
         </div>
       ) : tab === "facilities" ? (
         <div className="p-[20px_22px] max-[580px]:p-[18px_16px]">
-          <h3 className="mb-2.5 text-[12px]">امکانات و تجهیزات اتاق</h3>
+          <h3 className="mb-2.5 text-sm">امکانات و تجهیزات اتاق</h3>
           {amenityItems.length === 0 ? (
-            <p className="m-0 text-[9px] leading-[2] text-[var(--muted)]">
+            <p className="m-0 text-xs leading-[2] text-[var(--muted)]">
               امکانات ثبت‌شده‌ای برای این اتاق وجود ندارد.
             </p>
           ) : (
@@ -191,11 +191,11 @@ export function RoomAbout({
                       <Icon size={16} />
                     </span>
                     <div className="min-w-0">
-                      <strong className="block text-[9px] text-[var(--text)]">
+                      <strong className="block text-xs text-[var(--text)]">
                         {item.name}
                       </strong>
                       {item.description ? (
-                        <small className="mt-0.5 block text-[7px] leading-[1.7] text-[var(--muted)]">
+                        <small className="mt-0.5 block text-xs leading-[1.7] text-[var(--muted)]">
                           {item.description}
                         </small>
                       ) : null}
@@ -208,11 +208,11 @@ export function RoomAbout({
         </div>
       ) : (
         <div className="p-[20px_22px] max-[580px]:p-[18px_16px]">
-          <h3 className="mb-2.5 text-[12px]">درباره این اتاق</h3>
+          <h3 className="mb-2.5 text-sm">درباره این اتاق</h3>
           {locationHint ? (
-            <p className="mb-2 text-[8px] text-[var(--muted)]">{locationHint}</p>
+            <p className="mb-2 text-xs text-[var(--muted)]">{locationHint}</p>
           ) : null}
-          <p className="m-0 text-[9px] leading-[2] text-[var(--text-2)]">
+          <p className="m-0 text-xs leading-[2] text-[var(--text-2)]">
             {description}
           </p>
 
@@ -223,7 +223,7 @@ export function RoomAbout({
                 return (
                   <span
                     key={`ov-${item.id ?? ""}-${item.name}`}
-                    className="flex items-center gap-[7px] text-[9px] text-[var(--text-2)]"
+                    className="flex items-center gap-[7px] text-xs text-[var(--text-2)]"
                   >
                     <Icon size={18} className="shrink-0 text-[#699488]" />
                     {item.name}
@@ -235,10 +235,10 @@ export function RoomAbout({
 
           <div className="grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-3.5 max-[580px]:grid-cols-1 max-[580px]:gap-3">
             <div>
-              <h4 className="mb-1.5 flex items-center gap-1 text-[9px] font-semibold text-[var(--text-2)]">
+              <h4 className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-[var(--text-2)]">
                 <CheckCircle2 size={15} className="text-[#73a38b]" /> خلاصه اتاق
               </h4>
-              <p className="m-0 text-[8px] leading-[1.8] text-[var(--muted)]">
+              <p className="m-0 text-xs leading-[1.8] text-[var(--muted)]">
                 {[
                   info.capacity > 0 ? `ظرفیت ${info.capacity} نفر` : null,
                   info.area > 0 ? `مساحت ${info.area} متر` : null,
@@ -254,10 +254,10 @@ export function RoomAbout({
               </p>
             </div>
             <div>
-              <h4 className="mb-1.5 flex items-center gap-1 text-[9px] font-semibold text-[var(--text-2)]">
+              <h4 className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-[var(--text-2)]">
                 <Eye size={15} className="text-[#bb9f77]" /> امتیاز منتشرشده
               </h4>
-              <p className="m-0 text-[8px] leading-[1.8] text-[var(--muted)]">
+              <p className="m-0 text-xs leading-[1.8] text-[var(--muted)]">
                 {info.ratingCount > 0
                   ? `میانگین ${info.averageRating} از ۵ بر اساس ${info.ratingCount} نظر منتشرشده`
                   : "هنوز نظر منتشرشده‌ای برای این اتاق ثبت نشده است."}

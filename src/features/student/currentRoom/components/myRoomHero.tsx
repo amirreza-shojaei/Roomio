@@ -13,20 +13,20 @@ export function MyRoomHero({ info }: { info: CurrentRoomInfo }) {
         className="pointer-events-none absolute -right-12 -top-16 size-45 rounded-full border-[28px] border-primary/5"
       />
       <div className="relative z-[1]">
-        <span className="flex items-center gap-1.5 text-[9px] font-semibold text-[var(--primary)]">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)]">
           <i className="h-1.5 w-1.5 rounded-full bg-[var(--success)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--success)_10%,transparent)]" />
           اقامت شما تأیید شده است
         </span>
-        <h1 className="my-2 flex items-center gap-[11px] text-[25px] font-extrabold text-[var(--navy,#223e48)] dark:text-[var(--navy,#dbe9e5)]">
+        <h1 className="my-2 flex items-center gap-[11px] text-2xl font-extrabold text-[var(--navy,#223e48)] dark:text-[var(--navy,#dbe9e5)]">
           اتاق من
           {info.roomNumber ? (
-            <small className="border-r border-[var(--border)] pr-[11px] text-[13px] font-medium text-[var(--text-2)]">
+            <small className="border-r border-[var(--border)] pr-[11px] text-sm font-medium text-[var(--text-2)]">
               اتاق {info.roomNumber}
             </small>
           ) : null}
         </h1>
         {locationParts.length > 0 ? (
-          <p className="m-0 flex items-center gap-1.5 text-[10px] text-[var(--text-2)]">
+          <p className="m-0 flex items-center gap-1.5 text-xs text-[var(--text-2)]">
             <Building2 size={15} /> {locationParts.join(" · ")}
           </p>
         ) : null}
@@ -37,15 +37,15 @@ export function MyRoomHero({ info }: { info: CurrentRoomInfo }) {
           <BedIcon size={21} />
         </span>
         <div className="flex-1">
-          <small className="block text-[8px] text-[var(--muted)]">
+          <small className="block text-xs text-[var(--muted)]">
             تخت فعلی شما
           </small>
-          <strong className="mt-[3px] block text-[11px]">
+          <strong className="mt-[3px] block text-sm">
             {info.ownBed || "—"}
           </strong>
         </div>
         {info.ownBedNote ? (
-          <b className="flex items-center gap-[3px] rounded-[7px] bg-[color-mix(in_srgb,var(--success)_9%,transparent)] px-[7px] py-[5px] text-[8px] text-[var(--success)]">
+          <b className="flex items-center gap-[3px] rounded-[7px] bg-[color-mix(in_srgb,var(--success)_9%,transparent)] px-[7px] py-[5px] text-xs text-[var(--success)]">
             <CheckCircle2 size={14} /> {info.ownBedNote}
           </b>
         ) : null}

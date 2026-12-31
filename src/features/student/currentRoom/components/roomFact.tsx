@@ -1,12 +1,13 @@
 import { Building2, DoorClosed, Users, Grid3x3 } from "lucide-react";
- type Configuration = {
+
+type Configuration = {
   id: string;
   label: string;
   capacity: number;
   area: number;
 };
 
- type RoomMeta = {
+type RoomMeta = {
   number: string;
   building: string;
   floor: string;
@@ -18,15 +19,20 @@ import { Building2, DoorClosed, Users, Grid3x3 } from "lucide-react";
   updatedAt: string;
 };
 
- function toPersianNumber(value: number | string): string {
+function toPersianNumber(value: number | string): string {
   return String(value).replace(
     /\d/g,
     (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]
   );
 }
 
-
-export function RoomFacts({ config, meta }: { config: Configuration; meta: RoomMeta }) {
+export function RoomFacts({
+  config,
+  meta,
+}: {
+  config: Configuration;
+  meta: RoomMeta;
+}) {
   const facts = [
     { icon: Building2, label: "ساختمان", value: meta.building },
     { icon: DoorClosed, label: "موقعیت اتاق", value: `${meta.floor} · ${meta.side}` },
@@ -43,12 +49,12 @@ export function RoomFacts({ config, meta }: { config: Configuration; meta: RoomM
             i === facts.length - 1 ? "border-l-0" : ""
           } max-[1020px]:[&:nth-child(2)]:border-l-0`}
         >
-          <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-[10px] bg-(--surface-2) text-[#718780] max-[580px]:h-[30px] max-[580px]:w-[30px]">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-(--surface-2) text-[#718780] max-[580px]:h-[30px] max-[580px]:w-[30px]">
             <Icon size={21} />
           </span>
           <div>
-            <span className="mb-[3px] block text-[8px] text-(--muted)">{label}</span>
-            <strong className="block text-[10px] font-semibold max-[580px]:text-[8px]">
+            <span className="mb-[3px] block text-xs text-(--muted)">{label}</span>
+            <strong className="block text-xs font-semibold max-[580px]:text-xs">
               {value}
             </strong>
           </div>

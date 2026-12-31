@@ -34,15 +34,15 @@ if (!roommate) {
   if (bed.status !== "occupied" || !student) {
     return (
       <>
-        <span className="mx-auto mt-2.5 mb-[19px] grid h-[68px] w-[68px] place-items-center rounded-[19px] bg-(--primary-soft) text-primary">
+        <span className="mx-auto mt-2.5 mb-[19px] grid h-[68px] w-[68px] place-items-center rounded-[19px] bg-[var(--primary-soft)] text-primary">
           <User size={30} />
         </span>
 
-        <h2 id="room-dialog-title" className="mb-1.5 text-center text-[20px]">
+        <h2 id="room-dialog-title" className="mb-1.5 text-center text-xl">
           تخت شماره {toPersianNumber(selectedId)}
         </h2>
 
-        <p className="mb-5 text-center text-[11px] text-(--text-2)">
+        <p className="mb-5 text-center text-sm text-[var(--text-2)]">
           اطلاعات دانشجویی برای این تخت در دسترس نیست.
         </p>
       </>
@@ -83,55 +83,55 @@ if (!roommate) {
         </span>
       )}
 
-      <span className="block text-center text-[9px] text-[var(--muted)]">
+      <span className="block text-center text-xs text-[var(--muted)]">
         ساکن تخت شماره {toPersianNumber(bed.bed_number)}
       </span>
 
-      <h2 id="room-dialog-title" className="my-1.5 text-center text-[20px]">
+      <h2 id="room-dialog-title" className="my-1.5 text-center text-xl">
         {student.fullName}
       </h2>
 
-      <p className="mb-5 text-center text-[11px] text-[var(--text-2)]">
+      <p className="mb-5 text-center text-sm text-[var(--text-2)]">
         {student.major || "رشته تحصیلی ثبت نشده"}
         {student.degree ? ` · ${student.degree}` : ""}
       </p>
 
       {student.compatibilityPercent !== null && (
         <div className="flex items-center justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] p-[13px] text-right">
-          <span className="text-[11px]">
+          <span className="text-sm">
             میزان سازگاری
-            <small className="mt-1 block text-[8px] text-[var(--muted)]">
+            <small className="mt-1 block text-xs text-[var(--muted)]">
               بر اساس اطلاعات ثبت‌شده
             </small>
           </span>
 
-          <strong className="text-[24px] text-[var(--primary)]">
+          <strong className="text-2xl text-[var(--primary)]">
             {toPersianNumber(student.compatibilityPercent)}٪
           </strong>
         </div>
       )}
 
       {roommate?.compatibilityReason && (
-        <p className="my-3 text-[9px] leading-[2] text-[var(--text-2)]">
+        <p className="my-3 text-xs leading-[2] text-[var(--text-2)]">
           {roommate.compatibilityReason}
         </p>
       )}
 
       {roommate?.description && (
         <section className="mt-[18px] rounded-[12px] border border-[var(--border)] p-[15px] text-right">
-          <h3 className="mb-2.5 flex items-center gap-1.5 text-[11px]">
+          <h3 className="mb-2.5 flex items-center gap-1.5 text-sm">
             <User size={15} className="text-[var(--primary)]" />
             کمی درباره من
           </h3>
 
-          <p className="m-0 text-[10px] leading-[2] text-[var(--text-2)]">
+          <p className="m-0 text-xs leading-[2] text-[var(--text-2)]">
             {roommate.description}
           </p>
         </section>
       )}
 
       <section className="mt-[18px] rounded-[12px] border border-[var(--border)] p-[15px] text-right">
-        <h3 className="mb-2.5 flex items-center gap-1.5 text-[11px]">
+        <h3 className="mb-2.5 flex items-center gap-1.5 text-sm">
           <Clock size={15} className="text-[var(--primary)]" />
           سبک زندگی و عادت‌ها
         </h3>
@@ -141,7 +141,7 @@ if (!roommate) {
             {lifestyleItems.map(([label, value]) => (
               <div
                 key={label}
-                className="flex justify-between gap-2 border-b border-[var(--border)] py-2 text-[9px]"
+                className="flex justify-between gap-2 border-b border-[var(--border)] py-2 text-xs"
               >
                 <dt className="text-[var(--muted)]">{label}</dt>
                 <dd className="m-0 text-[var(--text-2)]">{value}</dd>
@@ -149,19 +149,19 @@ if (!roommate) {
             ))}
           </dl>
         ) : (
-          <p className="text-[9px] text-[var(--muted)]">
+          <p className="text-xs text-[var(--muted)]">
             اطلاعات سبک زندگی ثبت نشده است.
           </p>
         )}
 
         {sensitivities.length > 0 && (
           <div className="mt-4">
-            <h4 className="mb-2 text-[10px]">حساسیت‌ها</h4>
+            <h4 className="mb-2 text-xs">حساسیت‌ها</h4>
             <div className="flex flex-wrap gap-1.5">
               {sensitivities.map((item) => (
                 <span
                   key={item}
-                  className="rounded-[7px] bg-[var(--surface-2)] px-2.5 py-[5px] text-[9px]"
+                  className="rounded-[7px] bg-[var(--surface-2)] px-2.5 py-[5px] text-xs"
                 >
                   {item}
                 </span>
@@ -172,7 +172,7 @@ if (!roommate) {
 
         {interests.length > 0 && (
           <div className="mt-4">
-            <h4 className="mb-2 flex items-center gap-1.5 text-[10px]">
+            <h4 className="mb-2 flex items-center gap-1.5 text-xs">
               <Star size={14} className="text-[var(--primary)]" />
               علایق
             </h4>
@@ -181,7 +181,7 @@ if (!roommate) {
               {interests.map((interest) => (
                 <span
                   key={interest}
-                  className="rounded-[7px] bg-[var(--primary-soft)] px-2.5 py-[5px] text-[9px] text-[var(--primary)]"
+                  className="rounded-[7px] bg-[var(--primary-soft)] px-2.5 py-[5px] text-xs text-[var(--primary)]"
                 >
                   {interest}
                 </span>
@@ -191,7 +191,7 @@ if (!roommate) {
         )}
 
         {fullProfile && (
-          <div className="mt-4 space-y-2 text-[9px] text-[var(--text-2)]">
+          <div className="mt-4 space-y-2 text-xs text-[var(--text-2)]">
             {roommate.studentNumber && (
               <p>شماره دانشجویی: {roommate.studentNumber}</p>
             )}
@@ -205,9 +205,9 @@ if (!roommate) {
 
       {roommate?.reviewStats && (
         <div className="mt-[18px] rounded-[12px] bg-[var(--surface-2)] p-[15px] text-right">
-          <h3 className="flex items-center justify-between text-[11px]">
+          <h3 className="flex items-center justify-between text-sm">
             امتیاز نظرات دانشجو
-            <span className="text-[10px] text-[#b2915c]">
+            <span className="text-xs text-[#b2915c]">
               {toPersianNumber(
                 roommate.reviewStats.averageRating.toFixed(1),
               )}{" "}
@@ -215,7 +215,7 @@ if (!roommate) {
             </span>
           </h3>
 
-          <p className="text-[9px] text-[var(--muted)]">
+          <p className="text-xs text-[var(--muted)]">
             {toPersianNumber(roommate.reviewStats.totalReviews)} نظر ثبت‌شده
           </p>
         </div>
@@ -224,7 +224,7 @@ if (!roommate) {
       <button
         type="button"
         onClick={() => setFullProfile((previous) => !previous)}
-        className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--primary)] py-3 text-[11px] text-white"
+        className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--primary)] py-3 text-sm text-white"
       >
         {fullProfile ? "نمایش خلاصه پروفایل" : "مشاهده اطلاعات بیشتر"}
         <ArrowLeft size={16} />

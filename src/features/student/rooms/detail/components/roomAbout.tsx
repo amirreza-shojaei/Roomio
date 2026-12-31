@@ -48,11 +48,11 @@ export function RoomAbout({
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`relative border-0 bg-transparent py-[17px] text-[10px] max-[580px]:text-[9px] ${
-              tab === id
-                ? "font-semibold text-[var(--primary)] after:absolute after:bottom-[-1px] after:left-0 after:right-0 after:h-0.5 after:rounded-sm after:bg-[var(--primary)]"
-                : "text-[var(--muted)]"
-            }`}
+            className={`relative border-0 bg-transparent py-[17px] text-xs max-[580px]:text-xs ${
+ tab === id
+ ? "font-semibold text-[var(--primary)] after:absolute after:bottom-[-1px] after:left-0 after:right-0 after:h-0.5 after:rounded-sm after:bg-[var(--primary)]"
+ : "text-[var(--muted)]"
+ }`}
           >
             {label}
           </button>
@@ -62,28 +62,28 @@ export function RoomAbout({
       <div className="p-[20px_22px] max-[580px]:p-[18px_16px]">
         {tab === "rules" ? (
           <>
-            <h3 className="mb-3 text-[12px]">قوانین اقامت</h3>
+            <h3 className="mb-3 text-sm">قوانین اقامت</h3>
 
             {room.accommodation_rules.length > 0 ? (
-              <ul className="m-0 list-disc space-y-2 pr-5 text-[9px] leading-[2] text-[var(--text-2)]">
+              <ul className="m-0 list-disc space-y-2 pr-5 text-xs leading-[2] text-[var(--text-2)]">
                 {room.accommodation_rules.map((rule, index) => (
                   <li key={`${index}-${rule}`}>{rule}</li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[9px] text-[var(--muted)]">
+              <p className="text-xs text-[var(--muted)]">
                 قانونی برای این اتاق ثبت نشده است.
               </p>
             )}
           </>
         ) : (
           <>
-            <h3 className="mb-2.5 text-[12px]">
+            <h3 className="mb-2.5 text-sm">
               {tab === "overview" ? "درباره این اتاق" : "امکانات اتاق"}
             </h3>
 
             {tab === "overview" && (
-              <p className="m-0 text-[9px] leading-[2] text-[var(--text-2)]">
+              <p className="m-0 text-xs leading-[2] text-[var(--text-2)]">
                 {room.description || "توضیحی برای این اتاق ثبت نشده است."}
               </p>
             )}
@@ -99,7 +99,7 @@ export function RoomAbout({
                     return (
                       <span
                         key={amenity.id}
-                        className="flex items-center gap-[7px] text-[9px] text-[var(--text-2)]"
+                        className="flex items-center gap-[7px] text-xs text-[var(--text-2)]"
                       >
                         <Icon size={18} className="text-[#699488]" />
                         {amenity.name}
@@ -107,7 +107,7 @@ export function RoomAbout({
                     );
                   })
                 ) : (
-                  <p className="col-span-full text-[9px] text-[var(--muted)]">
+                  <p className="col-span-full text-xs text-[var(--muted)]">
                     امکاناتی برای این اتاق ثبت نشده است.
                   </p>
                 )}
@@ -117,11 +117,11 @@ export function RoomAbout({
             {tab === "overview" && (
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-3.5 max-[580px]:grid-cols-1">
                 <div>
-                  <h4 className="mb-1.5 flex items-center gap-1 text-[9px] font-semibold text-[var(--text-2)]">
+                  <h4 className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-[var(--text-2)]">
                     <CheckCircle2 size={15} className="text-[#73a38b]" />
                     وضعیت اتاق
                   </h4>
-                  <p className="m-0 text-[8px] leading-[1.8] text-[var(--muted)]">
+                  <p className="m-0 text-xs leading-[1.8] text-[var(--muted)]">
                     {room.is_under_maintenance
                       ? "این اتاق در حال تعمیر و نگهداری است."
                       : "اطلاعات وضعیت اتاق از سامانه دریافت شده است."}
@@ -129,11 +129,11 @@ export function RoomAbout({
                 </div>
 
                 <div>
-                  <h4 className="mb-1.5 flex items-center gap-1 text-[9px] font-semibold text-[var(--text-2)]">
+                  <h4 className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-[var(--text-2)]">
                     <Eye size={15} className="text-[#bb9f77]" />
                     وضعیت امکانات
                   </h4>
-                  <p className="m-0 text-[8px] leading-[1.8] text-[var(--muted)]">
+                  <p className="m-0 text-xs leading-[1.8] text-[var(--muted)]">
                     {room.amenities.length} امکان ثبت‌شده برای این اتاق
                   </p>
                 </div>

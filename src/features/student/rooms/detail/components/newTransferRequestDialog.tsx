@@ -104,10 +104,10 @@ export function NewTransferRequestDialog({
             </p>
             <span
               className={`mt-3 inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                bed.status === "available"
-                  ? "bg-emerald-500/10 text-emerald-600"
-                  : "bg-blue-500/10 text-blue-600"
-              }`}
+ bed.status === "available"
+ ? "bg-emerald-500/10 text-emerald-600"
+ : "bg-blue-500/10 text-blue-600"
+ }`}
             >
               {bed.status === "available" ? "تخت خالی" : "تخت دارای ساکن"}
             </span>
