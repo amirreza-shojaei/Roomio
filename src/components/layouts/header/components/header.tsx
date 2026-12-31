@@ -1,4 +1,3 @@
-
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -9,7 +8,6 @@ import HeaderActions from "./headerActions";
 interface HeaderProps {
   onMenuClick?: () => void;
 }
-
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "داشبورد",
@@ -27,25 +25,23 @@ const pageTitles: Record<string, string> = {
   "/admin/reviews": "مدیریت نظرات",
 };
 
-
 export default function Header({ onMenuClick }: HeaderProps) {
   const pathname = usePathname();
 
-  const title =
-    pageTitles[pathname] ?? "Roomio";
+  const title = pageTitles[pathname] ?? "Roomio";
 
   return (
-    <header className="
+    <header
+      className="
       sticky top-0 z-30
       flex h-20 shrink-0 items-center justify-between
       border-b border-border 
       bg-background
       px-4 sm:px-6 lg:px-8
-    ">
-
+    "
+    >
       {/* Right Side */}
       <div className="flex min-w-0 items-center gap-3">
-
         <button
           onClick={onMenuClick}
           className="
@@ -61,20 +57,19 @@ export default function Header({ onMenuClick }: HeaderProps) {
         </button>
 
         <div className="min-w-0">
-
-          <h1 className="
+          <h1
+            className="
             truncate text-lg font-bold
             text-foreground sm:text-xl
-          ">
+          "
+          >
             {title}
           </h1>
-
         </div>
       </div>
 
       {/* Left Side */}
       <HeaderActions />
-
     </header>
   );
 }
