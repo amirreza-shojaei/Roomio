@@ -1,10 +1,15 @@
 import { PROFILE_OPTIONS } from "../api/constants";
+
 import type {
   ProfilePageData,
   StudentProfileResponse,
 } from "../types/profile.types";
-import { degreeLabels,sleepLabels,smokingLabels } from "../lib/constant";
 
+import {
+  degreeLabels,
+  sleepLabels,
+  smokingLabels,
+} from "../lib/constant";
 
 const reverse = (map: Record<string, string>, value: string) =>
   map[value] ?? value;
@@ -12,11 +17,12 @@ const reverse = (map: Record<string, string>, value: string) =>
 const numericLabel = (value: number | null, labels: string[]) =>
   value == null ? "" : labels[value] ?? "";
 
-
-
-export function toPageData(data: StudentProfileResponse): ProfilePageData {
+export function toPageData(
+  data: StudentProfileResponse
+): ProfilePageData {
   const p = data.profile;
   const l = data.lifestyle;
+  const r = data.residence;
 
   const prefs = [
     {
@@ -61,10 +67,11 @@ export function toPageData(data: StudentProfileResponse): ProfilePageData {
         l.social_level == null
           ? ""
           : (
-              { 1: "درون‌گرا", 3: "متعادل", 5: "برون‌گرا" } as Record<
-                number,
-                string
-              >
+              {
+                1: "درون‌گرا",
+                3: "متعادل",
+                5: "برون‌گرا",
+              } as Record<number, string>
             )[l.social_level] ?? "",
       icon: "users",
     },
@@ -89,7 +96,8 @@ export function toPageData(data: StudentProfileResponse): ProfilePageData {
         v !== null &&
         v !== undefined &&
         String(v).trim() !== ""
-    ).length + ((l.sensitivities?.length ?? 0) > 0 ? 1 : 0);
+    ).length +
+    ((l.sensitivities?.length ?? 0) > 0 ? 1 : 0);
 
   return {
     profile: {
@@ -98,25 +106,41 @@ export function toPageData(data: StudentProfileResponse): ProfilePageData {
       email: p.email ?? "",
       phone: p.phone_number ?? "",
       major: p.major ?? "",
-      degree: p.degree ? degreeLabels[p.degree] ?? p.degree : "",
+      degree: p.degree
+        ? degreeLabels[p.degree] ?? p.degree
+        : "",
       gender:
         p.gender === "MALE"
           ? "مرد"
           : p.gender === "FEMALE"
             ? "زن"
             : p.gender ?? "",
-      entryYear: p.entry_year == null ? "" : String(p.entry_year),
+      entryYear:
+        p.entry_year == null ? "" : String(p.entry_year),
       avatar: p.profile_image,
       description: p.description ?? "",
     },
 
     lifestyle: {
       preferences: prefs,
-      smoking: reverse(smokingLabels, l.smoking_habit ?? ""),
+      smoking: reverse(
+        smokingLabels,
+        l.smoking_habit ?? ""
+      ),
       sensitivities: l.sensitivities ?? [],
     },
 
-    residence: null,
+    // Residence information from backend
+    residence: r
+      ? {
+          building: r.building ?? "",
+          floor: String(r.floor ?? ""),
+          room: String(r.room ?? ""),
+          bed: String(r.bed ?? ""),
+          status: r.status,
+        }
+      : null,
+
     completion: Math.round((done / 11) * 100),
   };
 }

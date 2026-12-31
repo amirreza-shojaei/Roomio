@@ -86,6 +86,7 @@ export interface StudentProfileResponse {
     is_completed: boolean;
     missing_fields: string[];
   };
+  residence:RoomAssignment |null
 }
 
 export interface StudentProfileSaveResponse {
