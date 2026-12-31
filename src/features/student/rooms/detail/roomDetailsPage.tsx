@@ -208,13 +208,14 @@ export default function RoomDetailPage() {
   };
 
   const handleCreateRequest = async (description: string) => {
-    if (!selectedBed) return;
+    if (!selectedBed || !Number.isSafeInteger(roomId) || roomId <= 0) return;
     if (selectedBed.status !== "available" && selectedBed.status !== "occupied") {
       return;
     }
 
     setNotice(null);
     const result = await createRelocationRequest({
+      roomId,
       requestedBedId: selectedBed.id,
       reason: description,
     });

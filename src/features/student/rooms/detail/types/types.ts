@@ -383,6 +383,8 @@ export type RelocationStudentResponse =
   | "not_required";
 
 export interface RelocationRequestPayload {
+  /** ID of the destination room containing requestedBedId. */
+  roomId: number;
   requestedBedId: number;
   requestedMoveDate?: string | null;
   reason: string;

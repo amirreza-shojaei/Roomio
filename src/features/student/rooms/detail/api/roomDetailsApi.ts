@@ -92,6 +92,7 @@ export const detailApi = {
     payload: RelocationRequestPayload,
   ): Promise<RelocationRequestResponse> {
     const body: Record<string, unknown> = {
+      roomId: payload.roomId,
       requestedBedId: payload.requestedBedId,
       reason: payload.reason,
     };

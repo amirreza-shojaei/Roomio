@@ -46,6 +46,7 @@ export interface RequestsListResponse {
 }
 
 export interface CreateRequestPayload {
+  roomId: number;
   requestedBedId: number;
   description: string;
   requestedMoveDate?: string;
