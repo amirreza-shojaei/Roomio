@@ -1,7 +1,7 @@
 "use client";
 import type { PersonReview, RoomReview } from "../types/review.types";
 import { useState } from "react";
-import { MessageSquare, RefreshCw, X, AlertCircle } from "lucide-react";
+import { MessageSquare, RefreshCw, X, AlertCircle,LoaderCircle } from "lucide-react";
 import useReviews from "../hooks/useReviews";
 import ReviewStats from "./reviewStats";
 import ReviewFilters from "./reviewFilters";
@@ -99,9 +99,20 @@ export default function ReviewsPage() {
         />
         <div className="border-t border-border p-4">
           {loading ? (
-            <div className="py-16 text-center text-sm text-muted-foreground">
-              در حال دریافت نظرات...
-            </div>
+<div className="flex min-h-64 flex-col items-center justify-center gap-4 p-12">
+        <LoaderCircle
+          size={36}
+          className="animate-spin text-primary"
+        />
+
+        <p className="text-sm font-medium text-foreground">
+          در حال دریافت درخواست‌ها...
+        </p>
+
+        <p className="text-xs text-muted-foreground">
+          لطفاً تا دریافت اطلاعات منتظر بمانید.
+        </p>
+      </div>
           ) : filteredReviews.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <MessageSquare size={36} className="text-muted-foreground" />
