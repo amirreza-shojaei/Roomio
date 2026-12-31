@@ -71,17 +71,20 @@ export default function ChatMembers({
               key={member.id}
               className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-card-secondary"
             >
-              <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
-                {member.avatarUrl ? (
-                  <Image
-                    src={member.avatarUrl}
-                    alt={member.fullName}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  getInitials(member.fullName)
-                )}
-              </div>
+<div className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
+  {member.avatarUrl ? (
+    <Image
+      src={member.avatarUrl}
+      alt={member.fullName}
+      fill
+      unoptimized
+      sizes="40px"
+      className="object-cover"
+    />
+  ) : (
+    getInitials(member.fullName)
+  )}
+</div>
 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium text-foreground">

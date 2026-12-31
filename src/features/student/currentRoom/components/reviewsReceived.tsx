@@ -68,24 +68,29 @@ export function ReviewsReceived({ reviews }: { reviews: ReceivedReview[] }) {
                 <blockquote className="my-3.25 rounded-[9px] bg-(--surface-2) p-2.75 text-[9px] leading-loose text-(--text-2)">
                   {r.text}
                 </blockquote>
-                <div className="flex items-center gap-2">
-                  <Image
-                    src={r.authorPhoto || PLACEHOLDER_AVATAR}
-                    alt={r.author}
-                    className="h-7.75 w-7.75 rounded-[9px] object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = PLACEHOLDER_AVATAR;
-                    }}
-                  />
-                  <span>
-                    <strong className="block text-[8px]">{r.author}</strong>
-                    {r.authorNote ? (
-                      <small className="mt-0.5 block text-[7px] text-(--muted)">
-                        {r.authorNote}
-                      </small>
-                    ) : null}
-                  </span>
-                </div>
+<div className="flex items-center gap-2">
+  <div className="relative h-7.75 w-7.75 shrink-0 overflow-hidden rounded-[9px]">
+    <Image
+      src={r.authorPhoto || PLACEHOLDER_AVATAR}
+      alt={r.author}
+      fill
+      unoptimized
+      sizes="31px"
+      className="object-cover"
+      onError={(e) => {
+        (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_AVATAR;
+      }}
+    />
+  </div>
+  <span>
+    <strong className="block text-[8px]">{r.author}</strong>
+    {r.authorNote ? (
+      <small className="mt-0.5 block text-[7px] text-(--muted)">
+        {r.authorNote}
+      </small>
+    ) : null}
+  </span>
+</div>
               </article>
             ))}
           </div>

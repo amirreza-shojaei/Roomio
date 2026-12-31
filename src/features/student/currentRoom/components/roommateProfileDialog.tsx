@@ -34,14 +34,19 @@ export function RoommateProfileDialog({
 
   return (
     <div className="mx-3 mb-2">
-      <Image
-        src={roommate.photo || PLACEHOLDER_AVATAR}
-        alt={roommate.name}
-        className="mx-auto mt-1 mb-3.5 h-[83px] w-[83px] rounded-[24px] border-4 border-[var(--surface)] object-cover shadow-[0_0_0_1px_var(--border),0_8px_18px_#213f4712]"
-        onError={(e) => {
-          (e.target as HTMLImageElement).src = PLACEHOLDER_AVATAR;
-        }}
-      />
+<div className="relative mx-auto mt-1 mb-3.5 h-[83px] w-[83px] overflow-hidden rounded-[24px] border-4 border-[var(--surface)] shadow-[0_0_0_1px_var(--border),0_8px_18px_#213f4712]">
+  <Image
+    src={roommate.photo || PLACEHOLDER_AVATAR}
+    alt={roommate.name}
+    fill
+    unoptimized
+    sizes="83px"
+    className="object-cover"
+    onError={(e) => {
+      (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_AVATAR;
+    }}
+  />
+</div>
 
       <span className="block text-center text-[9px] text-(--muted)">
         {[roommate.bed, roommate.year].filter(Boolean).join(" · ") ||

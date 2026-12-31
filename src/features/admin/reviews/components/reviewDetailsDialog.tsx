@@ -92,30 +92,34 @@ export default function ReviewDetailsDialog({
 
           {/* Student Information */}
           <section className="flex flex-col gap-4 rounded-xl border border-border bg-card-secondary/50 p-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              {review.avatar ? (
-                <Image
-                  src={review.avatar}
-                  alt={review.studentName}
-                  className="size-14 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <UserRound size={25} />
-                </div>
-              )}
+<div className="flex items-center gap-3">
+  {review.avatar ? (
+    <div className="relative size-14 shrink-0 overflow-hidden rounded-full">
+      <Image
+        src={review.avatar}
+        alt={review.studentName}
+        fill
+        unoptimized
+        sizes="56px"
+        className="object-cover"
+      />
+    </div>
+  ) : (
+    <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <UserRound size={25} />
+    </div>
+  )}
 
-              <div>
-                <h3 className="font-bold text-foreground">
-                  {review.studentName}
-                </h3>
+  <div>
+    <h3 className="font-bold text-foreground">
+      {review.studentName}
+    </h3>
 
-                <p className="mt-1 text-xs text-muted-foreground">
-                  شماره دانشجویی: {review.studentNumber}
-                </p>
-              </div>
-            </div>
-
+    <p className="mt-1 text-xs text-muted-foreground">
+      شماره دانشجویی: {review.studentNumber}
+    </p>
+  </div>
+</div>
             <div className="sm:mr-auto">
               <span
                 className={`inline-flex rounded-lg px-3 py-2 text-xs font-medium ${statusStyles[review.status]}`}

@@ -17,30 +17,35 @@ export function RoommateReviewsDialog({
 }) {
   return (
     <>
-      <div className="mb-4 flex items-center gap-2.5">
-        <Image
-          src={roommate.photo || PLACEHOLDER_AVATAR}
-          alt={roommate.name}
-          className="h-[48px] w-[48px] rounded-[12px] object-cover"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = PLACEHOLDER_AVATAR;
-          }}
-        />
-        <div className="flex-1">
-          <h2 id="room-dialog-title" className="m-0 text-[15px]">
-            نظرات درباره {roommate.name}
-          </h2>
-          <p className="m-0 text-[8px] text-[var(--muted)]">
-            {[roommate.major, roommate.bed].filter(Boolean).join(" · ")}
-          </p>
-        </div>
-        {roommate.reviewScore > 0 && (
-          <span className="flex items-center gap-1 rounded-md bg-[color-mix(in_srgb,#c9a65c_14%,transparent)] px-2 py-1 text-[10px] font-bold text-[#b18e48]">
-            {toPersianNumber(roommate.reviewScore)}{" "}
-            <Star size={12} className="fill-current" />
-          </span>
-        )}
-      </div>
+<div className="mb-4 flex items-center gap-2.5">
+  <div className="relative h-[48px] w-[48px] shrink-0 overflow-hidden rounded-[12px]">
+    <Image
+      src={roommate.photo || PLACEHOLDER_AVATAR}
+      alt={roommate.name}
+      fill
+      unoptimized
+      sizes="48px"
+      className="object-cover"
+      onError={(e) => {
+        (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_AVATAR;
+      }}
+    />
+  </div>
+  <div className="flex-1">
+    <h2 id="room-dialog-title" className="m-0 text-[15px]">
+      نظرات درباره {roommate.name}
+    </h2>
+    <p className="m-0 text-[8px] text-[var(--muted)]">
+      {[roommate.major, roommate.bed].filter(Boolean).join(" · ")}
+    </p>
+  </div>
+  {roommate.reviewScore > 0 && (
+    <span className="flex items-center gap-1 rounded-md bg-[color-mix(in_srgb,#c9a65c_14%,transparent)] px-2 py-1 text-[10px] font-bold text-[#b18e48]">
+      {toPersianNumber(roommate.reviewScore)}{" "}
+      <Star size={12} className="fill-current" />
+    </span>
+  )}
+</div>
 
       {reviews.length === 0 ? (
         <div className="grid place-items-center gap-2 rounded-[12px] bg-[var(--surface-2)] p-6 text-center">
@@ -56,28 +61,32 @@ export function RoommateReviewsDialog({
               key={String(r.id)}
               className="rounded-[12px] border border-border bg-(--surface) p-3"
             >
-              <div className="mb-2 flex items-center gap-2">
-                <Image
-                  src={r.authorPhoto || PLACEHOLDER_AVATAR}
-                  alt={r.author}
-                  className="h-7 w-7 rounded-[8px] object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = PLACEHOLDER_AVATAR;
-                  }}
-                />
-                <div className="flex-1">
-                  <strong className="block text-[9px]">{r.author}</strong>
-                  {r.date ? (
-                    <small className="text-[7px] text-(--muted)">
-                      {r.date}
-                    </small>
-                  ) : null}
-                </div>
-                <span className="flex items-center gap-0.5 text-[9px] font-bold text-[#b18e48]">
-                  {toPersianNumber(r.rating)}{" "}
-                  <Star size={11} className="fill-current" />
-                </span>
-              </div>
+<div className="mb-2 flex items-center gap-2">
+  <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-[8px]">
+    <Image
+      src={r.authorPhoto || PLACEHOLDER_AVATAR}
+      alt={r.author}
+      fill
+      sizes="28px"
+      className="object-cover"
+      onError={(e) => {
+        (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_AVATAR;
+      }}
+    />
+  </div>
+  <div className="flex-1">
+    <strong className="block text-[9px]">{r.author}</strong>
+    {r.date ? (
+      <small className="text-[7px] text-(--muted)">
+        {r.date}
+      </small>
+    ) : null}
+  </div>
+  <span className="flex items-center gap-0.5 text-[9px] font-bold text-[#b18e48]">
+    {toPersianNumber(r.rating)}{" "}
+    <Star size={11} className="fill-current" />
+  </span>
+</div>
               <p className="m-0 rounded-[8px] bg-(--surface-2) p-2.5 text-[9px] leading-[2] text-(--text-2)">
                 {r.text}
               </p>

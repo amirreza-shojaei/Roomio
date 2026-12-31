@@ -55,11 +55,16 @@ function BedOption({
         }}
       >
         {bed.photo ? (
-          <Image
-            src={bed.photo}
-            alt={bed.name || "تصویر تخت"}
-            className="h-full w-full object-cover"
-          />
+<div className="relative h-full w-full overflow-hidden">
+  <Image
+    src={bed.photo}
+    alt={bed.name || "تصویر تخت"}
+    fill
+    unoptimized
+    sizes="100vw"
+    className="object-cover"
+  />
+</div>
         ) : (
           <BedIcon size={22} />
         )}

@@ -32,17 +32,20 @@ export default function ChatMessageItem({
       }`}
     >
       {!isMine && (
-        <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
-          {sender.avatarUrl ? (
-            <Image
-              src={sender.avatarUrl}
-              alt={sender.fullName}
-              className="size-full object-cover"
-            />
-          ) : (
-            getInitials(sender.fullName)
-          )}
-        </div>
+<div className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
+  {sender.avatarUrl ? (
+    <Image
+      src={sender.avatarUrl}
+      alt={sender.fullName}
+      fill
+      unoptimized
+      sizes="36px"
+      className="object-cover"
+    />
+  ) : (
+    getInitials(sender.fullName)
+  )}
+</div>
       )}
 
       <div

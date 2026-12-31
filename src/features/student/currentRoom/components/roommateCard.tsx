@@ -25,25 +25,30 @@ export function RoommateCard({
   return (
     <article className="relative rounded-[13px] border border-border bg-card p-3.75 shadow-(--shadow)">
       <div className="flex items-center gap-2.5">
-        <div className="relative">
-          <Image
-            src={roommate.photo || PLACEHOLDER_AVATAR}
-            alt={roommate.name}
-            className="h-11.5 w-11.5 rounded-xl object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = PLACEHOLDER_AVATAR;
-            }}
-          />
-          {roommate.online !== null && (
-            <i
-              className={`absolute -left-px bottom-px h-2.25 w-2.25 rounded-full border-2 border-card ${
-                roommate.online
-                  ? "bg-(--success)"
-                  : "bg-(--neutral,#94a3a0)"
-              }`}
-            />
-          )}
-        </div>
+<div className="relative shrink-0">
+  <div className="relative h-11.5 w-11.5 overflow-hidden rounded-xl">
+    <Image
+      src={roommate.photo || PLACEHOLDER_AVATAR}
+      alt={roommate.name}
+      fill
+      unoptimized
+      sizes="46px"
+      className="object-cover"
+      onError={(e) => {
+        (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_AVATAR;
+      }}
+    />
+  </div>
+  {roommate.online !== null && (
+    <i
+      className={`absolute -left-px bottom-px h-2.25 w-2.25 rounded-full border-2 border-card ${
+        roommate.online
+          ? "bg-(--success)"
+          : "bg-(--neutral,#94a3a0)"
+      }`}
+    />
+  )}
+</div>
         <div>
           <h3 className="mb-0.75 text-[11px]">{roommate.name}</h3>
           <p className="mb-0.75 text-[8px] text-(--text-2)">

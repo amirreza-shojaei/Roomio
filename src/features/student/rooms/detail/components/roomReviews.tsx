@@ -72,11 +72,9 @@ const showAll = tab === "reviews";
           {visibleReviews.map((review) => (
             <div key={review.id} className="flex items-start gap-[9px]">
               {review.author.avatarUrl ? (
-                <Image
-                  src={review.author.avatarUrl}
-                  alt={review.author.fullName}
-                  className="h-[30px] w-[30px] rounded-full object-cover"
-                />
+<div className="relative h-[30px] w-[30px] shrink-0 overflow-hidden rounded-full">
+
+</div>
               ) : (
                 <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-[var(--primary-soft)] text-[10px] text-primary">
                   {review.author.fullName?.charAt(0) ?? "؟"}

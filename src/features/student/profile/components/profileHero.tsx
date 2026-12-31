@@ -45,11 +45,16 @@ export default function ProfileHero({
         <div className="relative shrink-0">
           
           {profile.avatar ? (
-            <Image
-              src={profile.avatar}
-              alt={`تصویر ${profile.name}`}
-              className="h-20 w-20 rounded-full border-4 border-card object-cover sm:h-24 sm:w-24"
-            />
+<div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-4 border-card sm:h-24 sm:w-24">
+  <Image
+    src={profile.avatar}
+    alt={`تصویر ${profile.name}`}
+    fill
+    unoptimized
+    sizes="(max-width: 640px) 80px, 96px"
+    className="object-cover"
+  />
+</div>
           ) : (
             <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-primary/10 text-2xl font-bold text-primary sm:h-24 sm:w-24">
               {initials}

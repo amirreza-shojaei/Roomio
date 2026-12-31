@@ -67,11 +67,16 @@ if (!roommate) {
   return (
     <div className="mx-3 mb-2">
       {student.profileImage ? (
-        <Image
-          src={student.profileImage}
-          alt={student.fullName}
-          className="mx-auto mt-1 mb-3.5 h-[83px] w-[83px] rounded-[24px] border-4 border-[var(--surface)] object-cover shadow-[0_0_0_1px_var(--border),0_8px_18px_#213f4712]"
-        />
+<div className="relative mx-auto mt-1 mb-3.5 h-[83px] w-[83px] overflow-hidden rounded-[24px] border-4 border-[var(--surface)] shadow-[0_0_0_1px_var(--border),0_8px_18px_#213f4712]">
+  <Image
+    src={student.profileImage}
+    alt={student.fullName}
+    fill
+    unoptimized
+    sizes="83px"
+    className="object-cover"
+  />
+</div>
       ) : (
         <span className="mx-auto mt-1 mb-3.5 grid h-[83px] w-[83px] place-items-center rounded-[24px] bg-[var(--primary-soft)] text-primary">
           <User size={35} />
