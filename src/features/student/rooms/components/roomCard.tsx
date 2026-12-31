@@ -2,6 +2,7 @@ import { BedDouble, Bath, ChevronLeft, PanelsTopLeft, Ruler } from "lucide-react
 import Link from "next/link";
 import type { Room, RoomView } from "../types/room.types";
 import { toPersianNumber } from "../utils/room.utils";
+import { Compatibility } from "./compatibility";
 
 interface RoomCardProps {
   room: Room;
@@ -16,9 +17,6 @@ export default function RoomCard({ room, view, isTransferMode = false }: RoomCar
   const statusLabel = room.availability_status === "available"
     ? "کاملاً خالی"
     : room.availability_status === "partial" ? "دارای تخت خالی" : "تکمیل ظرفیت";
-  const statusClass = room.availability_status === "full"
-    ? "bg-red-500/10 text-red-600"
-    : "bg-emerald-500/10 text-emerald-600";
 
   return (
     <article className={`overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 ${isList ? "sm:flex" : ""}`}>
@@ -36,7 +34,8 @@ export default function RoomCard({ room, view, isTransferMode = false }: RoomCar
             <p className="text-xs text-muted-foreground">{room.building}</p>
             <h3 className="mt-1 text-lg font-bold text-foreground">اتاق {toPersianNumber(room.room_number)}</h3>
           </div>
-          <span className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${statusClass}`}>{statusLabel}</span>
+
+          <Compatibility roomCompatibility={room.aiMatching?.roomCompatibilityPercent}/>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border pb-4 text-xs text-muted-foreground">

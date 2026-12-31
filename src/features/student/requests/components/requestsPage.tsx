@@ -38,7 +38,7 @@ export default function RequestsPage() {
   const handleOpenRoom = async (location: RequestLocation) => {
     setActionError("");
     try {
-      router.push(`/rooms/${location.roomNumber}`);
+      router.push(`/rooms/${location.roomId}`);
     } catch (e) {
       setActionError(errorMessage(e, "دریافت اتاق ناموفق بود."));
     }

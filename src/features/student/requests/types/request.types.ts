@@ -13,6 +13,7 @@ export type TargetBedStatus = "available" | "occupied";
 export interface RequestLocation {
   building: string;
   roomNumber: string;
+  roomId :number
   bedId: number;
   floor: number;
   bedLabel: string;

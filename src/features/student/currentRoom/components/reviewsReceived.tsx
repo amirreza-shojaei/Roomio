@@ -9,107 +9,182 @@ import {
   ChevronUp,
   MessageCircle,
 } from "lucide-react";
+import Image from "next/image";
+
 import type { ReceivedReview } from "../types/types";
 import { toPersianNumber } from "../../rooms/utils/room.utils";
-import Image from "next/image";
 
 const PLACEHOLDER_AVATAR =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect fill='%23e8eef2' width='80' height='80'/%3E%3Ccircle cx='40' cy='32' r='14' fill='%23b0c0c8'/%3E%3Cellipse cx='40' cy='62' rx='22' ry='16' fill='%23b0c0c8'/%3E%3C/svg%3E";
 
-export function ReviewsReceived({ reviews }: { reviews: ReceivedReview[] }) {
+export function ReviewsReceived({
+  reviews,
+}: {
+  reviews: ReceivedReview[];
+}) {
   const [showAll, setShowAll] = useState(false);
+
   const visible = showAll ? reviews : reviews.slice(0, 2);
 
   return (
-    <section className="mt-5.5">
-      <div className="mb-3.25">
-        <h2 className="mb-0.75 text-[15px]">نظرات دریافتی</h2>
-        <p className="m-0 text-[9px] text-(--muted)">
+    <section className="mt-6 w-full">
+      {/* Header */}
+      <div className="mb-4">
+        <h2 className="mb-1 text-base font-bold text-foreground">
+          نظرات دریافتی
+        </h2>
+
+        <p className="m-0 text-xs leading-6 text-(--muted)">
           بازخوردهایی که درباره شما یا اتاقتان ثبت و منتشر شده‌اند.
         </p>
       </div>
 
+      {/* Empty state */}
       {reviews.length === 0 ? (
-        <div className="grid place-items-center gap-2 rounded-[13px] border border-border bg-card p-8 text-center shadow-(--shadow)">
-          <MessageCircle size={28} className="text-(--muted)" />
-          <p className="m-0 text-[10px] text-(--muted)">
+        <div className="flex min-h-44 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-6 text-center shadow-(--shadow)">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-(--primary-soft)">
+            <MessageCircle
+              size={24}
+              className="text-primary"
+            />
+          </div>
+
+          <p className="m-0 text-sm text-(--muted)">
             هنوز نظر منتشرشده‌ای برای نمایش وجود ندارد.
           </p>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 max-[720px]:grid-cols-1">
+          {/* Reviews Grid */}
+          <div className="grid grid-cols-2 gap-4 max-[720px]:grid-cols-1">
             {visible.map((r) => (
               <article
                 key={String(r.id)}
-                className="rounded-[13px] border border-border bg-card p-4.24 shadow-(--shadow)"
+                className="
+                  flex min-w-0 flex-col
+                  rounded-xl border border-border
+                  bg-card p-4
+                  shadow-(--shadow)
+                  transition-shadow duration-200
+                  hover:shadow-md
+                "
               >
-                <div className="flex items-center gap-2.25">
-                  <span className="grid h-8.25 w-8.25place-items-center rounded-[9px] bg-(--primary-soft) text-primary">
+                {/* Review Header */}
+                <div className="flex items-center gap-3">
+                  {/* Review Type Icon */}
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--primary-soft) text-primary">
                     {r.type === "about-me" ? (
-                      <User size={16} />
+                      <User size={19} />
                     ) : (
-                      <DoorOpen size={16} />
+                      <DoorOpen size={19} />
                     )}
-                  </span>
-                  <div className="flex-1">
-                    <strong className="block text-[9px]">{r.title}</strong>
-                    {r.subtitle ? (
-                      <small className="mt-0.5 block text-[7px] text-(--muted)">
+                  </div>
+
+                  {/* Title */}
+                  <div className="min-w-0 flex-1">
+                    <strong className="block truncate text-sm font-bold text-foreground">
+                      {r.title}
+                    </strong>
+
+                    {r.subtitle && (
+                      <small className="mt-1 block truncate text-xs text-(--muted)">
                         {r.subtitle}
                       </small>
-                    ) : null}
+                    )}
                   </div>
-                  <b className="flex items-center gap-0.75 text-[10px] text-[#b18e48]">
-                    {toPersianNumber(r.rating)}{" "}
-                    <Star size={13} className="fill-current" />
-                  </b>
+
+                  {/* Rating */}
+                  <div className="flex shrink-0 items-center gap-1 rounded-lg bg-amber-500/10 px-2 py-1">
+                    <span className="text-xs font-bold text-amber-600">
+                      {toPersianNumber(r.rating)}
+                    </span>
+
+                    <Star
+                      size={14}
+                      className="fill-amber-500 text-amber-500"
+                    />
+                  </div>
                 </div>
-                <blockquote className="my-3.25 rounded-[9px] bg-(--surface-2) p-2.75 text-[9px] leading-loose text-(--text-2)">
+
+                {/* Review Text */}
+                <blockquote
+                  className="
+                    my-4 min-h-20
+                    rounded-lg
+                    bg-(--surface-2)
+                    p-3
+                    text-sm leading-7
+                    text-(--text-2)
+                    break-words
+                  "
+                >
                   {r.text}
                 </blockquote>
-<div className="flex items-center gap-2">
-  <div className="relative h-7.75 w-7.75 shrink-0 overflow-hidden rounded-[9px]">
-    <Image
-      src={r.authorPhoto || PLACEHOLDER_AVATAR}
-      alt={r.author}
-      fill
-      unoptimized
-      sizes="31px"
-      className="object-cover"
-      onError={(e) => {
-        (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_AVATAR;
-      }}
-    />
-  </div>
-  <span>
-    <strong className="block text-[8px]">{r.author}</strong>
-    {r.authorNote ? (
-      <small className="mt-0.5 block text-[7px] text-(--muted)">
-        {r.authorNote}
-      </small>
-    ) : null}
-  </span>
-</div>
+
+                {/* Author */}
+                <div className="mt-auto flex items-center gap-3 border-t border-border pt-3">
+                  {/* Author Avatar */}
+                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-muted">
+                    <Image
+                      src={r.authorPhoto || PLACEHOLDER_AVATAR}
+                      alt={r.author || "تصویر کاربر"}
+                      width={40}
+                      height={40}
+                      unoptimized
+                      className="block h-full w-full object-cover"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+
+                        if (img.dataset.fallback !== "true") {
+                          img.dataset.fallback = "true";
+                          img.src = PLACEHOLDER_AVATAR;
+                        }
+                      }}
+                    />
+                  </div>
+
+                  {/* Author Info */}
+                  <div className="min-w-0 flex-1">
+                    <strong className="block truncate text-xs font-bold text-foreground">
+                      {r.author || "کاربر"}
+                    </strong>
+
+                    {r.authorNote && (
+                      <small className="mt-1 block truncate text-[11px] text-(--muted)">
+                        {r.authorNote}
+                      </small>
+                    )}
+                  </div>
+                </div>
               </article>
             ))}
           </div>
 
+          {/* Show More / Less */}
           {reviews.length > 2 && (
-            <div className="mt-4 flex justify-center">
+            <div className="mt-5 flex justify-center">
               <button
                 type="button"
-                onClick={() => setShowAll((v) => !v)}
-                className="flex items-center gap-1.5 rounded-[9px] border border-border bg-card px-3 py-2 text-[8px] text-primary) hover:bg-(--primary-soft)"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="
+                  flex items-center justify-center gap-2
+                  rounded-xl border border-border
+                  bg-card px-5 py-2.5
+                  text-xs font-semibold text-primary
+                  transition-colors duration-200
+                  hover:bg-(--primary-soft)
+                "
               >
                 {showAll ? (
                   <>
-                    <ChevronUp size={14} /> نمایش کمتر
+                    <ChevronUp size={16} />
+                    نمایش کمتر
                   </>
                 ) : (
                   <>
-                    <ChevronDown size={14} /> مشاهده بیشتر (
-                    {toPersianNumber(reviews.length - 2)} نظر دیگر)
+                    <ChevronDown size={16} />
+                    مشاهده بیشتر
+                    ({toPersianNumber(reviews.length - 2)} نظر دیگر)
                   </>
                 )}
               </button>
