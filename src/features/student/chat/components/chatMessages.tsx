@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { ChevronUp, LoaderCircle } from "lucide-react";
 
 import type { ChatMessage } from "../types/chat.types";
@@ -21,23 +21,54 @@ export default function ChatMessages({
   hasOlderMessages,
   onLoadOlder,
 }: ChatMessagesProps) {
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-const lastMessageId = messages.at(-1)?.id;
-
-useEffect(() => {
-  bottomRef.current?.scrollIntoView({
-    behavior: "smooth",
-    block: "end",
+  const containerRef = useRef<HTMLDivElement>(null);
+  const previousRef = useRef<{ firstId?: number; lastId?: number; height: number }>({
+    height: 0,
   });
-}, [lastMessageId]);
+  const isNearBottomRef = useRef(true);
+
+  const firstId = messages[0]?.id;
+  const lastMessage = messages.at(-1);
+  const lastId = lastMessage?.id;
+  const lastIsMine = lastMessage?.isMine;
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const previous = previousRef.current;
+
+    if (lastId !== previous.lastId) {
+      // فقط وقتی کاربر پایین صفحه است یا پیام خودش است اسکرول می‌کنیم.
+      if (previous.lastId === undefined || lastIsMine || isNearBottomRef.current) {
+        container.scrollTop = container.scrollHeight;
+      }
+    } else if (firstId !== previous.firstId) {
+      // بعد از افزودن پیام‌های قدیمی، موقعیت دید حفظ می‌شود.
+      container.scrollTop += container.scrollHeight - previous.height;
+    }
+
+    previousRef.current = { firstId, lastId, height: container.scrollHeight };
+  }, [firstId, lastId, lastIsMine]);
+
+  const handleScroll = () => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    isNearBottomRef.current =
+      container.scrollHeight - container.scrollTop - container.clientHeight < 120;
+  };
 
   if (messages.length === 0) {
     return <ChatEmptyState />;
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-5 sm:px-6">
+    <div
+      ref={containerRef}
+      onScroll={handleScroll}
+      className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-5 [overflow-anchor:none] sm:px-6"
+    >
       {hasOlderMessages && (
         <button
           type="button"
@@ -65,8 +96,6 @@ useEffect(() => {
           />
         ))}
       </div>
-
-      <div ref={bottomRef} />
     </div>
   );
 }

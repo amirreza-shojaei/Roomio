@@ -18,7 +18,8 @@ export function useBuildings() {
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [selectedBuildingId, setSelectedBuildingId] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loadingBlocks, setLoadingBlocks] = useState(true);
+  const [loadingRooms,setLoadingRooms] =useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -58,6 +59,8 @@ export function useBuildings() {
 
   // دریافت بلوک‌ها
   const loadBlocks = useCallback(async () => {
+        setLoadingBlocks(true);
+    setError("");
     try {
       const result = await buildingsApi.listBlocks();
 
@@ -77,7 +80,7 @@ export function useBuildings() {
           : "دریافت بلوک‌ها ناموفق بود.",
       );
     } finally {
-      setLoading(false);
+      setLoadingBlocks(false);
     }
   }, []);
 
@@ -102,6 +105,8 @@ export function useBuildings() {
           ? err.message
           : "دریافت اتاق‌ها ناموفق بود.",
       );
+    } finally {
+      setLoadingRooms(false)
     }
   }, []);
 
@@ -135,7 +140,7 @@ export function useBuildings() {
       })
       .finally(() => {
         if (!cancelled) {
-          setLoading(false);
+          setLoadingBlocks(false);
         }
       });
 
@@ -172,7 +177,12 @@ export function useBuildings() {
             ? err.message
             : "دریافت اتاق‌ها ناموفق بود.",
         );
-      });
+      }) .finally ( ()=>{
+                if(!cancelled){
+          setLoadingRooms(false)
+        }
+      }
+      );
 
     return () => {
       cancelled = true;
@@ -328,6 +338,9 @@ export function useBuildings() {
         facilities: values.facilities,
         status: values.status,
         description: values.description,
+        area: values.area,
+        balcony: values.balcony,
+        privateBath: values.privateBath,
       };
 
       if (editingRoom) {
@@ -408,7 +421,8 @@ export function useBuildings() {
     buildingRooms,
     filteredRooms,
     stats,
-    loading,
+    loadingBlocks,
+    loadingRooms,
     saving,
     error,
     search,

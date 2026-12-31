@@ -8,6 +8,7 @@ import type {
 } from "../types/building.types";
 
 interface BuildingFormDialogProps {
+  saving?: boolean;
   building?: Building | null;
   onClose: () => void;
   onSubmit: (values: BuildingFormValues) => void;
@@ -17,6 +18,7 @@ export default function BuildingFormDialog({
   building,
   onClose,
   onSubmit,
+  saving = false,
 }: BuildingFormDialogProps) {
   const [name, setName] = useState(building?.name ?? "");
   const [code, setCode] = useState(building?.code ?? "");
@@ -34,6 +36,7 @@ export default function BuildingFormDialog({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
 
     const trimmedName = name.trim();
     const trimmedCode = code.trim();
@@ -174,6 +177,7 @@ export default function BuildingFormDialog({
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
+              disabled={saving}
               className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90"
             >
               {building ? "ذخیره تغییرات" : "افزودن ساختمان"}

@@ -1,9 +1,13 @@
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
-import { chatApi, ChatApiError } from "../services/chatApi";
+import {
+  chatApi,
+  getChatErrorMessage,
+  getChatErrorStatus,
+} from "../services/chatApi";
 import { ChatSocket } from "../services/chatSocket";
 
 import type {
@@ -15,6 +19,7 @@ import type {
 } from "../types/chat.types";
 
 const PAGE_SIZE = 30;
+const MAX_RECONNECT_DELAY = 30_000;
 
 function mergeMessages(
   current: ChatMessage[],
@@ -33,24 +38,17 @@ function mergeMessages(
   return Array.from(messages.values()).sort(
     (a, b) =>
       new Date(a.createdAt).getTime() -
-      new Date(b.createdAt).getTime(),
+        new Date(b.createdAt).getTime() || a.id - b.id,
   );
 }
 
-function getErrorMessage(error: unknown): string {
-  if (error instanceof ChatApiError) {
-    return error.message;
-  }
-
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return "خطایی در ارتباط با سرور رخ داد.";
-}
-
 export function useRoomChat() {
-  const socketRef = useRef<ChatSocket | null>(null);
+  const router = useRouter();
+
+  const messagesRef = useRef<ChatMessage[]>([]);
+  const isSendingRef = useRef(false);
+  const isLoadingOlderRef = useRef(false);
+  const hasRedirectedRef = useRef(false);
 
   const [room, setRoom] = useState<ChatRoom | null>(null);
   const [members, setMembers] = useState<ChatMember[]>([]);
@@ -67,32 +65,30 @@ export function useRoomChat() {
 
   const [error, setError] = useState<string | null>(null);
 
+  const handleError = useCallback(
+    (err: unknown): string => {
+      if (getChatErrorStatus(err) === 401) {
+        if (!hasRedirectedRef.current) {
+          hasRedirectedRef.current = true;
+          router.replace("/login");
+        }
+      }
+
+      return getChatErrorMessage(err);
+    },
+    [router],
+  );
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
   const handleSocketEvent = useCallback(
     (event: ChatSocketEvent) => {
       switch (event.type) {
         case "message.created":
           setMessages((current) =>
             mergeMessages(current, [event.message]),
-          );
-          break;
-
-        case "member.online":
-          setMembers((current) =>
-            current.map((member) =>
-              member.id === event.memberId
-                ? { ...member, isOnline: true }
-                : member,
-            ),
-          );
-          break;
-
-        case "member.offline":
-          setMembers((current) =>
-            current.map((member) =>
-              member.id === event.memberId
-                ? { ...member, isOnline: false }
-                : member,
-            ),
           );
           break;
 
@@ -106,9 +102,108 @@ export function useRoomChat() {
 
   useEffect(() => {
     let isActive = true;
+    let retryCount = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
     const socket = new ChatSocket();
-    socketRef.current = socket;
+
+    async function syncLatest() {
+      const knownIds = new Set(
+        messagesRef.current.map((message) => message.id),
+      );
+
+      try {
+        const response = await chatApi.getMessages(null, PAGE_SIZE);
+
+        if (!isActive) return;
+
+        const hasGap =
+          Boolean(response.nextCursor) &&
+          !response.results.some((message) =>
+            knownIds.has(message.id),
+          );
+
+        if (hasGap) {
+          setMessages((current) =>
+            mergeMessages(
+              current.filter(
+                (message) => !knownIds.has(message.id),
+              ),
+              response.results,
+            ),
+          );
+
+          setNextCursor(response.nextCursor);
+        } else {
+          setMessages((current) =>
+            mergeMessages(current, response.results),
+          );
+        }
+
+        setError(null);
+      } catch (err) {
+        if (isActive) {
+          setError(handleError(err));
+        }
+      }
+    }
+
+    async function openSocket() {
+      const url = await chatApi.getSocketUrl();
+
+      if (!isActive) return;
+
+      socket.connect(url, handleSocketEvent, (status) => {
+        if (!isActive) return;
+
+        setConnectionStatus(status);
+
+        if (status === "connected") {
+          retryCount = 0;
+          void syncLatest();
+        } else if (status === "disconnected") {
+          scheduleReconnect();
+        }
+      });
+    }
+
+    function handleConnectError(err: unknown) {
+      if (!isActive) return;
+
+      const status = getChatErrorStatus(err);
+
+      if (status === 401 || status === 403 || status === 404) {
+        setError(handleError(err));
+        setConnectionStatus("error");
+      } else {
+        setConnectionStatus("disconnected");
+        scheduleReconnect();
+      }
+    }
+
+    function scheduleReconnect() {
+      clearTimeout(retryTimer);
+
+      const delay = Math.min(
+        1000 * 2 ** retryCount++,
+        MAX_RECONNECT_DELAY,
+      );
+
+      retryTimer = setTimeout(async () => {
+        try {
+          const info = await chatApi.getRoomInfo();
+
+          if (!isActive) return;
+
+          setRoom(info.room);
+          setMembers(info.members);
+
+          await openSocket();
+        } catch (err) {
+          handleConnectError(err);
+        }
+      }, delay);
+    }
 
     async function initialize() {
       setIsLoading(true);
@@ -127,17 +222,12 @@ export function useRoomChat() {
         setMessages(messagesResponse.results);
         setNextCursor(messagesResponse.nextCursor);
 
-        socket.connect(
-          handleSocketEvent,
-          (status) => {
-            if (isActive) {
-              setConnectionStatus(status);
-            }
-          },
-        );
+        messagesRef.current = messagesResponse.results;
+
+        void openSocket().catch(handleConnectError);
       } catch (err) {
         if (isActive) {
-          setError(getErrorMessage(err));
+          setError(handleError(err));
           setConnectionStatus("error");
         }
       } finally {
@@ -147,18 +237,19 @@ export function useRoomChat() {
       }
     }
 
-    initialize();
+    void initialize();
 
     return () => {
       isActive = false;
+      clearTimeout(retryTimer);
       socket.disconnect();
-      socketRef.current = null;
     };
-  }, [handleSocketEvent]);
+  }, [handleSocketEvent, handleError]);
 
   const loadOlderMessages = useCallback(async () => {
-    if (!nextCursor || isLoadingOlder) return;
+    if (!nextCursor || isLoadingOlderRef.current) return;
 
+    isLoadingOlderRef.current = true;
     setIsLoadingOlder(true);
     setError(null);
 
@@ -174,37 +265,46 @@ export function useRoomChat() {
 
       setNextCursor(response.nextCursor);
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(handleError(err));
     } finally {
+      isLoadingOlderRef.current = false;
       setIsLoadingOlder(false);
     }
-  }, [nextCursor, isLoadingOlder]);
+  }, [nextCursor, handleError]);
 
-  const sendMessage = useCallback(async (content: string) => {
-    const normalizedContent = content.trim();
+  const sendMessage = useCallback(
+    async (content: string) => {
+      const normalizedContent = content.trim();
 
-    if (!normalizedContent || isSending) return false;
+      if (!normalizedContent || isSendingRef.current) {
+        return false;
+      }
 
-    setIsSending(true);
-    setError(null);
+      isSendingRef.current = true;
 
-    try {
-      const message = await chatApi.sendMessage({
-        content: normalizedContent,
-      });
+      setIsSending(true);
+      setError(null);
 
-      setMessages((current) =>
-        mergeMessages(current, [message]),
-      );
+      try {
+        const message = await chatApi.sendMessage({
+          content: normalizedContent,
+        });
 
-      return true;
-    } catch (err) {
-      setError(getErrorMessage(err));
-      return false;
-    } finally {
-      setIsSending(false);
-    }
-  }, [isSending]);
+        setMessages((current) =>
+          mergeMessages(current, [message]),
+        );
+
+        return true;
+      } catch (err) {
+        setError(handleError(err));
+        return false;
+      } finally {
+        isSendingRef.current = false;
+        setIsSending(false);
+      }
+    },
+    [handleError],
+  );
 
   return {
     room,

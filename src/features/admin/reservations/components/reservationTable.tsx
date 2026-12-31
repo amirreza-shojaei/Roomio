@@ -5,6 +5,7 @@ import {
   BedDouble,
   UserRound,
   Inbox,
+  LoaderCircle,
 } from "lucide-react";
 
 import type { Reservation } from "../types/reservation.types";
@@ -14,6 +15,7 @@ import CompatibilityScore from "./compatibilityScore";
 interface ReservationTableProps {
   reservations: Reservation[];
   onDetails: (reservation: Reservation) => void;
+  loading: boolean;
 }
 
 const statusConfig = {
@@ -48,11 +50,37 @@ function formatDate(value: string) {
 export default function ReservationTable({
   reservations,
   onDetails,
+  loading,
 }: ReservationTableProps) {
+
+  // وضعیت دریافت اطلاعات
+  if (loading) {
+    return (
+      <div className="flex min-h-64 flex-col items-center justify-center gap-4 p-12">
+        <LoaderCircle
+          size={36}
+          className="animate-spin text-primary"
+        />
+
+        <p className="text-sm font-medium text-foreground">
+          در حال دریافت درخواست‌ها...
+        </p>
+
+        <p className="text-xs text-muted-foreground">
+          لطفاً تا دریافت اطلاعات منتظر بمانید.
+        </p>
+      </div>
+    );
+  }
+
+  // وضعیت خالی بودن اطلاعات
   if (reservations.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center">
-        <Inbox size={40} className="text-muted-foreground" />
+      <div className="flex min-h-64 flex-col items-center justify-center p-12 text-center">
+        <Inbox
+          size={40}
+          className="text-muted-foreground"
+        />
 
         <p className="mt-4 font-semibold text-foreground">
           درخواستی پیدا نشد
@@ -109,7 +137,10 @@ export default function ReservationTable({
 
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-2">
-                    <BedDouble size={17} className="text-primary" />
+                    <BedDouble
+                      size={17}
+                      className="text-primary"
+                    />
 
                     <div>
                       <p className="text-sm font-medium text-foreground">
@@ -125,16 +156,21 @@ export default function ReservationTable({
 
                 <td className="px-4 py-4">
                   {reservation.compatibility ? (
-                    <CompatibilityScore score={reservation.compatibility.score} level={reservation.compatibility.level} size="sm" />
+                    <CompatibilityScore
+                      score={reservation.compatibility.score}
+                      level={reservation.compatibility.level}
+                      size="sm"
+                    />
                   ) : (
-                    <span className="text-xs text-muted-foreground">هنوز محاسبه نشده</span>
+                    <span className="text-xs text-muted-foreground">
+                      هنوز محاسبه نشده
+                    </span>
                   )}
                 </td>
 
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <CalendarDays size={15} />
-
                     {formatDate(reservation.requestedAt)}
                   </div>
                 </td>

@@ -59,7 +59,6 @@ export default function ResultsToolbar({
               outline-none 
             "
           >
-            <option value="compatibility" >بیشترین سازگاری</option>
             <option value="floor">طبقه</option>
             <option value="capacity">ظرفیت</option>
             <option value="newest">جدیدترین</option>

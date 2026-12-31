@@ -87,7 +87,6 @@ export default function ChatPage() {
 
         <ChatMessageInput
           isSending={isSending}
-          disabled={connectionStatus !== "connected"}
           onSend={sendMessage}
         />
       </div>

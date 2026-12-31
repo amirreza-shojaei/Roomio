@@ -2,29 +2,21 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useState,
 } from "react";
 
-import { mockRequests } from "../data/mock-requests";
-
+import { requestApi } from "../api/requestApi";
+import { errorMessage } from "@/src/lib/shared/fetchAllPages";
 import type {
+  CreateRequestPayload,
   RequestDirection,
-  RequestStatus,
-  TargetBedStatus,
   TransferRequest,
-  RequestLocation,
 } from "../types/request.types";
 
 export type RequestTab = "all" | RequestDirection;
-
-type NewRequestInput = {
-  targetBedStatus: TargetBedStatus;
-  currentLocation: RequestLocation;
-  targetLocation: RequestLocation;
-  description: string;
-};
 
 type RequestsContextType = {
   requests: TransferRequest[];
@@ -33,9 +25,13 @@ type RequestsContextType = {
   filteredRequests: TransferRequest[];
   selectedRequest: TransferRequest | null;
   setSelectedRequest: (request: TransferRequest | null) => void;
-  addRequest: (input: NewRequestInput) => TransferRequest;
-  cancelRequest: (id: number) => void;
-  respondToRequest: (id: number, accepted: boolean) => void;
+  loading: boolean;
+  saving: boolean;
+  error: string;
+  refresh: () => Promise<void>;
+  addRequest: (input: CreateRequestPayload) => Promise<void>;
+  cancelRequest: (id: number) => Promise<void>;
+  respondToRequest: (id: number, accepted: boolean) => Promise<void>;
 };
 
 const RequestsContext = createContext<RequestsContextType | null>(null);
@@ -45,10 +41,26 @@ export function RequestsProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [requests, setRequests] = useState<TransferRequest[]>(mockRequests);
+  const [requests, setRequests] = useState<TransferRequest[]>([]);
   const [activeTab, setActiveTab] = useState<RequestTab>("all");
   const [selectedRequest, setSelectedRequest] =
     useState<TransferRequest | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  // خطا در state نگه داشته می‌شود و این تابع reject نمی‌شود.
+  const refresh = useCallback(async () => {
+    try {
+      const result = await requestApi.list();
+      setRequests(result);
+      setError("");
+    } catch (e) {
+      setError(errorMessage(e, "دریافت درخواست‌ها ناموفق بود."));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const filteredRequests = useMemo(
     () =>
@@ -58,56 +70,32 @@ export function RequestsProvider({
     [activeTab, requests],
   );
 
-  const addRequest = (input: NewRequestInput) => {
-    const newRequest: TransferRequest = {
-      id: Date.now(),
-      direction: "sent",
-      status:
-        input.targetBedStatus === "available"
-          ? "pending_admin"
-          : "waiting_student",
-      targetBedStatus: input.targetBedStatus,
-      student: {
-        id: 101,
-        name: "علی احمدی",
-        studentNumber: "402123456",
-      },
-      currentLocation: input.currentLocation,
-      targetLocation: input.targetLocation,
-      description: input.description,
-      createdAt: new Date().toLocaleDateString("fa-IR"),
-    };
+  // خطای عملیات به فراخواننده برمی‌گردد تا همان‌جا نمایش داده شود.
+  const run = useCallback(
+    async (action: () => Promise<void>) => {
+      setSaving(true);
+      try {
+        await action();
+        await refresh();
+      } finally {
+        setSaving(false);
+      }
+    },
+    [refresh],
+  );
 
-    setRequests((current) => [newRequest, ...current]);
-
-    return newRequest;
-  };
-
-  const updateStatus = (id: number, status: RequestStatus) => {
-    setRequests((current) =>
-      current.map((request) =>
-        request.id === id
-          ? {
-              ...request,
-              status,
-              updatedAt: new Date().toLocaleDateString("fa-IR"),
-            }
-          : request,
-      ),
-    );
-
-    setSelectedRequest((current) =>
-      current?.id === id ? { ...current, status } : current,
-    );
-  };
-
-  const cancelRequest = (id: number) => {
-    updateStatus(id, "cancelled");
-  };
-
-  const respondToRequest = (id: number, accepted: boolean) => {
-    updateStatus(id, accepted ? "pending_admin" : "rejected");
-  };
+  const addRequest = useCallback(
+    (input: CreateRequestPayload) => run(() => requestApi.create(input)),
+    [run],
+  );
+  const cancelRequest = useCallback(
+    (id: number) => run(() => requestApi.cancel(id)),
+    [run],
+  );
+  const respondToRequest = useCallback(
+    (id: number, accepted: boolean) => run(() => requestApi.respond(id, accepted)),
+    [run],
+  );
 
   const value: RequestsContextType = {
     requests,
@@ -116,6 +104,10 @@ export function RequestsProvider({
     filteredRequests,
     selectedRequest,
     setSelectedRequest,
+    loading,
+    saving,
+    error,
+    refresh,
     addRequest,
     cancelRequest,
     respondToRequest,

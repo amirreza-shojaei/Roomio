@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "../contexts/authContext";
+import { getHomePath } from "../lib/redirect";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 
 export default function LoginForm() {
@@ -34,12 +35,16 @@ export default function LoginForm() {
     try {
       const isEmail = value.includes("@");
 
-      await login({
-        [isEmail ? "email" : "username"]: value,
-        password,
-      } as { email?: string; username?: string; password: string });
+const user = await login({
+  [isEmail ? "email" : "username"]: value,
+  password,
+} as {
+  email?: string;
+  username?: string;
+  password: string;
+});
 
-      router.replace("/dashboard");
+router.replace(getHomePath(user));
     } catch (err) {
       setError(
         err instanceof Error

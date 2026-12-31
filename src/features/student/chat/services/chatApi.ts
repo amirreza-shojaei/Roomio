@@ -1,112 +1,65 @@
+import axios from "axios";
+import { apiClient } from "@/src/lib/api/client";
 
 import type {
+  ChatMessage,
   ChatMessagesResponse,
   ChatRoomInfoResponse,
   SendMessagePayload,
-  ChatMessage,
 } from "../types/chat.types";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
-
-class ChatApiError extends Error {
-  status: number;
-
-  constructor(message: string, status: number) {
-    super(message);
-    this.name = "ChatApiError";
-    this.status = status;
-  }
-}
-
-function getCookie(name: string): string | null {
-  if (typeof document === "undefined") return null;
-
-  const cookie = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith(`${name}=`));
-
-  return cookie
-    ? decodeURIComponent(cookie.split("=")[1])
-    : null;
-}
-
-async function request<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
-  const method = options.method ?? "GET";
-  const csrfToken = getCookie("csrftoken");
-
-  const headers = new Headers(options.headers);
-
-  headers.set("Accept", "application/json");
-
-  if (options.body) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  if (method !== "GET" && csrfToken) {
-    headers.set("X-CSRFToken", csrfToken);
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    method,
-    headers,
-    credentials: "include",
-  });
-
-  if (!response.ok) {
-    let message = "خطا در ارتباط با سرور";
-
-    try {
-      const data = await response.json();
-      message = data.detail ?? data.message ?? message;
-    } catch {
-      // پاسخ سرور JSON نیست.
-    }
-
-    throw new ChatApiError(message, response.status);
-  }
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return response.json() as Promise<T>;
-}
+// apiClient این مسیرها را از طریق /api/backend به بک‌اند می‌فرستد.
+const CHAT_ENDPOINTS = {
+  room: "/api/me/room/chat/",
+  messages: "/api/me/room/chat/messages/",
+} as const;
 
 export const chatApi = {
-  getRoomInfo() {
-    return request<ChatRoomInfoResponse>(
-      "/api/me/room/chat/",
-    );
+  getRoomInfo: async (): Promise<ChatRoomInfoResponse> => {
+    const { data } = await apiClient.get<ChatRoomInfoResponse>(CHAT_ENDPOINTS.room);
+    return data;
   },
 
-  getMessages(cursor?: string | null, limit = 30) {
-    const params = new URLSearchParams({
-      limit: String(limit),
+  getMessages: async (
+    cursor?: string | null,
+    limit = 30,
+  ): Promise<ChatMessagesResponse> => {
+    const { data } = await apiClient.get<ChatMessagesResponse>(
+      CHAT_ENDPOINTS.messages,
+      { params: { limit, ...(cursor ? { cursor } : {}) } },
+    );
+    return data;
+  },
+
+  // پاسخ این سرویس مستقیماً خود پیام است (بدون envelope).
+  sendMessage: async (payload: SendMessagePayload): Promise<ChatMessage> => {
+    const { data } = await apiClient.post<ChatMessage>(
+      CHAT_ENDPOINTS.messages,
+      payload,
+    );
+    return data;
+  },
+
+  // توکن در کوکی httpOnly است؛ آدرس سوکت را Route Handler می‌سازد.
+  getSocketUrl: async (): Promise<string> => {
+    const { data } = await axios.get<{ url: string }>("/api/chat/socket", {
+      timeout: 15000,
     });
-
-    if (cursor) {
-      params.set("cursor", cursor);
-    }
-
-    return request<ChatMessagesResponse>(
-      `/api/me/room/chat/messages/?${params.toString()}`,
-    );
-  },
-
-  sendMessage(payload: SendMessagePayload) {
-    return request<ChatMessage>(
-      "/api/me/room/chat/messages/",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-      },
-    );
+    return data.url;
   },
 };
 
-export { ChatApiError };
+export function getChatErrorStatus(error: unknown): number {
+  return axios.isAxiosError(error) ? (error.response?.status ?? 0) : 0;
+}
+
+export function getChatErrorMessage(error: unknown): string {
+  const status = getChatErrorStatus(error);
+
+  // پیام خطاهای 4xx را interceptor پروژه از پاسخ بک‌اند برمی‌دارد.
+  if (status >= 400 && status < 500 && error instanceof Error) {
+    return error.message;
+  }
+
+  return "خطا در ارتباط با سرور. دوباره تلاش کنید.";
+}

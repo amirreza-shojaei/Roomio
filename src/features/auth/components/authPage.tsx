@@ -1,12 +1,8 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
 import LoginForm from "./loginForm";
 import DormitoryIllustration from "./svg";
-import { useRouter } from "next/navigation";
-import axios from "axios";
-import { authApi } from "../api/authApi";
 import "../styles/auth.css";
 import { Building2 } from "lucide-react";
 

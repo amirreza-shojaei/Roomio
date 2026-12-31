@@ -1,64 +1,49 @@
 import { SectionTitle } from "@/src/components/ui/sectionTitle";
-import { degreeOptions } from "../lib/constants";
-import type { ProfileForm } from "../types/auth.types";
+import type { StudentAcademicProfile } from "../types/auth.types";
+
+const degreeLabels: Record<string, string> = {
+  ASSOCIATE: "کاردانی",
+  BACHELOR: "کارشناسی",
+  MASTER: "کارشناسی ارشد",
+  DOCTORATE: "دکتری",
+};
 
 export function AcademicSection({
-  form,
-  updateField,
+  academic,
 }: {
-  form: ProfileForm;
-  updateField: (name: string, value: string) => void;
+  academic: StudentAcademicProfile | null;
 }) {
+  const fields = [
+    { label: "رشته تحصیلی", value: academic?.major, wide: true },
+    {
+      label: "مقطع تحصیلی",
+      value: academic?.degree && (degreeLabels[academic.degree] ?? academic.degree),
+    },
+    { label: "سال ورود", value: academic?.entry_year },
+  ];
+
   return (
     <section className="h-full rounded-2xl border border-white/20 bg-white/30 p-5 sm:p-7 backdrop-blur-xl backdrop-saturate-150 shadow-xl shadow-white/20 lg:col-span-2">
       <SectionTitle
         number="۲"
         title="اطلاعات تحصیلی"
-        description="اطلاعات مربوط به رشته و وضعیت تحصیلی خود را وارد کن."
+        description="این اطلاعات توسط مجموعه ثبت شده و قابل تغییر نیست."
       />
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label className="mb-2 block text-sm font-medium text-foreground">رشته تحصیلی *</label>
-          <input
-            className=  "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-            placeholder="مثلاً مهندسی کامپیوتر"
-            value={form.major}
-            onChange={(e) => updateField("major", e.target.value)}
-            required
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-foreground">مقطع تحصیلی *</label>
-          <select
-            className=  "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-            value={form.degree}
-            onChange={(e) => updateField("degree", e.target.value)}
-            required
-          >
-            <option value="">انتخاب مقطع</option>
-            {degreeOptions.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-foreground">سال ورود *</label>
-          <input
-            className=  "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-            type="number"
-            placeholder="مثلاً ۱۴۰۳"
-            min="1300"
-            max="1500"
-            value={form.entryYear}
-            onChange={(e) => updateField("entryYear", e.target.value)}
-            required
-          />
-        </div>
+        {fields.map((field) => (
+          <label key={field.label} className={field.wide ? "sm:col-span-2" : ""}>
+            <span className="mb-2 block text-sm font-medium text-foreground">
+              {field.label}
+            </span>
+            <input
+              className="w-full cursor-not-allowed rounded-xl border border-border bg-card-secondary px-4 py-3 text-sm text-foreground opacity-70 outline-none"
+              value={field.value ?? "—"}
+              readOnly
+              disabled
+            />
+          </label>
+        ))}
       </div>
     </section>
   );

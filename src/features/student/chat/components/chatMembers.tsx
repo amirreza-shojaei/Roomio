@@ -1,6 +1,7 @@
 
 import { Users, X } from "lucide-react";
 import type { ChatMember } from "../types/chat.types";
+import Image from "next/image";
 
 type ChatMembersProps = {
   members: ChatMember[];
@@ -19,10 +20,6 @@ export default function ChatMembers({
   isOpen,
   onClose,
 }: ChatMembersProps) {
-  const onlineCount = members.filter(
-    (member) => member.isOnline,
-  ).length;
-
   return (
     <>
       {isOpen && (
@@ -36,9 +33,9 @@ export default function ChatMembers({
 
       <aside
         className={`
-          fixed inset-y-0 right-0 z-50 flex w-[290px] flex-col
+          fixed inset-y-0 right-0 z-50 flex w-72.5 flex-col
           border-l border-border bg-card transition-transform
-          duration-200 lg:static lg:z-auto lg:w-[270px]
+          duration-200 lg:static lg:z-auto lg:w-67.5
           lg:translate-x-0
           ${isOpen ? "translate-x-0" : "translate-x-full"}
         `}
@@ -64,7 +61,7 @@ export default function ChatMembers({
 
         <div className="border-b border-border px-4 py-3">
           <p className="text-xs text-muted-foreground">
-            {members.length} عضو · {onlineCount} نفر آنلاین
+            {members.length} عضو
           </p>
         </div>
 
@@ -74,33 +71,24 @@ export default function ChatMembers({
               key={member.id}
               className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-card-secondary"
             >
-              <div className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
-                {member.avatarUrl ? (
-                  <img
-                    src={member.avatarUrl}
-                    alt={member.fullName}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  getInitials(member.fullName)
-                )}
-
-                <span
-                  className={`absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-card ${
-                    member.isOnline
-                      ? "bg-emerald-500"
-                      : "bg-gray-400"
-                  }`}
-                />
-              </div>
+<div className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
+  {member.avatarUrl ? (
+    <Image
+      src={member.avatarUrl}
+      alt={member.fullName}
+      fill
+      unoptimized
+      sizes="40px"
+      className="object-cover"
+    />
+  ) : (
+    getInitials(member.fullName)
+  )}
+</div>
 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium text-foreground">
                   {member.fullName}
-                </p>
-
-                <p className="mt-1 text-[10px] text-muted-foreground">
-                  {member.isOnline ? "آنلاین" : "آفلاین"}
                 </p>
               </div>
             </div>

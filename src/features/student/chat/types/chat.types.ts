@@ -44,14 +44,6 @@ export type ChatSocketEvent =
       message: ChatMessage;
     }
   | {
-      type: "member.online";
-      memberId: number;
-    }
-  | {
-      type: "member.offline";
-      memberId: number;
-    }
-  | {
       type: "error";
       code: string;
       message: string;

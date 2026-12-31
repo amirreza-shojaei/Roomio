@@ -3,6 +3,7 @@ import { CalendarDays, Star, UserRound } from "lucide-react";
 
 import type { Review } from "../types/review.types";
 import { formatReviewDate } from "../utils/review.utils";
+import Image from "next/image";
 
 type ReviewCardProps = {
   review: Review;
@@ -15,11 +16,16 @@ export default function ReviewCard({ review }: ReviewCardProps) {
         <div className="flex min-w-0 items-center gap-3">
           <div className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary/10 text-primary">
             {review.author.avatarUrl ? (
-              <img
-                src={review.author.avatarUrl}
-                alt={review.author.fullName}
-                className="size-full object-cover"
-              />
+<div className="relative size-full overflow-hidden">
+  <Image
+    src={review.author.avatarUrl}
+    alt={review.author.fullName}
+    fill
+    unoptimized
+    sizes="100vw"
+    className="object-cover"
+  />
+</div>
             ) : (
               <UserRound size={21} />
             )}

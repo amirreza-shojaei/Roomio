@@ -11,6 +11,8 @@ export function RoomRatingCard({
   submitted,
   setSubmitted,
   onSubmit,
+  saving = false,
+  reviewStatus,
 }: {
   rating: number;
   setRating: (n: number) => void;
@@ -19,7 +21,18 @@ export function RoomRatingCard({
   submitted: boolean;
   setSubmitted: (b: boolean) => void;
   onSubmit: () => void;
+  saving?: boolean;
+  reviewStatus?: string;
 }) {
+  const statusNote =
+    reviewStatus === "pending"
+      ? "نظر شما در انتظار بررسی مدیر است و هنوز منتشر نشده."
+      : reviewStatus === "published"
+        ? "نظر شما منتشر شده است."
+        : reviewStatus === "hidden"
+          ? "نظر شما توسط مدیر مخفی شده است."
+          : "نظر شما برای بهبود تجربه اقامت دانشجویان استفاده خواهد شد.";
+
   return (
     <section
       id="room-rating"
@@ -33,7 +46,7 @@ export function RoomRatingCard({
       </h2>
       <p className="mb-3 text-[8px] leading-[1.8] text-[var(--muted)]">
         {submitted
-          ? "نظر شما برای بهبود تجربه اقامت دانشجویان استفاده خواهد شد."
+          ? statusNote
           : "امتیاز و نظر شما به انتخاب بهتر دانشجویان آینده کمک می‌کند."}
       </p>
 
@@ -43,11 +56,18 @@ export function RoomRatingCard({
           <strong className="text-[12px] text-[var(--text)]">
             {toPersianNumber(rating)} از ۵
           </strong>
+          {comment ? (
+            <p className="max-w-[260px] text-[8px] leading-[1.8] text-[var(--text-2)]">
+              {comment}
+            </p>
+          ) : null}
+          {/* طبق API هر رزرو فقط یک نظر اتاق دارد؛ ویرایش محلی فقط برای نمایش فرم است و دوباره ثبت نمی‌شود مگر بک‌اند اجازه دهد */}
           <button
+            type="button"
             onClick={() => setSubmitted(false)}
             className="border-0 bg-transparent text-[8px] text-[var(--primary)]"
           >
-            ویرایش نظر
+            مشاهده / ویرایش متن
           </button>
         </div>
       ) : (
@@ -56,9 +76,11 @@ export function RoomRatingCard({
             {[1, 2, 3, 4, 5].map((s) => (
               <button
                 key={s}
+                type="button"
                 onClick={() => setRating(s)}
                 aria-label={`${toPersianNumber(s)} ستاره`}
                 aria-pressed={s === rating}
+                disabled={saving}
                 className={`p-0.5 ${s <= rating ? "text-[#c9a65c]" : "text-[var(--border)]"}`}
               >
                 <Star size={22} className={s <= rating ? "fill-current" : ""} />
@@ -67,19 +89,20 @@ export function RoomRatingCard({
           </div>
           <textarea
             value={comment}
-            onChange={(e) => setComment(e.target.value)}
+            onChange={(e) => setComment(e.target.value.slice(0, 2000))}
             placeholder="نظرت رو درباره نور، آرامش، امکانات و فضای اتاق بنویس..."
+            maxLength={2000}
+            disabled={saving}
             className="min-h-[66px] w-full resize-y rounded-[9px] border border-[var(--border)] bg-[var(--surface-2)] p-[9px] text-[8px] leading-[1.8] text-[var(--text)] focus:border-[var(--focus)] focus:outline focus:outline-[3px] focus:outline-[color-mix(in_srgb,var(--focus)_14%,transparent)]"
           />
           <button
-            disabled={!rating || !comment.trim()}
-            onClick={() => {
-              setSubmitted(true);
-              onSubmit();
-            }}
+            type="button"
+            disabled={!rating || !comment.trim() || saving}
+            onClick={onSubmit}
             className="mt-2 flex h-[35px] w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--primary)] text-[9px] text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            ثبت امتیاز و نظر <Check size={16} />
+            {saving ? "در حال ثبت..." : "ثبت امتیاز و نظر"}{" "}
+            {!saving && <Check size={16} />}
           </button>
         </>
       )}

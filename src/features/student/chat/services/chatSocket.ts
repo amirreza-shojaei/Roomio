@@ -4,35 +4,11 @@ import type {
   ChatSocketEvent,
 } from "../types/chat.types";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
-
-const WS_BASE_URL =
-  process.env.NEXT_PUBLIC_WS_BASE_URL ?? "";
-
-function getWebSocketUrl(): string {
-  if (WS_BASE_URL) {
-    return `${WS_BASE_URL}/ws/me/room/chat/`;
-  }
-
-  if (API_BASE_URL) {
-    const url = new URL(API_BASE_URL);
-    const protocol =
-      url.protocol === "https:" ? "wss:" : "ws:";
-
-    return `${protocol}//${url.host}/ws/me/room/chat/`;
-  }
-
-  const protocol =
-    window.location.protocol === "https:" ? "wss:" : "ws:";
-
-  return `${protocol}//${window.location.host}/ws/me/room/chat/`;
-}
-
 export class ChatSocket {
   private socket: WebSocket | null = null;
 
   connect(
+    url: string,
     onEvent: (event: ChatSocketEvent) => void,
     onStatusChange: (status: ChatConnectionStatus) => void,
   ) {
@@ -40,7 +16,7 @@ export class ChatSocket {
     onStatusChange("connecting");
 
     try {
-      this.socket = new WebSocket(getWebSocketUrl());
+      this.socket = new WebSocket(url);
 
       this.socket.onopen = () => {
         onStatusChange("connected");

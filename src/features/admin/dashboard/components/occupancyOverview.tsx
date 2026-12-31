@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, ChevronLeft } from "lucide-react";
+import {  ChevronLeft } from "lucide-react";
 import type { OrganizationDashboard } from "../types/dashboard.types";
 
 export default function OccupancyOverview({ dashboard }: { dashboard: OrganizationDashboard }) {

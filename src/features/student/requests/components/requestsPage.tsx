@@ -1,9 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeftRight, Plus, Inbox, Send, Clock3 } from "lucide-react";
 import { useRequests } from "../hooks/useRequests";
 import { getRequestCounts } from "../utils/request.utils";
+import { errorMessage } from "@/src/lib/shared/fetchAllPages";
+import type { RequestLocation } from "../types/request.types";
 import RequestCard from "./requestCard";
 import RequestDetailsDialog from "./requestDetailsDialog";
 
@@ -18,33 +21,43 @@ export default function RequestsPage() {
     setSelectedRequest,
     cancelRequest,
     respondToRequest,
+    loading,
+    saving,
+    error,
+    refresh,
   } = useRequests();
+  const [actionError, setActionError] = useState("");
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const counts = getRequestCounts(requests);
 
-  const handleOpenRoom = (roomNumber: string) => {
-    // شناسه‌های نمونه فعلی پروژه برای نمایش جزئیات اتاق استفاده می‌شوند.
-    const roomIdByNumber: Record<string, number> = {
-      "215": 1,
-      "112": 2,
-      "408": 3,
-      "306": 4,
-      "502": 5,
-      "204": 6,
-    };
-    const roomId = roomIdByNumber[roomNumber];
-    if (roomId) router.push(`/rooms/${roomId}`);
+  // پاسخ درخواست‌ها roomId ندارد؛ اتاق از فهرست اتاق‌ها پیدا می‌شود.
+  const handleOpenRoom = async (location: RequestLocation) => {
+    setActionError("");
+    try {
+      router.push(`/rooms/${location.roomId}`);
+    } catch (e) {
+      setActionError(errorMessage(e, "دریافت اتاق ناموفق بود."));
+    }
   };
 
-  const handleCancel = (id: number) => {
-    cancelRequest(id);
-    setSelectedRequest(null);
+  const runAction = async (action: () => Promise<void>) => {
+    setActionError("");
+    try {
+      await action();
+      setSelectedRequest(null);
+    } catch (e) {
+      setActionError(errorMessage(e, "انجام عملیات ناموفق بود."));
+    }
   };
 
-  const handleRespond = (id: number, accepted: boolean) => {
-    respondToRequest(id, accepted);
-    setSelectedRequest(null);
-  };
+  const handleCancel = (id: number) => void runAction(() => cancelRequest(id));
+
+  const handleRespond = (id: number, accepted: boolean) =>
+    void runAction(() => respondToRequest(id, accepted));
 
   return (
     <main className="mx-auto w-full max-w-[1500px] space-y-6 pb-8">
@@ -100,7 +113,13 @@ export default function RequestsPage() {
           </div>
         </div>
 
-        {filteredRequests.length ? (
+        {error && (
+          <p role="alert" className="rounded-xl border border-rose-500/30 p-3 text-sm text-rose-600">{error}</p>
+        )}
+
+        {loading ? (
+          <p className="rounded-2xl border border-border bg-card px-5 py-14 text-center text-sm text-muted-foreground">در حال دریافت درخواست‌ها...</p>
+        ) : filteredRequests.length ? (
           <div className="grid gap-4 xl:grid-cols-2">
             {filteredRequests.map((request) => <RequestCard key={request.id} request={request} onOpen={setSelectedRequest} />)}
           </div>
@@ -115,7 +134,9 @@ export default function RequestsPage() {
 
       <RequestDetailsDialog
         request={selectedRequest}
-        onClose={() => setSelectedRequest(null)}
+        onClose={() => { setSelectedRequest(null); setActionError(""); }}
+        saving={saving}
+        error={actionError}
         onCancel={handleCancel}
         onRespond={handleRespond}
         onOpenRoom={handleOpenRoom}

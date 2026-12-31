@@ -2,12 +2,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { authApi } from "../api/authApi";
+import { getHomePath } from "../lib/redirect";
 import axios from "axios";
 export default function ChangePasswordPage() {
-  const router = useRouter();
-
   const [form, setForm] = useState({
     currentPassword: "",
     newPassword: "",
@@ -47,14 +45,27 @@ const handleSubmit = async (
   setLoading(true);
 
   try {
-    await authApi.changePassword({
-      current_password: form.currentPassword,
-      new_password: form.newPassword,
-      confirm_password: form.confirmPassword,
-    });
+   const response = await authApi.changePassword({
+  current_password: form.currentPassword,
+  new_password: form.newPassword,
+  confirm_password: form.confirmPassword,
+});
 
-    router.replace("/dashboard");
-    router.refresh();
+if (!response.success) {
+  throw new Error(
+    response.message || "تغییر رمز عبور ناموفق بود."
+  );
+}
+
+// وضعیت جدید از me خوانده می‌شود و کوکی‌ها هم همگام می‌شوند.
+const { user } = await authApi.getMe();
+
+if (user.must_change_password) {
+  setError("تغییر رمز عبور هنوز تکمیل نشده است.");
+  return;
+}
+
+window.location.replace(getHomePath(user));
   } catch (error) {
     if (axios.isAxiosError(error)) {
       setError(
@@ -174,16 +185,16 @@ const handleSubmit = async (
               <div className="flex items-center gap-2 text-xs">
                 <span
                   className={
-                    form.newPassword.length > 12
+                    form.newPassword.length >= 12
                       ? "text-green-600"
                       : "text-muted-foreground"
                   }
                 >
-                  {form.newPassword.length > 12 ? "✓" : "○"}
+                  {form.newPassword.length >= 12 ? "✓" : "○"}
                 </span>
 
                 <span className="text-muted-foreground">
-                  بیشتر از ۱۲ کاراکتر
+                  حداقل ۱۲ کاراکتر
                 </span>
               </div>
             </div>
@@ -209,7 +220,7 @@ const handleSubmit = async (
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          پس از تغییر موفق رمز عبور، مجدداً وارد حساب کاربری خود شوید.
+          پس از تغییر موفق رمز عبور، به مرحله بعد منتقل می‌شوید.
         </p>
 
       </div>

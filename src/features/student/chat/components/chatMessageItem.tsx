@@ -1,6 +1,7 @@
 
 import { CheckCheck } from "lucide-react";
 import type { ChatMessage } from "../types/chat.types";
+import Image from "next/image";
 
 type ChatMessageItemProps = {
   message: ChatMessage;
@@ -31,17 +32,20 @@ export default function ChatMessageItem({
       }`}
     >
       {!isMine && (
-        <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
-          {sender.avatarUrl ? (
-            <img
-              src={sender.avatarUrl}
-              alt={sender.fullName}
-              className="size-full object-cover"
-            />
-          ) : (
-            getInitials(sender.fullName)
-          )}
-        </div>
+<div className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary">
+  {sender.avatarUrl ? (
+    <Image
+      src={sender.avatarUrl}
+      alt={sender.fullName}
+      fill
+      unoptimized
+      sizes="36px"
+      className="object-cover"
+    />
+  ) : (
+    getInitials(sender.fullName)
+  )}
+</div>
       )}
 
       <div
@@ -62,7 +66,7 @@ export default function ChatMessageItem({
               : "rounded-bl-sm border border-border bg-card-secondary text-foreground"
           }`}
         >
-          <p className="m-0 whitespace-pre-wrap break-words text-sm leading-7">
+          <p className="m-0 whitespace-pre-wrap wramp-break-words text-sm leading-7">
             {content}
           </p>
         </div>

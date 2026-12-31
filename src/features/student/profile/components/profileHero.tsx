@@ -1,14 +1,15 @@
 "use client";
 
 import { useRef } from "react";
-import { BadgeCheck, Camera, Mail, Pencil, UserRound } from "lucide-react";
+import { BadgeCheck, Camera, Mail, Pencil} from "lucide-react";
 
 import type { ProfileData } from "../types/profile.types";
+import Image from "next/image";
 
 interface ProfileHeroProps {
   profile: ProfileData;
   onEdit: () => void;
-  onAvatarChange: (avatar: string) => void;
+  onAvatarChange: (avatar: File) => Promise<void>;
 }
 
 export default function ProfileHero({
@@ -18,18 +19,13 @@ export default function ProfileHero({
 }: ProfileHeroProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleImageChange = (file?: File) => {
-    if (!file || !file.type.startsWith("image/")) return;
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        onAvatarChange(reader.result);
-      }
-    };
-
-    reader.readAsDataURL(file);
+  const handleImageChange = async (file?: File) => {
+    if (!file) return;
+    try {
+      await onAvatarChange(file);
+    } catch {
+      // Upload errors are displayed by the profile page.
+    }
   };
 
   const initials =
@@ -49,11 +45,16 @@ export default function ProfileHero({
         <div className="relative shrink-0">
           
           {profile.avatar ? (
-            <img
-              src={profile.avatar}
-              alt={`تصویر ${profile.name}`}
-              className="h-20 w-20 rounded-full border-4 border-card object-cover sm:h-24 sm:w-24"
-            />
+<div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-4 border-card sm:h-24 sm:w-24">
+  <Image
+    src={profile.avatar}
+    alt={`تصویر ${profile.name}`}
+    fill
+    unoptimized
+    sizes="(max-width: 640px) 80px, 96px"
+    className="object-cover"
+  />
+</div>
           ) : (
             <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-primary/10 text-2xl font-bold text-primary sm:h-24 sm:w-24">
               {initials}
@@ -75,7 +76,7 @@ export default function ProfileHero({
             accept="image/*"
             hidden
             onChange={(event) => {
-              handleImageChange(event.target.files?.[0]);
+              void handleImageChange(event.target.files?.[0]);
               event.target.value = "";
             }}
           />

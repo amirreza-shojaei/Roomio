@@ -1,5 +1,7 @@
 
-import { BedDouble, Pencil, Plus, Trash2 } from "lucide-react";
+"use client";
+
+import { BedDouble, Pencil, Plus, Trash2, LoaderCircle } from "lucide-react";
 
 import type { Room } from "../types/building.types";
 import {
@@ -13,6 +15,7 @@ interface RoomTableProps {
   onEdit: (room: Room) => void;
   onDelete: (room: Room) => void;
   onCreate: () => void;
+  loading: boolean;
 }
 
 export default function RoomTable({
@@ -21,6 +24,7 @@ export default function RoomTable({
   onEdit,
   onDelete,
   onCreate,
+  loading,
 }: RoomTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -35,14 +39,25 @@ export default function RoomTable({
         <button
           type="button"
           onClick={onCreate}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-medium text-white"
+          disabled={loading}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus size={16} />
           افزودن اتاق
         </button>
       </div>
 
-      {rooms.length === 0 ? (
+      {loading ? (
+        <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-10">
+          <LoaderCircle
+            size={32}
+            className="animate-spin text-primary"
+          />
+          <p className="text-sm text-muted-foreground">
+            در حال دریافت اطلاعات اتاق‌ها...
+          </p>
+        </div>
+      ) : rooms.length === 0 ? (
         <div className="p-10 text-center">
           <BedDouble
             size={34}
@@ -66,7 +81,10 @@ export default function RoomTable({
                   <th className="px-5 py-4 font-medium">شماره اتاق</th>
                   <th className="px-4 py-4 font-medium">طبقه</th>
                   <th className="px-4 py-4 font-medium">ظرفیت</th>
-                  <th className="px-4 py-4 font-medium">امکانات</th>
+                  <th className="px-4 py-4 font-medium">متراژ</th>
+                  <th className="px-4 py-4 font-medium">
+                    ویژگی‌ها و امکانات
+                  </th>
                   <th className="px-4 py-4 font-medium">وضعیت</th>
                   <th className="px-4 py-4 font-medium">عملیات</th>
                 </tr>
@@ -99,12 +117,46 @@ export default function RoomTable({
                       </span>
                     </td>
 
-                    <td className="max-w-[190px] px-4 py-4 text-xs text-muted-foreground">
-                      <span className="line-clamp-2">
-                        {room.facilities.length
-                          ? room.facilities.join("، ")
-                          : "ثبت نشده"}
-                      </span>
+                    <td className="px-4 py-4 text-xs text-muted-foreground">
+                      {room.area !== null &&
+                      room.area !== undefined &&
+                      room.area !== ""
+                        ? `${
+                            typeof room.area === "number"
+                              ? room.area.toLocaleString("fa-IR")
+                              : room.area
+                          } مترمربع`
+                        : "ثبت نشده"}
+                    </td>
+
+                    <td className="max-w-[240px] px-4 py-4 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap gap-1.5">
+                        {room.balcony && (
+                          <span className="rounded-full bg-primary/10 px-2 py-1 text-primary">
+                            بالکن
+                          </span>
+                        )}
+
+                        {room.privateBath && (
+                          <span className="rounded-full bg-primary/10 px-2 py-1 text-primary">
+                            سرویس اختصاصی
+                          </span>
+                        )}
+
+                        {room.facilities?.map((facility) => (
+                          <span
+                            key={facility}
+                            className="rounded-full bg-card-secondary px-2 py-1"
+                          >
+                            {facility}
+                          </span>
+                        ))}
+
+                        {!room.balcony &&
+                          !room.privateBath &&
+                          !room.facilities?.length &&
+                          "ثبت نشده"}
+                      </div>
                     </td>
 
                     <td className="px-4 py-4">
@@ -171,9 +223,45 @@ export default function RoomTable({
                   </span>
                 </div>
 
-                <p className="mt-3 text-xs text-muted-foreground">
-                  {room.facilities.join("، ") || "امکانات ثبت نشده"}
-                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5 text-xs text-muted-foreground">
+                  {room.area !== null &&
+                    room.area !== undefined &&
+                    room.area !== "" && (
+                      <span className="rounded-full bg-card-secondary px-2.5 py-1">
+                        {typeof room.area === "number"
+                          ? room.area.toLocaleString("fa-IR")
+                          : room.area}{" "}
+                        مترمربع
+                      </span>
+                    )}
+
+                  {room.balcony && (
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">
+                      بالکن
+                    </span>
+                  )}
+
+                  {room.privateBath && (
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">
+                      سرویس اختصاصی
+                    </span>
+                  )}
+
+                  {room.facilities?.map((facility) => (
+                    <span
+                      key={facility}
+                      className="rounded-full bg-card-secondary px-2.5 py-1"
+                    >
+                      {facility}
+                    </span>
+                  ))}
+
+                  {!room.area &&
+                    !room.balcony &&
+                    !room.privateBath &&
+                    !room.facilities?.length &&
+                    "اطلاعات امکانات ثبت نشده"}
+                </div>
 
                 <div className="mt-3 flex justify-end gap-2 border-t border-border pt-3">
                   <button

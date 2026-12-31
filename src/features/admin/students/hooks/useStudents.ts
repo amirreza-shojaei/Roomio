@@ -203,8 +203,12 @@ export function useStudents() {
   // مسدود کردن دانشجو
   const blockStudent = useCallback(
     async (studentId: string) => {
-      await studentsApi.block(studentId);
-      await loadStudents();
+      try {
+        await studentsApi.block(studentId);
+        await loadStudents();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "تغییر وضعیت دانشجو ناموفق بود.");
+      }
     },
     [loadStudents]
   );
@@ -212,8 +216,12 @@ export function useStudents() {
   // رفع مسدودیت دانشجو
   const unblockStudent = useCallback(
     async (studentId: string) => {
-      await studentsApi.unblock(studentId);
-      await loadStudents();
+      try {
+        await studentsApi.unblock(studentId);
+        await loadStudents();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "تغییر وضعیت دانشجو ناموفق بود.");
+      }
     },
     [loadStudents]
   );

@@ -1,180 +1,90 @@
 "use client";
 
-import { useState, type FormEvent} from "react";
+import { useState, type FormEvent } from "react";
 import { Check, X } from "lucide-react";
-import EditProfileFormBody from "./editProfileDialogForm"
-import type {
-  ProfilePageData,
-  ProfileUpdatePayload,
-  LifestyleData,
-  ProfileData,
-} from "../types/profile.types";
+import EditProfileFormBody from "./editProfileDialogForm";
+import type { ProfilePageData, ProfileUpdatePayload } from "../types/profile.types";
 
-interface EditProfileDialogProps {
+interface Props {
   initialData: ProfilePageData;
   onClose: () => void;
-  onSave: (updates: ProfileUpdatePayload) => void;
+  onSave: (updates: ProfileUpdatePayload) => Promise<void>;
+  saving?: boolean;
 }
 
+const cleanlinessValues: Record<string, number> = { "کم": 2, "متوسط": 3, "زیاد": 4, "خیلی زیاد": 5 };
+const noiseValues: Record<string, number> = { "بسیار کم": 1, "کم": 2, "متوسط": 3, "زیاد": 4 };
+const socialValues: Record<string, number> = { "درون‌گرا": 1, "متعادل": 3, "برون‌گرا": 5 };
+const sleepValues: Record<string, string> = { "سحرخیز": "EARLY_SLEEPER", "شب‌زنده‌دار": "NIGHT_OWL", "معمولی": "NORMAL", "متغیر": "VARIABLE" };
+const smokingValues: Record<string, string> = { "مصرف نمی‌کنم": "NONE", "مصرف می‌کنم": "YES", "ترجیح می‌دهم پاسخ ندهم": "PREFER_NOT_TO_SAY" };
 
-export default function EditProfileDialog({
-  initialData,
-  onClose,
-  onSave,
-}: EditProfileDialogProps) {
-  const [profile, setProfile] = useState<ProfileData>({
-    ...initialData.profile,
-  });
-
-  const [lifestyle, setLifestyle] = useState<LifestyleData>({
-    ...initialData.lifestyle,
-    preferences: initialData.lifestyle.preferences.map((item) => ({
-      ...item,
-      options: [...item.options],
-    })),
-    sensitivities: {
-      ...initialData.lifestyle.sensitivities,
-    },
-    interests: [...initialData.lifestyle.interests],
-  });
-
+export default function EditProfileDialog({ initialData, onClose, onSave, saving = false }: Props) {
+  const [lifestyle, setLifestyle] = useState(initialData.lifestyle);
+  const [description, setDescription] = useState(initialData.profile.description);
   const [error, setError] = useState("");
 
-  const updateProfile = (key: keyof ProfileData, value: string) => {
-    setProfile((current) => ({
+  const changePreference = (key: string, value: string) => {
+    setLifestyle(current => ({
       ...current,
-      [key]: value,
+      preferences: current.preferences.map(item => item.key === key ? { ...item, selected: value } : item),
     }));
   };
 
-  const updatePreference = (key: string, value: string) => {
-    setLifestyle((current) => ({
+  const toggleSensitivity = (value: string) => {
+    setLifestyle(current => ({
       ...current,
-      preferences: current.preferences.map((item) =>
-        item.key === key
-          ? { ...item, selected: value }
-          : item
-      ),
+      sensitivities: current.sensitivities.includes(value)
+        ? current.sensitivities.filter(item => item !== value)
+        : [...current.sensitivities, value],
     }));
   };
 
-  const updateSensitivity = (
-    key: keyof LifestyleData["sensitivities"],
-    value: string
-  ) => {
-    setLifestyle((current) => ({
-      ...current,
-      sensitivities: {
-        ...current.sensitivities,
-        [key]: value,
-      },
-    }));
-  };
-
-  const toggleInterest = (interest: string) => {
-    setLifestyle((current) => ({
-      ...current,
-      interests: current.interests.includes(interest)
-        ? current.interests.filter((item) => item !== interest)
-        : [...current.interests, interest],
-    }));
-  };
-
-const handleSmokingChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-  setLifestyle((current) => ({
-    ...current,
-    smoking: event.target.value,
-  }));
-};
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (!profile.name.trim()) {
-      setError("لطفاً نام و نام خانوادگی را وارد کنید.");
+    const selected = Object.fromEntries(lifestyle.preferences.map(p => [p.key, p.selected]));
+    if (Object.values(selected).some(value => !value) || !lifestyle.smoking || !description.trim() || lifestyle.sensitivities.length === 0) {
+      setError("لطفاً تمام فیلدهای بخش تکمیل پروفایل را تکمیل کنید.");
       return;
     }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
-      setError("لطفاً یک ایمیل معتبر وارد کنید.");
+    const payload: ProfileUpdatePayload = {
+      description: description.trim(),
+      lifestyle: {
+        sleepSchedule: sleepValues[selected.sleep] ?? selected.sleep,
+        cleanlinessSensitivity: cleanlinessValues[selected.cleanliness],
+        noiseTolerance: noiseValues[selected.noise],
+        studyHabits: selected.study,
+        socialLevel: socialValues[selected.social],
+        smokingHabit: smokingValues[lifestyle.smoking] ?? lifestyle.smoking,
+        sensitivities: lifestyle.sensitivities,
+      },
+    };
+    if (Object.values(payload.lifestyle).some(v => v === undefined)) {
+      setError("یکی از مقادیر انتخاب‌شده معتبر نیست.");
       return;
     }
-
     setError("");
-
-    onSave({
-      profile,
-      lifestyle,
-    });
+    try {
+      await onSave(payload);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "ذخیره تغییرات ناموفق بود.");
+    }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-100 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="edit-profile-title"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <form
-        onSubmit={handleSubmit}
-        className="flex max-h-[95vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
-      >
-        {/* Header */}
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" onMouseDown={e => { if (e.target === e.currentTarget && !saving) onClose(); }}>
+      <form onSubmit={handleSubmit} className="flex max-h-[95vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
         <div className="flex items-center justify-between border-b border-border p-5">
           <div>
-            <h2
-              id="edit-profile-title"
-              className="text-base font-bold text-foreground"
-            >
-              ویرایش پروفایل
-            </h2>
-
-            <p className="mt-1 text-xs text-muted-foreground">
-              اطلاعات شخصی و ترجیحات خود را به‌روزرسانی کنید.
-            </p>
+            <h2 id="edit-profile-title" className="text-base font-bold">ویرایش پروفایل</h2>
+            <p className="mt-1 text-xs text-muted-foreground">اطلاعات قابل ویرایش پروفایل خود را به‌روزرسانی کنید.</p>
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="بستن پنجره"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-card-secondary hover:text-foreground"
-          >
-            <X size={19} />
-          </button>
+          <button type="button" disabled={saving} onClick={onClose} aria-label="بستن پنجره" className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-card-secondary"><X size={19} /></button>
         </div>
-
-        {/* Form Body */}
-        <EditProfileFormBody
-          profile ={profile}
-          lifestyle={lifestyle}
-          updateProfile={updateProfile}
-          updatePreference={updatePreference}
-          updateSensitivity={updateSensitivity}
-          toggleInterest={toggleInterest}
-          handleSmokingChange={handleSmokingChange}
-          error={error}
-        />
-
-        {/* Footer Actions */}
+        <EditProfileFormBody profile={initialData.profile} lifestyle={lifestyle} description={description} onDescriptionChange={setDescription} onPreferenceChange={changePreference} onSmokingChange={value => setLifestyle(current => ({ ...current, smoking: value }))} onSensitivityToggle={toggleSensitivity} error={error} />
         <div className="flex flex-col-reverse gap-2 border-t border-border p-4 sm:flex-row sm:justify-start sm:p-5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-10 rounded-xl border border-border px-5 text-xs font-semibold text-foreground transition hover:bg-card-secondary"
-          >
-            انصراف
-          </button>
-
-          <button
-            type="submit"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-semibold text-white transition hover:opacity-90"
-          >
-            <Check size={16} />
-            ذخیره تغییرات
+          <button type="button" disabled={saving} onClick={onClose} className="h-10 rounded-xl border border-border px-5 text-xs font-semibold">انصراف</button>
+          <button type="submit" disabled={saving} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-semibold text-white disabled:opacity-60">
+            <Check size={16} />{saving ? "در حال ذخیره..." : "ذخیره تغییرات"}
           </button>
         </div>
       </form>

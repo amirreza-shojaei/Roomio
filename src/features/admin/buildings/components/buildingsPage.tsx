@@ -26,9 +26,9 @@ export default function BuildingsPage() {
     buildingRooms,
     filteredRooms,
     stats,
-    loading,
+    loadingBlocks,
+    loadingRooms,
     saving,
-    error,
 
     search,
     setSearch,
@@ -60,7 +60,7 @@ export default function BuildingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-6">
-           {loading && <div className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">در حال دریافت اطلاعات بلوک‌ها...</div>}
+           {loadingBlocks && <div className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">در حال دریافت اطلاعات بلوک‌ها...</div>}
 
       {/* Page Header */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -89,7 +89,7 @@ export default function BuildingsPage() {
       </section>
 
       {/* Main Content */}
-      {loading ? null : buildings.length === 0 || !selectedBuilding ? (
+      {loadingBlocks ? null : buildings.length === 0 || !selectedBuilding ? (
         <div className="rounded-2xl border border-border bg-card p-10 text-center">
           <Building2
             className="mx-auto text-muted-foreground"
@@ -154,6 +154,7 @@ export default function BuildingsPage() {
                 onEdit={openEditRoom}
                 onDelete={deleteRoom}
                 onCreate={openCreateRoom}
+                loading ={loadingRooms}
               />
 
             </div>
@@ -169,6 +170,7 @@ export default function BuildingsPage() {
     building={editingBuilding}
     onClose={closeBuildingDialog}
     onSubmit={saveBuilding}
+    saving={saving}
   />
 )}
 
@@ -181,6 +183,7 @@ export default function BuildingsPage() {
     floorCount={selectedBuilding.floors}
     onClose={closeRoomDialog}
     onSubmit={saveRoom}
+    saving={saving}
   />
 )}
 
@@ -189,7 +192,7 @@ export default function BuildingsPage() {
       {notice && (
         <div
           role="status"
-          className="fixed bottom-5 left-5 z-[120] flex max-w-[calc(100%-40px)] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground shadow-xl"
+          className="fixed bottom-5 left-5 z-120 flex max-w-[calc(100%-40px)] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground shadow-xl"
         >
           <CheckCircle2
             size={19}

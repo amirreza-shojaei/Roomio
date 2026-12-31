@@ -28,7 +28,7 @@ interface ReservationDetailsDialogProps {
     id: number,
     decision: "approved" | "rejected",
     reason?: string,
-  ) => boolean;
+  ) => Promise<boolean>;
 }
 
 export default function ReservationDetailsDialog({
@@ -60,7 +60,7 @@ export default function ReservationDetailsDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-sm sm:p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

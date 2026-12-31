@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search } from "lucide-react";
 
 import type {
   ReviewStatusFilter,
