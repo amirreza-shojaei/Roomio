@@ -47,15 +47,9 @@ export default function NotificationButton() {
   } = useNotifications();
 
   // باز و بسته کردن منو
-  const handleToggle = () => {
-    const nextOpen = !open;
-
-    setOpen(nextOpen);
-
-    if (nextOpen) {
-      void fetchNotifications();
-    }
-  };
+const handleToggle = () => {
+  setOpen((prev) => !prev);
+};
 
   // خواندن یک اعلان
   const handleNotificationClick = (notification: StudentNotification) => {

@@ -1,6 +1,12 @@
+
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { notificationApi } from "../api/headerApi";
 
@@ -10,7 +16,6 @@ import type {
 
 interface UseNotificationsReturn {
   notifications: StudentNotification[];
-
   unreadCount: number;
 
   loading: boolean;
@@ -19,7 +24,7 @@ interface UseNotificationsReturn {
 
   error: string | null;
 
-  fetchNotifications: () => Promise<void>;
+  fetchNotifications: (force?: boolean) => Promise<void>;
   fetchUnreadCount: () => Promise<void>;
 
   markAsRead: (
@@ -42,7 +47,9 @@ function getErrorMessage(error: unknown): string {
   return (
     err.response?.data?.message ||
     err.response?.data?.detail ||
-    "ارتباط با سرور با مشکل مواجه شد."
+    (error instanceof Error
+      ? error.message
+      : "ارتباط با سرور با مشکل مواجه شد.")
   );
 }
 
@@ -62,8 +69,12 @@ export function useNotifications(): UseNotificationsReturn {
 
   const [error, setError] = useState<string | null>(null);
 
-  // جلوگیری از درخواست هم‌زمان برای دریافت تعداد اعلان‌ها
+  const mountedRef = useRef(false);
+
+  const listRequestRef = useRef(false);
   const unreadRequestRef = useRef(false);
+
+  const listLoadedRef = useRef(false);
 
   const markingIdRef = useRef<number | null>(null);
   const markingAllRef = useRef(false);
@@ -77,8 +88,10 @@ export function useNotifications(): UseNotificationsReturn {
     try {
       const data = await notificationApi.getUnreadCount();
 
+      if (!mountedRef.current) return;
+
       if (data.success) {
-        setUnreadCount(data.unreadCount);
+        setUnreadCount(data.unreadCount ?? 0);
       }
     } catch (error) {
       console.error(
@@ -91,31 +104,69 @@ export function useNotifications(): UseNotificationsReturn {
   }, []);
 
   // دریافت فهرست اعلان‌ها
-  const fetchNotifications = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const fetchNotifications = useCallback(
+    async (force = false) => {
+      if (listRequestRef.current) return;
 
-    try {
-      const data = await notificationApi.getNotifications({
-        page: 1,
-        pageSize: 20,
-        unreadOnly: false,
-      });
+      // جلوگیری از دریافت مجدد لیست در صورت دریافت موفق
+      if (listLoadedRef.current && !force) return;
 
-      if (!data.success) {
-        throw new Error(
-          data.message || "دریافت اعلان‌ها ناموفق بود."
-        );
+      listRequestRef.current = true;
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const data =
+          await notificationApi.getNotifications({
+            page: 1,
+            pageSize: 20,
+            unreadOnly: false,
+          });
+
+        if (!mountedRef.current) return;
+
+        if (!data.success) {
+          throw new Error(
+            data.message || "دریافت اعلان‌ها ناموفق بود."
+          );
+        }
+
+        setNotifications(data.notifications ?? []);
+
+        setUnreadCount(data.unreadCount ?? 0);
+
+        listLoadedRef.current = true;
+      } catch (error) {
+        if (mountedRef.current) {
+          setError(getErrorMessage(error));
+        }
+      } finally {
+        listRequestRef.current = false;
+
+        if (mountedRef.current) {
+          setLoading(false);
+        }
       }
+    },
+    []
+  );
 
-      setNotifications(data.notifications ?? []);
-      setUnreadCount(data.unreadCount ?? 0);
-    } catch (error) {
-      setError(getErrorMessage(error));
-    } finally {
-      setLoading(false);
+  // دریافت خودکار اعلان‌ها هنگام ورود به پنل
+useEffect(() => {
+  mountedRef.current = true;
+
+  // اجرای درخواست بعد از پایان اجرای effect
+  void Promise.resolve().then(() => {
+    if (mountedRef.current) {
+      return fetchNotifications();
     }
-  }, []);
+  });
+
+  return () => {
+    mountedRef.current = false;
+  };
+}, [fetchNotifications]);
 
   // خواندن یک اعلان
   const markAsRead = useCallback(
@@ -130,12 +181,16 @@ export function useNotifications(): UseNotificationsReturn {
       }
 
       markingIdRef.current = notification.id;
+
       setMarkingId(notification.id);
+      setError(null);
 
       try {
         const data = await notificationApi.markAsRead(
           notification.id
         );
+
+        if (!mountedRef.current) return;
 
         if (!data.success) {
           throw new Error(
@@ -156,12 +211,19 @@ export function useNotifications(): UseNotificationsReturn {
           )
         );
 
-        setUnreadCount((prev) => Math.max(0, prev - 1));
+        setUnreadCount((prev) =>
+          Math.max(0, prev - 1)
+        );
       } catch (error) {
-        setError(getErrorMessage(error));
+        if (mountedRef.current) {
+          setError(getErrorMessage(error));
+        }
       } finally {
         markingIdRef.current = null;
-        setMarkingId(null);
+
+        if (mountedRef.current) {
+          setMarkingId(null);
+        }
       }
     },
     []
@@ -178,11 +240,14 @@ export function useNotifications(): UseNotificationsReturn {
     }
 
     markingAllRef.current = true;
+
     setMarkingAll(true);
     setError(null);
 
     try {
       const data = await notificationApi.markAllAsRead();
+
+      if (!mountedRef.current) return;
 
       if (!data.success) {
         throw new Error(
@@ -205,10 +270,15 @@ export function useNotifications(): UseNotificationsReturn {
 
       setUnreadCount(0);
     } catch (error) {
-      setError(getErrorMessage(error));
+      if (mountedRef.current) {
+        setError(getErrorMessage(error));
+      }
     } finally {
       markingAllRef.current = false;
-      setMarkingAll(false);
+
+      if (mountedRef.current) {
+        setMarkingAll(false);
+      }
     }
   }, [unreadCount]);
 
