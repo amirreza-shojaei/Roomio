@@ -8,7 +8,6 @@ import { ProfileHero, PersonalInfoCard, LifestylePreferences, ProfileCompletionC
 export default function ProfilePage() {
   const { profileData, loading, saving, error, refresh, updateProfile, updateAvatar } = useProfile();
   const [isEditOpen, setIsEditOpen] = useState(false);
-  console.log(profileData)
   if (loading && !profileData) return <main className="grid min-h-64 place-items-center"><p className="text-sm text-muted-foreground">در حال دریافت اطلاعات پروفایل...</p></main>;
 
   if (!profileData) return <main className="space-y-4 rounded-2xl border border-border bg-card p-6">

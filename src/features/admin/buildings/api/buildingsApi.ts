@@ -33,7 +33,6 @@ export const buildingsApi = {
     if (!Array.isArray(data?.blocks)) {
       throw new Error("پاسخ فهرست بلوک‌ها معتبر نیست.");
     }
-    console.log(data.blocks)
     return data.blocks;
   },
 

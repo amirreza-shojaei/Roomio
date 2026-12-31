@@ -44,7 +44,7 @@ function getDashboard(role?: string) {
     : "/dashboard";
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const access = request.cookies.get(ACCESS_COOKIE)?.value;
@@ -52,12 +52,10 @@ export function middleware(request: NextRequest) {
   const mustChangePassword =
     request.cookies.get(PASSWORD_CHANGE_COOKIE)?.value === "true";
 
-  // تکمیل پروفایل فقط برای دانشجو اجباری است
   const mustCompleteProfile =
     role === "STUDENT" &&
     request.cookies.get(PROFILE_COMPLETE_COOKIE)?.value === "true";
 
-  // Access فقط ۱۵ دقیقه عمر دارد؛ با Refresh معتبر، proxy آن را تمدید می‌کند.
   const authenticated = Boolean(
     access || request.cookies.get(REFRESH_COOKIE)?.value
   );
@@ -66,7 +64,6 @@ export function middleware(request: NextRequest) {
     (p) => pathname === p || pathname.startsWith(`${p}/`)
   );
 
-  // کاربر احراز هویت نشده
   if (!authenticated) {
     if (isAuthPage) {
       return NextResponse.next();
@@ -78,7 +75,6 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // کاربر باید رمز عبور خود را تغییر دهد
   if (mustChangePassword) {
     if (!isChangePasswordPath(pathname)) {
       return NextResponse.redirect(
@@ -89,7 +85,6 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // بعد از تغییر رمز، دانشجو باید پروفایل خود را تکمیل کند
   if (mustCompleteProfile) {
     if (!isCompleteProfilePath(pathname)) {
       return NextResponse.redirect(
@@ -100,14 +95,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // کاربری که قبلاً وارد شده نباید به صفحه Login برگردد
   if (pathname === "/login") {
     return NextResponse.redirect(
       new URL(getDashboard(role), request.url)
     );
   }
 
-  // اگر تغییر رمز اجباری نیست، صفحه تغییر رمز را ترک کند
   if (isChangePasswordPath(pathname)) {
     return NextResponse.redirect(
       new URL(getDashboard(role), request.url)
@@ -120,14 +113,12 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // کنترل دسترسی ادمین
   if (isAdminPath(pathname) && role !== "ORGANIZATION_ADMIN") {
     return NextResponse.redirect(
       new URL("/dashboard", request.url)
     );
   }
 
-  // کنترل دسترسی دانشجو
   if (isStudentPath(pathname) && role !== "STUDENT") {
     return NextResponse.redirect(
       new URL("/admin/dashboard", request.url)

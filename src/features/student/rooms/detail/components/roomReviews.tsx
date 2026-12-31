@@ -10,7 +10,6 @@ import type {
 
 import type { RoomDetailTab } from "../types/types";
 import { toPersianNumber } from "../../utils/room.utils";
-import Image from "next/image";
 
 export function RoomReviews({
   tab,
