@@ -7,12 +7,12 @@ import localFont from 'next/font/local'
 const Font = localFont({
   src: [
     {
-      path: '../src/assets/fontes/vazir/Vazir-Light.woff2',
+      path: '../src/assets/fontes/IranSans/IRANSansX-Regular.woff2',
       weight: '400',
       style: 'normal',
     },
     {
-      path: '../src/assets/fontes/vazir/Vazir.woff2',
+      path: '../src/assets/fontes/IranSans/IRANSansX-Regular.woff2',
       weight: '700',
       style: 'normal',
     },
@@ -20,7 +20,7 @@ const Font = localFont({
   variable: '--font-my-custom',
   display: 'swap',
 });
-
+//
 export default function RootLayout({
   children,
 }: Readonly<{
