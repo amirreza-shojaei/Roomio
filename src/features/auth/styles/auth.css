@@ -262,11 +262,7 @@
   font-weight: 600;
 }
 
-.auth-input-shell {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
+
 
 .auth-input-shell input {
   width: 100%;
@@ -275,7 +271,6 @@
   border: 1px solid #e4e9f0;
   border-radius: 11px;
   outline: none;
-  background: #fbfcfd;
   color: var(--foreground);
   font-size: 12px;
   transition:
